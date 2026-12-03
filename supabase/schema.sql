@@ -14,7 +14,7 @@ alter table public.rq_admin enable row level security;
 -- tidak ada policy: tabel ini tidak bisa dibaca/diubah dari web sama sekali.
 
 insert into public.rq_admin (email) values
-  ('email.sekjen@gmail.com')          -- ← ganti dengan email Sekjen
+  ('modeemalamm01@gmail.com')          -- email Sekjen
   -- , ('email.cadangan@gmail.com')   -- ← opsional: email cadangan
 on conflict do nothing;
 
