@@ -1,0 +1,16 @@
+/* =====================================================================
+   KONFIGURASI SIM-SDM — satu-satunya file yang perlu diisi.
+   Ambil dari Supabase: Project Settings → API.
+   Selama SUPABASE_URL kosong, web berjalan dalam MODE CONTOH
+   (data contoh, tersimpan hanya di perangkat ini).
+   ===================================================================== */
+window.RQ_CONFIG = {
+  SUPABASE_URL: '',        // contoh: 'https://abcdxyz.supabase.co'
+  SUPABASE_ANON_KEY: '',   // "anon public" / "publishable" key. JANGAN service_role!
+  // Email yang boleh masuk (harus sama dengan tabel rq_admin di Supabase).
+  EMAIL_SEKJEN: ['email.sekjen@gmail.com'],
+  // true = tampilkan tombol "Masuk dengan Google" (perlu diaktifkan di Supabase → Auth → Providers)
+  LOGIN_GOOGLE: false,
+  // Lokasi cuaca (Meulaboh)
+  CUACA: { lat: 4.1363, lon: 96.1285, nama: 'Meulaboh' }
+};

@@ -1,0 +1,184 @@
+/* Komponen tampilan bersama. */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const nm = id => (Hitung.sdm(id) || {}).nama || '–';
+
+/* Teks ayat — WAJIB diperiksa ustadz sebelum dipakai resmi. */
+const AYAT = {
+  dashboard: { ar: 'إِنَّ ٱللَّهَ يَأْمُرُكُمْ أَن تُؤَدُّوا۟ ٱلْأَمَـٰنَـٰتِ إِلَىٰٓ أَهْلِهَا', id: 'Sesungguhnya Allah menyuruh kamu menyampaikan amanat kepada yang berhak menerimanya.', ref: "QS. An-Nisa' [4]: 58" },
+  kesiapan: { ar: 'إِنَّ خَيْرَ مَنِ ٱسْتَـْٔجَرْتَ ٱلْقَوِىُّ ٱلْأَمِينُ', id: 'Sesungguhnya orang yang paling baik yang engkau ambil untuk bekerja ialah orang yang kuat dan dapat dipercaya.', ref: 'QS. Al-Qashash [28]: 26' },
+  peta: { ar: 'لَا يُكَلِّفُ ٱللَّهُ نَفْسًا إِلَّا وُسْعَهَا', id: 'Allah tidak membebani seseorang melainkan sesuai dengan kesanggupannya.', ref: 'QS. Al-Baqarah [2]: 286' },
+  sk: { ar: 'وَتَعَاوَنُوا۟ عَلَى ٱلْبِرِّ وَٱلتَّقْوَىٰ', id: 'Dan tolong-menolonglah kamu dalam (mengerjakan) kebajikan dan takwa.', ref: "QS. Al-Ma'idah [5]: 2" },
+  sdm: { ar: 'وَٱلَّذِينَ هُمْ لِأَمَـٰنَـٰتِهِمْ وَعَهْدِهِمْ رَٰعُونَ', id: 'Dan orang-orang yang memelihara amanat-amanat dan janjinya.', ref: "QS. Al-Mu'minun [23]: 8" },
+  pemetaan: { ar: 'وَقُلِ ٱعْمَلُوا۟ فَسَيَرَى ٱللَّهُ عَمَلَكُمْ وَرَسُولُهُۥ وَٱلْمُؤْمِنُونَ', id: 'Dan katakanlah, "Bekerjalah kamu, maka Allah akan melihat pekerjaanmu, begitu juga Rasul-Nya dan orang-orang mukmin."', ref: 'QS. At-Taubah [9]: 105' },
+  pendidikan: { ar: 'يَرْفَعِ ٱللَّهُ ٱلَّذِينَ ءَامَنُوا۟ مِنكُمْ وَٱلَّذِينَ أُوتُوا۟ ٱلْعِلْمَ دَرَجَـٰتٍ', id: 'Niscaya Allah akan mengangkat (derajat) orang-orang yang beriman di antaramu dan orang-orang yang diberi ilmu beberapa derajat.', ref: 'QS. Al-Mujadilah [58]: 11' },
+  lpp: { ar: 'فَٱسْتَبِقُوا۟ ٱلْخَيْرَٰتِ', id: 'Maka berlomba-lombalah kamu dalam kebaikan.', ref: 'QS. Al-Baqarah [2]: 148' },
+  kalender: { ar: 'فَإِذَا فَرَغْتَ فَٱنصَبْ', id: 'Maka apabila engkau telah selesai (dari sesuatu urusan), tetaplah bekerja keras (untuk urusan yang lain).', ref: 'QS. Al-Insyirah [94]: 7' },
+  keputusan: { ar: 'وَشَاوِرْهُمْ فِى ٱلْأَمْرِ ۖ فَإِذَا عَزَمْتَ فَتَوَكَّلْ عَلَى ٱللَّهِ', id: 'Dan bermusyawarahlah dengan mereka dalam urusan itu. Kemudian, apabila engkau telah membulatkan tekad, maka bertawakallah kepada Allah.', ref: "QS. Ali 'Imran [3]: 159" }
+};
+const AYAT_DASH = ['dashboard', 'kesiapan', 'peta', 'sk', 'sdm', 'pemetaan', 'pendidikan', 'lpp', 'kalender', 'keputusan'];
+
+const IKON = {
+  dashboard: '<path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/>',
+  sdm: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.6c2.4.2 4 1.8 4.5 4.4"/>',
+  pemetaan: '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>',
+  pendidikan: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/>',
+  lpp: '<circle cx="12" cy="9" r="6"/><path d="M8.5 14l-1.5 7 5-3 5 3-1.5-7"/>',
+  kalender: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  sk: '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>',
+  laporan: '<path d="M5 3h14v18H5z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+  keputusan: '<path d="M4 12l5 5L20 6"/>',
+  pengaturan: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-2.6-1.1l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 3.6 14H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.1-2.7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 9.6 3.6V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.7 1.1l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.1 2.7H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1.3z"/>',
+  lainnya: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>', cetak: '<path d="M6 9V3h12v6M6 18H4v-7h16v7h-2"/><path d="M7 14h10v7H7z"/>',
+  unduh: '<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>', cari: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+  wa: '<path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/>', tutup: '<path d="M6 6l12 12M18 6L6 18"/>', kiri: '<path d="M15 5l-7 7 7 7"/>', kanan: '<path d="M9 5l7 7-7 7"/>',
+  kunci: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', keluar: '<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>',
+  bintang: '<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1L3.2 9.4l6.1-.8z"/>'
+};
+const ikon = (k, c = '') => `<svg class="ik ${c}" viewBox="0 0 24 24" aria-hidden="true">${IKON[k] || IKON.lainnya}</svg>`;
+
+const UI = {
+  toast(pesan, jenis = 'ok') {
+    const t = document.createElement('div'); t.className = 'toast ' + jenis; t.textContent = pesan;
+    $('#toasts').appendChild(t); setTimeout(() => t.classList.add('pergi'), 3200); setTimeout(() => t.remove(), 3700);
+  },
+  modal(judul, isi, { lebar = '', tombol = [] } = {}) {
+    return new Promise(res => {
+      const m = document.createElement('div'); m.className = 'modal-bg';
+      m.innerHTML = `<div class="modal ${lebar}" role="dialog" aria-modal="true"><div class="modal-h"><h3>${judul}</h3><button class="ib" data-x aria-label="Tutup">${ikon('tutup')}</button></div>
+        <div class="modal-b">${isi}</div>${tombol.length ? `<div class="modal-f">${tombol.map((b, i) => `<button class="btn ${b.kelas || ''}" data-i="${i}">${b.t}</button>`).join('')}</div>` : ''}</div>`;
+      document.body.appendChild(m); document.body.classList.add('ada-modal');
+      const tutup = v => { m.classList.add('pergi'); setTimeout(() => { m.remove(); if (!$('.modal-bg')) document.body.classList.remove('ada-modal'); }, 200); res(v); };
+      m.addEventListener('click', async e => {
+        if (e.target === m || e.target.closest('[data-x]')) return tutup(null);
+        const b = e.target.closest('[data-i]'); if (!b) return;
+        const def = tombol[+b.dataset.i];
+        if (def.aksi) { try { b.disabled = true; const v = await def.aksi(m); if (v === false) { b.disabled = false; return; } tutup(v ?? true); } catch (err) { b.disabled = false; UI.toast(err.message || String(err), 'bahaya'); } }
+        else tutup(def.nilai ?? +b.dataset.i);
+      });
+      setTimeout(() => { const f = $('input,select,textarea', m); if (f && matchMedia('(min-width:700px)').matches) f.focus(); }, 60);
+      UI.onModal && UI.onModal(m);
+    });
+  },
+  async konfirmasi(judul, pesan, ya = 'Ya, lanjutkan', bahaya) {
+    return !!(await UI.modal(judul, `<p>${pesan}</p>`, { tombol: [{ t: 'Batal', kelas: 'sek', nilai: false }, { t: ya, kelas: bahaya ? 'bahaya' : '', nilai: true }] }));
+  },
+  async tanya(judul, label, { wajib = true, nilai = '', area = true } = {}) {
+    let hasil = null;
+    const ok = await UI.modal(judul, `<label class="fld"><span>${label}</span>${area ? `<textarea id="tanyaIsi" rows="3">${esc(nilai)}</textarea>` : `<input id="tanyaIsi" value="${esc(nilai)}">`}</label>`,
+      { tombol: [{ t: 'Batal', kelas: 'sek', nilai: false }, { t: 'Simpan', aksi: m => { hasil = $('#tanyaIsi', m).value.trim(); if (wajib && !hasil) { UI.toast('Wajib diisi', 'peringatan'); return false; } } }] });
+    return ok ? hasil : null;
+  },
+  /** form generik: fields = [{k,t,tipe,opsi,wajib,nilai,bantu,lebar}] */
+  async form(judul, fields, nilai = {}, { simpan = 'Simpan', lebar = '' } = {}) {
+    const html = `<form class="grid-form" onsubmit="return false">${fields.map(f => UI.field(f, nilai[f.k])).join('')}</form>`;
+    let out = null;
+    const ok = await UI.modal(judul, html, { lebar, tombol: [{ t: 'Batal', kelas: 'sek', nilai: false }, { t: simpan, aksi: m => {
+      const o = {};
+      for (const f of fields) {
+        if (f.tipe === 'info') continue;
+        let v;
+        if (f.tipe === 'multi') v = $$(`[name="${f.k}"]:checked`, m).map(x => x.value);
+        else if (f.tipe === 'cek') v = $(`[name="${f.k}"]`, m).checked;
+        else if (f.tipe === 'baris') v = $(`[name="${f.k}"]`, m).value.split('\n').map(x => x.trim()).filter(Boolean);
+        else { v = $(`[name="${f.k}"]`, m).value.trim(); if (f.tipe === 'angka') v = v === '' ? '' : +v; }
+        if (f.wajib && (v === '' || v == null || (Array.isArray(v) && !v.length))) { UI.toast(`${f.t} wajib diisi`, 'peringatan'); $(`[name="${f.k}"]`, m)?.focus(); return false; }
+        o[f.k] = v;
+      }
+      out = o;
+    } }] });
+    return ok ? out : null;
+  },
+  field(f, v) {
+    v = v ?? f.nilai ?? '';
+    const lab = `<span>${esc(f.t)}${f.wajib ? ' <i class="wajib">*</i>' : ''}</span>`;
+    const bantu = f.bantu ? `<small>${f.bantu}</small>` : '';
+    const cls = `fld ${f.lebar || ''}`;
+    if (f.tipe === 'info') return `<div class="fld penuh info-f">${f.t}</div>`;
+    if (f.tipe === 'pilih') return `<label class="${cls}">${lab}<select name="${f.k}">${(f.kosong ? `<option value="">${f.kosong}</option>` : '') + f.opsi.map(o => { const [val, t] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(val)}" ${String(val) === String(v) ? 'selected' : ''}>${esc(t)}</option>`; }).join('')}</select>${bantu}</label>`;
+    if (f.tipe === 'area') return `<label class="${cls} penuh">${lab}<textarea name="${f.k}" rows="${f.baris || 3}">${esc(v)}</textarea>${bantu}</label>`;
+    if (f.tipe === 'baris') return `<label class="${cls} penuh">${lab}<textarea name="${f.k}" rows="${f.baris || 3}" placeholder="satu per baris">${esc((v || []).join('\n'))}</textarea>${bantu}</label>`;
+    if (f.tipe === 'cek') return `<label class="${cls} cek"><input type="checkbox" name="${f.k}" ${v ? 'checked' : ''}> ${esc(f.t)}${bantu}</label>`;
+    if (f.tipe === 'multi') return `<fieldset class="${cls} penuh"><legend>${esc(f.t)}</legend><div class="chips-pilih">${f.opsi.map(o => { const [val, t] = Array.isArray(o) ? o : [o, o];
+      return `<label class="chip-cek"><input type="checkbox" name="${f.k}" value="${esc(val)}" ${(v || []).includes(val) ? 'checked' : ''}><span>${esc(t)}</span></label>`; }).join('')}</div>${bantu}</fieldset>`;
+    const tipe = f.tipe === 'angka' ? 'number' : f.tipe === 'tanggal' ? 'date' : f.tipe === 'url' ? 'url' : f.tipe === 'tel' ? 'tel' : 'text';
+    return `<label class="${cls}">${lab}<input name="${f.k}" type="${tipe}" value="${esc(v)}" ${f.tipe === 'angka' ? 'step="any" inputmode="decimal"' : ''} placeholder="${esc(f.ph || '')}">${bantu}</label>`;
+  },
+  opsiSDM(filter) { return D.sdm.filter(s => s.aktif !== false && (!filter || filter(s))).sort((a, b) => a.nama.localeCompare(b.nama)).map(s => [s.id, s.nama]); },
+
+  /* ---------- tampilan kecil ---------- */
+  ayat(k, gelap) {
+    const a = AYAT[k]; if (!a) return '';
+    return `<div class="ayat ${gelap ? 'gelap' : ''}" data-ayat="${k}"><span class="ar" lang="ar" dir="rtl">${a.ar}</span><span class="tr">“${esc(a.id)}”</span><span class="ref">${a.ref}</span>${gelap ? `<button class="ayat-ganti" aria-label="Ayat berikutnya">›</button>` : ''}</div>`;
+  },
+  hero(judul, sub, { eyebrow = '', aksi = '', ayat = '' } = {}) {
+    return `<section class="hero anim">${UI.ornamen()}<div class="hero-isi"><div>${eyebrow ? `<span class="eyebrow">${eyebrow}</span>` : ''}<h1>${judul}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${aksi ? `<div class="hero-aksi">${aksi}</div>` : ''}</div></section>${ayat ? UI.ayat(ayat) : ''}`;
+  },
+  ornamen() {
+    return `<svg class="ornamen" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1">${[0, 22.5, 45, 67.5].map(r => `<rect x="50" y="50" width="100" height="100" transform="rotate(${r} 100 100)"/>`).join('')}<circle cx="100" cy="100" r="30"/><circle cx="100" cy="100" r="78"/></g></svg>`;
+  },
+  foto(s, uk = 40) {
+    if (s && s.foto) return `<img class="ava" style="width:${uk}px;height:${uk}px" src="${s.foto}" alt="">`;
+    const ini = String(s?.nama || '?').replace(/^(Tgk\.|Ustadzah|Ustadz|Bapak|Ibu|Saudara)\s+/i, '').split(/[\s,]+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+    return `<span class="ava ini ${s?.jk === 'P' ? 'p' : ''}" style="width:${uk}px;height:${uk}px;font-size:${uk * .36}px">${esc(ini)}</span>`;
+  },
+  namaLink(id) { const s = Hitung.sdm(id); return s ? `<a class="nmlink" href="#/profil/${s.id}">${esc(s.nama)}</a>` : '–'; },
+  pil(t, k = '') { return `<span class="pil ${k}">${esc(t)}</span>`; },
+  tingkat(t) { return `<span class="tk tk-${String(t).toLowerCase()}">${t}</span>`; },
+  kosong(t, aksi = '') { return `<div class="kosong">${UI.ornamen()}<p>${t}</p>${aksi}</div>`; },
+  waLink(hp) { if (!hp) return '–'; let n = String(hp).replace(/\D/g, ''); if (n.startsWith('0')) n = '62' + n.slice(1); return `<a href="https://wa.me/${n}" target="_blank" rel="noopener">${ikon('wa', 'kecil')} ${esc(hp)}</a>`; },
+
+  /* ---------- grafik ---------- */
+  batang(m, maks, { tipis } = {}) {
+    const B = Hitung.A.batas; maks = Math.max(maks, B.paripurna * 1.1);
+    const seg = Object.keys(KAT).map(k => m.per[k] > 0 ? `<i style="width:${m.per[k] / maks * 100}%;background:${KAT[k].warna}" title="${KAT[k].nama}: ${bulat(m.per[k], 1)}"></i>` : '').join('');
+    const garis = ['madya', 'utama', 'paripurna'].map(k => `<b class="gb" style="left:${B[k] / maks * 100}%" title="${k}"></b>`).join('');
+    return `<div class="batang ${tipis ? 'tipis' : ''}"><div class="isi">${seg}</div>${garis}</div>`;
+  },
+  legenda() { return `<div class="legenda">${Object.values(KAT).map(k => `<span><i style="background:${k.warna}"></i>${k.nama}</span>`).join('')}<span><b class="gb-l"></b>Batas tingkat</span></div>`; },
+  spark(nilai, { w = 90, h = 26, warna = '#13306E' } = {}) {
+    const v = nilai.filter(x => x != null); if (v.length < 2) return `<svg class="spark" width="${w}" height="${h}"></svg>`;
+    const mx = Math.max(...v), mn = Math.min(...v), rg = mx - mn || 1;
+    const pts = nilai.map((x, i) => x == null ? null : [i / (nilai.length - 1) * (w - 4) + 2, h - 3 - (x - mn) / rg * (h - 6)]).filter(Boolean);
+    const last = pts[pts.length - 1];
+    return `<svg class="spark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><polyline fill="none" stroke="${warna}" stroke-width="1.6" stroke-linejoin="round" points="${pts.map(p => p.join(',')).join(' ')}"/><circle cx="${last[0]}" cy="${last[1]}" r="2.4" fill="${warna}"/></svg>`;
+  },
+  cincin(skor, uk = 64) {
+    const r = uk / 2 - 5, c = 2 * Math.PI * r, warna = skor >= 5 ? '#3E6B2F' : skor === 4 ? '#B8923A' : skor === 3 ? '#3F5E6B' : '#B42F26';
+    return `<svg class="cincin" width="${uk}" height="${uk}" viewBox="0 0 ${uk} ${uk}"><circle cx="${uk / 2}" cy="${uk / 2}" r="${r}" fill="none" stroke="rgba(0,0,0,.1)" stroke-width="6"/>
+      <circle cx="${uk / 2}" cy="${uk / 2}" r="${r}" fill="none" stroke="${warna}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${c * skor / 5} ${c}" transform="rotate(-90 ${uk / 2} ${uk / 2})"/>
+      <text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" font-size="${uk * .28}" font-weight="700" fill="currentColor">${skor}/5</text></svg>`;
+  },
+  /** grafik kolom per semester; seri = [{label, nilai:[{v,warna}], teks}] */
+  kolom(seri, { tinggi = 140, satuan = '' } = {}) {
+    const maks = Math.max(1, ...seri.map(s => s.nilai.reduce((a, b) => a + (b.v || 0), 0)));
+    return `<div class="kolom-wrap"><div class="kolom" style="height:${tinggi}px">${seri.map(s => { const tot = s.nilai.reduce((a, b) => a + (b.v || 0), 0);
+      return `<div class="kol" title="${esc(s.label)}: ${s.teks ?? tot} ${satuan}"><span class="kv">${s.teks ?? (tot ? bulat(tot) : '')}</span><div class="kb">${s.nilai.map(n => n.v ? `<i style="height:${n.v / maks * 100}%;background:${n.warna}"></i>` : '').join('')}</div><span class="kl">${esc(s.label)}</span></div>`; }).join('')}</div></div>`;
+  },
+
+  /* ---------- foto ---------- */
+  async kompresFoto(file, maksKB = 40) {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(file); });
+    const sisi = Math.min(img.width, img.height), sx = (img.width - sisi) / 2, sy = (img.height - sisi) / 2;
+    let uk = 320, q = .82, url;
+    for (let i = 0; i < 12; i++) {
+      const c = document.createElement('canvas'); c.width = c.height = uk;
+      c.getContext('2d').drawImage(img, sx, sy, sisi, sisi, 0, 0, uk, uk);
+      url = c.toDataURL('image/jpeg', q);
+      if (url.length * .75 / 1024 <= maksKB) break;
+      if (q > .5) q -= .08; else uk = Math.round(uk * .85);
+    }
+    return url;
+  },
+  unduh(nama, isi, tipe = 'application/json') {
+    const b = isi instanceof Blob ? isi : new Blob([isi], { type: tipe });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = nama; document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  },
+  async muatSkrip(src) {
+    if ($$('script').some(s => s.src === src)) return;
+    await new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('Gagal memuat pustaka. Periksa internet.')); document.head.appendChild(s); });
+  }
+};

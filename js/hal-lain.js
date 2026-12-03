@@ -1,0 +1,100 @@
+/* Laporan · Keputusan Sekjen · Pengaturan */
+Hal.laporan = () => {
+  const aktif = D.sdm.slice().sort((a, b) => a.nama.localeCompare(b.nama));
+  const html = `${UI.hero('Laporan', 'Dokumen berkop RQ, siap dicetak atau disimpan sebagai PDF untuk diserahkan kepada Pimpinan.', { eyebrow: 'Lainnya', ayat: 'dashboard' })}
+  <div class="lap-grid">
+    <section class="kartu lap"><h2>Rekap mandat seluruh SDM</h2><p class="small muted">Urut dari mandat tertinggi, rincian per kategori, ${Hitung.semester().nama}.</p><button class="btn" data-act="unduhRekap">${ikon('cetak', 'kecil')} Buka rekap</button></section>
+    <section class="kartu lap"><h2>Profil / riwayat lengkap per SDM</h2><p class="small muted">Untuk lampiran usulan naik pangkat atau amanah.</p>
+      <select id="lapSDM">${aktif.map(s => `<option value="${s.id}">${esc(s.nama)}${s.aktif === false ? ' (keluar)' : ''}</option>`).join('')}</select>
+      <div class="aksi-baris"><button class="btn sek" data-act="lapProfil">Profil ringkas</button><button class="btn" data-act="lapRiwayat">Riwayat lengkap</button></div></section>
+    <section class="kartu lap"><h2>Catatan keputusan Sekjen</h2><p class="small muted">Daftar keputusan beserta status & komentar.</p><button class="btn" data-act="cetakKeputusan">${ikon('cetak', 'kecil')} Buka catatan</button></section>
+  </div>
+  <section class="kartu"><div class="kartu-h"><h2>Surat usulan amanah</h2><button class="btn sek kecil" data-act="cetakDaftarUsulan">${ikon('cetak', 'kecil')} Daftar surat</button></div>
+    <div class="tabel-wrap"><table class="tabel"><thead><tr><th>Nomor</th><th>Tanggal</th><th>Nama</th><th>Usulan</th><th>Status</th><th></th></tr></thead><tbody>
+    ${D.usulan.slice().sort((a, b) => String(b.tanggal).localeCompare(a.tanggal)).map(u => `<tr><td class="mono small">${esc(u.nomor || '–')}</td><td class="small">${fmtTgl(u.tanggal, 1)}</td><td>${UI.namaLink(u.sdm)}</td><td>${esc(u.amanah)}<small class="blok muted">${esc(u.jenis)}</small></td><td>${statusUsulan(u)}</td>
+      <td class="ka"><button class="lnk" data-act="cetakUsulan" data-id="${u.id}">Cetak</button> <button class="lnk" data-act="kelolaUsulan" data-id="${u.id}">Kelola</button></td></tr>`).join('') || '<tr><td colspan="6" class="muted">Belum ada usulan.</td></tr>'}
+    </tbody></table></div></section>`;
+  return { judul: 'Laporan', html };
+};
+Aksi.lapProfil = () => Cetak.riwayat($('#lapSDM').value, true);
+Aksi.lapRiwayat = () => Cetak.riwayat($('#lapSDM').value);
+Aksi.cetakKeputusan = () => Cetak.keputusan();
+Aksi.cetakDaftarUsulan = () => Cetak.daftarUsulan();
+Aksi.cetakUsulan = el => Cetak.usulan(el.dataset.id);
+
+/* ---------------- Keputusan Sekjen ---------------- */
+Hal.keputusan = () => {
+  if (!D.keputusan.length) D.keputusan = [];
+  const kel = ['Sudah diputuskan', 'Mandat & amanah', 'Struktur SDM', 'Persiapan'];
+  const lain = [...new Set(D.keputusan.map(k => k.kelompok))].filter(k => !kel.includes(k));
+  const html = `${UI.hero('Keputusan Sekjen', 'Catat keputusan: Setuju · Tunda · Ubah, beserta komentar. Bisa diunduh sebagai catatan resmi berkop.', { eyebrow: 'Lainnya', ayat: 'keputusan',
+      aksi: `<button class="btn emas" data-act="tambahKeputusan">${ikon('plus', 'kecil')} Pokok keputusan</button><button class="btn sek" data-act="cetakKeputusan">${ikon('unduh', 'kecil')} Unduh catatan</button>` })}
+  ${D.keputusan.length ? '' : `<div class="banner info">Daftar keputusan kosong. <button class="lnk" data-act="isiKeputusanBawaan">Isi daftar bawaan</button></div>`}
+  ${kel.concat(lain).map(g => { const l = D.keputusan.filter(k => k.kelompok === g); if (!l.length) return '';
+    return `<section class="kartu"><div class="kartu-h"><h2>${esc(g)}</h2><small class="muted">${l.filter(k => k.status).length}/${l.length} diputuskan</small></div>
+      ${l.map(k => `<div class="kpt st-${k.status || 'belum'}"><div class="kpt-i"><b>${esc(k.judul)}</b><p class="small">${esc(k.isi)}</p>
+        <textarea class="kpt-k" data-kpt="${k.id}" rows="1" placeholder="Komentar Sekjen…">${esc(k.komentar || '')}</textarea></div>
+        <div class="kpt-s">${[['setuju', 'Setuju'], ['tunda', 'Tunda'], ['ubah', 'Ubah']].map(([s, t]) => `<button class="sb sb-${s}" aria-pressed="${k.status === s}" data-act="statusKeputusan" data-id="${k.id}" data-s="${s}">${t}</button>`).join('')}</div></div>`).join('')}</section>`; }).join('')}
+  <section class="kartu"><h2>Daftar audit kekurangan</h2><ol class="audit">${Keputusan.audit.map(a => `<li>${esc(a)}</li>`).join('')}</ol></section>`;
+  return { judul: 'Keputusan Sekjen', html, setelah: () => $$('.kpt-k').forEach(t => t.addEventListener('change', async () => {
+    const k = D.keputusan.find(x => x.id === t.dataset.kpt); k.komentar = t.value.trim(); await Store.put('keputusan', k); UI.toast('Komentar disimpan'); })) };
+};
+Aksi.statusKeputusan = async el => {
+  const k = D.keputusan.find(x => x.id === el.dataset.id); k.status = k.status === el.dataset.s ? '' : el.dataset.s;
+  await simpan('keputusan', k, 'Status keputusan disimpan', ['Keputusan', `${k.judul}: ${k.status || 'belum'}`]);
+};
+Aksi.tambahKeputusan = async () => {
+  const v = await UI.form('Pokok keputusan baru', [{ k: 'kelompok', t: 'Kelompok', tipe: 'pilih', opsi: ['Sudah diputuskan', 'Mandat & amanah', 'Struktur SDM', 'Persiapan'] }, { k: 'judul', t: 'Pokok', wajib: 1, lebar: 'penuh' }, { k: 'isi', t: 'Uraian', tipe: 'area' }]);
+  if (v) await simpan('keputusan', { ...v, status: '', komentar: '' });
+};
+Aksi.isiKeputusanBawaan = async () => { await Store.putMany('keputusan', Keputusan.bawaan()); App.segarkan(); };
+
+/* ---------------- Pengaturan ---------------- */
+Hal.pengaturan = () => {
+  const P = D.meta.pengaturan, A = Hitung.A;
+  const log = D.log.slice().sort((a, b) => String(b.waktu).localeCompare(a.waktu)).slice(0, 80);
+  const contoh = KOLEKSI.reduce((n, k) => n + D[k].filter(x => x.contoh).length, 0);
+  const html = `${UI.hero('Pengaturan', 'Identitas & kop dokumen, aturan mandat, cadangan data, impor Excel, dan catatan aktivitas.', { eyebrow: 'Lainnya' })}
+  <div class="grid2">
+  <section class="kartu"><div class="kartu-h"><h2>Identitas & kop</h2><button class="btn kecil" data-act="ubahIdentitasLembaga">Ubah</button></div>
+    <dl class="dl"><dt>Lembaga</dt><dd>${esc(P.nama)}</dd><dt>Yayasan</dt><dd>${esc(P.yayasan)}</dd><dt>Pimpinan</dt><dd>${esc(P.pimpinan)}<small class="blok muted">${esc(P.jabatan_pimpinan)} · TTD SK: ${esc(P.ttd_sk)}</small></dd>
+      <dt>Sekjen</dt><dd>${esc(P.sekjen)}</dd><dt>NPSN</dt><dd>MA ${esc(P.npsn_ma)} · MTs ${esc(P.npsn_mts)}</dd><dt>Alamat</dt><dd>${esc(P.alamat || '–')}</dd>
+      <dt>Kontak</dt><dd>${esc(P.telepon || '–')} · ${esc(P.email || '–')}</dd><dt>Izin operasional</dt><dd>${esc(P.izin || '–')}</dd></dl></section>
+  <section class="kartu"><h2>Aturan mandat & amanah</h2>
+    <p class="small">Rumus ${A.rumus} · batas Madya ${A.batas.madya}, Utama ${A.batas.utama}, Paripurna ${A.batas.paripurna} · piket ${A.bobot.piket}/hari · syarat khidmat ${A.syarat.khidmat} th, ${A.syarat.pendidikan}, ${A.syarat.tingkat}.</p>
+    <div class="aksi-baris"><button class="btn sek" data-act="aturMandat">Bobot & batas mandat</button><button class="btn sek" data-act="aturSyarat">Syarat kesiapan</button></div>
+    <h3 class="sub">Status sistem</h3>
+    <p class="small">${Store.mode === 'cloud' ? `Tersambung ke Supabase sebagai <b>${esc(Store.user?.email || '')}</b>.` : '<b>Mode contoh</b>: data hanya di perangkat ini. Isi <code>js/config.js</code> untuk memakai Supabase.'}<br>
+    Data contoh tersisa: <b>${contoh}</b> catatan. ${contoh ? `<button class="lnk bahaya" data-act="hapusContoh">Hapus semua data contoh</button>` : ''}</p></section>
+  </div>
+  <div class="grid2">
+  <section class="kartu"><h2>Cadangan data</h2>
+    <p class="small">Terakhir dicadangkan: <b>${P.cadangan_terakhir ? fmtTgl(P.cadangan_terakhir) : 'belum pernah'}</b>. Disarankan sebulan sekali; simpan berkasnya di Google Drive.</p>
+    <div class="aksi-baris"><button class="btn" data-act="cadangkan" data-f="json">${ikon('unduh', 'kecil')} Cadangkan (JSON)</button><button class="btn sek" data-act="cadangkan" data-f="xlsx">${ikon('unduh', 'kecil')} Cadangkan (Excel)</button>
+      <label class="btn sek">Pulihkan…<input type="file" accept=".json,.xlsx" data-ubah="pulihkan" hidden></label></div></section>
+  <section class="kartu"><h2>Impor data asli (Excel)</h2><p class="small">Unduh template, isi di Excel/Google Sheets (kolom bertanda * wajib), lalu impor.</p>
+    <div class="tpl">${Object.entries(TEMPLATE).map(([k, t]) => `<div><b>${t.nama}</b><span><button class="lnk" data-act="unduhTemplate" data-jenis="${k}">Template</button> · <button class="lnk" data-act="imporExcel" data-jenis="${k}">Impor</button></span></div>`).join('')}</div></section>
+  </div>
+  <section class="kartu"><div class="kartu-h"><h2>Catatan aktivitas Sekjen</h2><small class="muted">${D.log.length} catatan</small></div>
+    <div class="tabel-wrap"><table class="tabel"><thead><tr><th>Waktu</th><th>Aktivitas</th><th>Keterangan</th></tr></thead><tbody>
+    ${log.map(l => `<tr><td class="small mono">${new Date(l.waktu).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' })}</td><td>${esc(l.aksi)}</td><td class="small">${esc(l.ket)}</td></tr>`).join('') || '<tr><td colspan="3" class="muted">Belum ada aktivitas.</td></tr>'}
+    </tbody></table></div></section>`;
+  return { judul: 'Pengaturan', html };
+};
+Aksi.ubahIdentitasLembaga = async () => {
+  const P = D.meta.pengaturan;
+  const v = await UI.form('Identitas & kop', [{ k: 'nama', t: 'Nama lembaga', lebar: 'penuh' }, { k: 'yayasan', t: 'Yayasan', lebar: 'penuh' }, { k: 'pimpinan', t: 'Pimpinan (nama + gelar)', lebar: 'penuh' },
+    { k: 'jabatan_pimpinan', t: 'Jabatan pimpinan', lebar: 'penuh' }, { k: 'ttd_sk', t: 'Nama penanda tangan SK (huruf besar)' }, { k: 'sekjen', t: 'Nama Sekjen' },
+    { k: 'npsn_ma', t: 'NPSN MA' }, { k: 'npsn_mts', t: 'NPSN MTs' }, { k: 'alamat', t: 'Alamat', tipe: 'area', baris: 2 }, { k: 'telepon', t: 'Telepon' }, { k: 'email', t: 'Email lembaga' },
+    { k: 'izin', t: 'Nomor izin operasional' }, { k: 'kota', t: 'Kota penetapan' }], P, { lebar: 'lebar' });
+  if (!v) return; await Store.putMeta('pengaturan', { ...P, ...v }); await Store.log('Ubah identitas lembaga', ''); UI.toast('Identitas disimpan'); App.bangunShell(); App.route();
+};
+Aksi.hapusContoh = async () => {
+  if (!await UI.konfirmasi('Hapus data contoh', 'Semua catatan bertanda <b>data contoh</b> (SDM, riwayat, arsip, SK, lomba, dll.) akan dihapus permanen. Data yang Anda masukkan sendiri tidak terhapus. Sebaiknya cadangkan dulu.', 'Hapus data contoh', 1)) return;
+  let n = 0;
+  for (const k of KOLEKSI) for (const o of D[k].filter(x => x.contoh)) {
+    try { if (k === 'arsip' && o.terkunci) await Store.put('arsip', { ...o, terkunci: false, alasan_buka: 'Hapus data contoh' }); await Store.del(k, o.id); n++; } catch (e) { console.warn(e); }
+  }
+  for (const u of D.unit) if (u.kepala && !Hitung.sdm(u.kepala)) await Store.put('unit', { ...u, kepala: null });
+  await Store.log('Hapus data contoh', n + ' catatan'); UI.toast(n + ' catatan contoh dihapus'); App.segarkan();
+};

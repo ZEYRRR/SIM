@@ -1,0 +1,212 @@
+/* Dokumen cetak A4: SK, surat usulan, profil/riwayat, rekap, keputusan. */
+const Cetak = {
+  basis() { return location.href.replace(/#.*$/, '').replace(/[^/]*$/, ''); },
+  dok(judul, isi, { css = '' } = {}) {
+    return `<!doctype html><html lang="id"><head><meta charset="utf-8"><base href="${this.basis()}"><title>${esc(judul)}</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+@page{size:A4 portrait;margin:16mm 18mm 16mm 20mm}
+@page lamp{size:A4 landscape;margin:14mm 14mm}
+*{box-sizing:border-box}
+html{background:#e9e3d2}
+body{margin:0;font-family:"Source Serif 4","Times New Roman",Times,serif;font-size:11.5pt;line-height:1.45;color:#111}
+.hal{background:#fff;width:210mm;min-height:297mm;margin:12px auto;padding:16mm 18mm 16mm 20mm;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+.hal.lamp{width:297mm;min-height:210mm;padding:14mm}
+@media screen and (max-width:820px){.hal,.hal.lamp{width:auto;min-height:0;margin:8px;padding:14px}}
+@media print{html{background:#fff}.hal{box-shadow:none;margin:0;padding:0;width:auto;min-height:0}.hal.lamp{width:269mm;padding:0;min-height:0}.hal+.hal{break-before:page}.lamp{page:lamp}.noprint{display:none!important}}
+h1,h2,h3{margin:0}
+.kop{display:flex;align-items:center;gap:14px;border-bottom:3px double #13306E;padding-bottom:8px;margin-bottom:14px}
+.kop img{height:74px}
+.kop .t{flex:1;text-align:center;font-family:"Source Sans 3",Arial,sans-serif}
+.kop .t small{display:block;font-size:9pt;color:#333}
+.kop .t b{display:block;font-family:"Cormorant Garamond",Georgia,serif;font-size:19pt;color:#13306E;letter-spacing:.5px;line-height:1.1}
+.kop .t i{display:block;font-style:normal;font-size:10pt;font-weight:600}
+.tengah{text-align:center}.ka{text-align:right}.tebal{font-weight:700}.miring{font-style:italic}.garis{text-decoration:underline}
+table{border-collapse:collapse;width:100%}
+.tb th,.tb td{border:1px solid #444;padding:4px 6px;vertical-align:top;font-size:10.5pt}
+.tb th{background:#DCE6F2;font-family:"Source Sans 3",Arial,sans-serif;font-size:9.5pt;text-transform:uppercase}
+.kv td{padding:2px 4px;vertical-align:top}.kv td:first-child{width:34%}
+.ttd{break-inside:avoid;page-break-inside:avoid;margin-top:18px;display:flex;justify-content:flex-end}
+.ttd>div{width:290px}
+.ttd2{break-inside:avoid;display:flex;justify-content:space-between;margin-top:22px;gap:20px}.ttd2>div{width:45%}
+.sp{height:64px}
+.sub{font-family:"Source Sans 3",Arial,sans-serif;font-size:10.5pt;font-weight:700;color:#13306E;text-transform:uppercase;letter-spacing:.6px;margin:14px 0 6px;border-bottom:1px solid #ccc;padding-bottom:2px}
+.kecil{font-size:9.5pt;color:#444}
+.toolbar{position:sticky;top:0;z-index:5;background:#452B26;color:#F3E4B2;padding:8px 12px;display:flex;gap:8px;align-items:center;font-family:"Source Sans 3",sans-serif}
+.toolbar button{background:#B8923A;color:#fff;border:0;border-radius:8px;padding:8px 14px;font-weight:700;font-size:14px}
+${css}
+</style></head><body>${isi}</body></html>`;
+  },
+  kop() {
+    const P = D.meta.pengaturan;
+    return `<div class="kop"><img src="assets/logo-kop.png" alt=""><div class="t"><small>${esc(P.yayasan).toUpperCase()}</small><b>DAYAH RUHUL QUR'ANI MEULABOH</b>
+      <i>NPSN MA ${esc(P.npsn_ma)} · MTs ${esc(P.npsn_mts)}${P.izin ? ' · Izin Operasional ' + esc(P.izin) : ''}</i>
+      <small>${esc(P.alamat)}${P.telepon ? ' · Telp. ' + esc(P.telepon) : ''}${P.email ? ' · ' + esc(P.email) : ''}</small></div><div style="width:46px"></div></div>`;
+  },
+  ttdSekjen(kota) {
+    const P = D.meta.pengaturan;
+    return `<div class="ttd"><div>${esc(kota || P.kota)}, ${fmtTgl(iso(hariIni()))}<br>Sekretaris Jenderal,<div class="sp"></div><b class="garis">${esc(P.sekjen)}</b></div></div>`;
+  },
+  /** tampilkan pratinjau di overlay; tombol cetak membuka tab baru siap print */
+  buka(html, langsung) {
+    const ov = document.createElement('div'); ov.className = 'cetak-ov';
+    ov.innerHTML = `<div class="cetak-bar"><b>Pratinjau dokumen</b><span class="grow"></span><button class="btn emas kecil" data-c="cetak">${ikon('cetak', 'kecil')} Cetak / simpan PDF</button><button class="btn sek kecil" data-c="unduh">${ikon('unduh', 'kecil')} HTML</button><button class="ib" data-c="tutup" aria-label="Tutup">${ikon('tutup')}</button></div><iframe title="Pratinjau dokumen"></iframe>`;
+    document.body.appendChild(ov); document.body.classList.add('ada-modal');
+    const fr = $('iframe', ov); fr.srcdoc = html;
+    const judul = (html.match(/<title>([^<]*)/) || [])[1] || 'dokumen';
+    const cetak = () => {
+      const w = window.open(URL.createObjectURL(new Blob([html.replace('</body>', '<script>window.onload=()=>setTimeout(()=>print(),700)<\/script></body>')], { type: 'text/html' })));
+      if (!w) { try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch (e) { UI.toast('Izinkan pop-up untuk mencetak', 'peringatan'); } }
+    };
+    ov.addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return;
+      if (b.dataset.c === 'tutup') { ov.remove(); document.body.classList.remove('ada-modal'); }
+      if (b.dataset.c === 'cetak') cetak();
+      if (b.dataset.c === 'unduh') UI.unduh(judul.replace(/[\\/:*?"<>|]/g, '-') + '.html', html, 'text/html'); });
+    if (langsung) setTimeout(cetak, 300);
+  },
+
+  /* ---------------- SK ---------------- */
+  skHTML(k) {
+    const P = D.meta.pengaturan;
+    const nama = (k.nama || '…').toUpperCase(), nomor = k.nomor || '……';
+    const tglTetap = fmtTgl(k.tgl_tetap);
+    const mengingat = ['Undang-Undang Nomor 20 Tahun 2003 tentang Sistem Pendidikan Nasional;', 'Undang-Undang Nomor 14 Tahun 2005 tentang Guru dan Dosen;',
+      'Peraturan Pemerintah Nomor 17 Tahun 2010 tentang Pengelolaan dan Penyelenggaraan Pendidikan;', 'Qanun Aceh Nomor 9 Tahun 2018 tentang Penyelenggaraan Pendidikan Dayah;',
+      'Keputusan Menteri Hukum dan Hak Asasi Manusia Nomor AHU-0015194.AH.01.04 Tahun 2018 tentang Pengesahan Pendirian Badan Hukum Yayasan Tibers Meulaboh;',
+      'Akta Pendirian Yayasan Tibers Meulaboh Nomor 72 tanggal 30 Oktober 2018.'];
+    const ttd = `<div class="ttd"><div><table class="kv"><tr><td style="width:42%">Ditetapkan di</td><td>: ${esc(k.tempat || 'Aceh Barat')}</td></tr><tr><td>Pada tanggal</td><td>: ${tglTetap}</td></tr></table>
+      <div style="margin-top:6px">${esc(k.ttd_jabatan || P.jabatan_pimpinan)},</div><div class="sp"></div><b class="garis">${esc(k.ttd_nama || P.ttd_sk)}</b></div></div>`;
+    const batal = k.status === 'batal' ? `<div style="position:fixed;top:40%;left:0;right:0;text-align:center;font:700 64pt 'Source Sans 3',sans-serif;color:rgba(180,47,38,.18);transform:rotate(-20deg);pointer-events:none">DIBATALKAN</div>` : '';
+    const draf = k.status === 'draf' ? `<div style="position:fixed;top:42%;left:0;right:0;text-align:center;font:700 72pt 'Source Sans 3',sans-serif;color:rgba(0,0,0,.07);transform:rotate(-20deg);pointer-events:none">DRAF</div>` : '';
+    const isiSus = (k.susunan || []).map((r, i) => {
+      const nama = [...(r.sdm || []).map(id => esc(nm(id))), ...(r.luar || []).map(esc)];
+      const san = (r.santri || []).map(esc);
+      return `<tr><td class="tengah">${i + 1}</td><td><b>${esc(r.jabatan)}</b>${r.pengarah ? '<br><span class="kecil">(Pengarah)</span>' : ''}</td>
+        <td>${nama.map(n => `<div>${n}</div>`).join('') || '–'}${san.length ? `<div class="kecil" style="margin-top:3px"><i>Santri:</i></div>${san.map(n => `<div>${n}</div>`).join('')}` : ''}</td>
+        <td>${(r.jobdesk || []).length ? `<ul style="margin:0;padding-left:16px">${r.jobdesk.map(j => `<li>${esc(j)}</li>`).join('')}</ul>` : ''}</td></tr>`;
+    }).join('');
+    const isi = `${batal}${draf}<section class="hal">
+      <div class="tengah"><img src="assets/logo-kop.png" alt="" style="height:86px"></div>
+      <div class="tengah tebal" style="margin-top:8px;line-height:1.5">KEPUTUSAN PIMPINAN DAYAH RUHUL QUR'ANI<br>NOMOR: ${esc(nomor)}<br><br>TENTANG<br><br>PENETAPAN PANITIA ${esc(nama)}<br>TAHUN AJARAN ${esc(k.ta || '')}<br><br>PIMPINAN DAYAH RUHUL QUR'ANI MEULABOH</div>
+      <table class="kv" style="margin-top:14px">
+        <tr><td style="width:22%">Menimbang</td><td style="width:3%">:</td><td><ol type="a" style="margin:0;padding-left:18px">
+          <li>bahwa untuk kelancaran pelaksanaan kegiatan ${esc(k.nama)} di Dayah Ruhul Qur'ani Meulaboh, perlu dibentuk panitia pelaksana;</li>
+          <li>bahwa nama-nama yang tercantum dalam lampiran keputusan ini dipandang cakap dan mampu melaksanakan tugas sebagai panitia;</li>
+          <li>bahwa berdasarkan pertimbangan sebagaimana dimaksud huruf a dan b, perlu menetapkan Keputusan Pimpinan Dayah tentang Penetapan Panitia ${esc(k.nama)}.</li></ol></td></tr>
+        <tr><td>Mengingat</td><td>:</td><td><ol style="margin:0;padding-left:18px">${mengingat.map(m => `<li>${m}</li>`).join('')}</ol></td></tr>
+        <tr><td>Memperhatikan</td><td>:</td><td>${esc(k.memperhatikan || '…')}</td></tr></table>
+      <div class="tengah tebal" style="margin:12px 0 6px">MEMUTUSKAN</div>
+      <table class="kv">
+        <tr><td style="width:22%">Menetapkan</td><td style="width:3%">:</td><td class="tebal">KEPUTUSAN PIMPINAN DAYAH RUHUL QUR'ANI MEULABOH TENTANG PENETAPAN PANITIA ${esc(nama)} TAHUN AJARAN ${esc(k.ta || '')}</td></tr>
+        <tr><td>Pertama</td><td>:</td><td>Menetapkan susunan Panitia ${esc(k.nama)} sebagaimana tercantum dalam lampiran keputusan ini;</td></tr>
+        <tr><td>Kedua</td><td>:</td><td>Segala biaya yang timbul akibat ditetapkannya keputusan ini dibebankan pada Anggaran Pendapatan dan Belanja (APB) Dayah dan dana BOS;</td></tr>
+        <tr><td>Ketiga</td><td>:</td><td>Keputusan ini diberikan kepada yang bersangkutan untuk diketahui dan dilaksanakan dengan penuh tanggung jawab;</td></tr>
+        <tr><td>Keempat</td><td>:</td><td>Keputusan ini berlaku sejak tanggal ditetapkan, dengan ketentuan apabila di kemudian hari terdapat kekeliruan akan diperbaiki sebagaimana mestinya.</td></tr></table>
+      ${ttd}
+      <div style="break-inside:avoid;margin-top:10px;font-size:10pt"><u>Tembusan:</u><ol style="margin:2px 0 0;padding-left:18px"><li>Ketua ${esc(P.yayasan)}</li><li>Sekretaris ${esc(P.yayasan)}</li><li>Kepala MA Ruhul Qur'ani</li><li>Kepala MTs Ruhul Qur'ani</li><li>Yang Bersangkutan</li><li>Arsip</li></ol></div>
+    </section>
+    <section class="hal lamp">
+      <table class="kv" style="width:auto;margin-left:auto;font-size:10.5pt"><tr><td>Lampiran</td><td>: Keputusan Pimpinan Dayah Ruhul Qur'ani</td></tr><tr><td>Nomor</td><td>: ${esc(nomor)}</td></tr><tr><td>Tanggal</td><td>: ${tglTetap}</td></tr><tr><td>Tentang</td><td>: Penetapan Panitia ${esc(k.nama)} Tahun Ajaran ${esc(k.ta || '')}</td></tr></table>
+      <div class="tengah tebal" style="margin:12px 0 8px">SUSUNAN PANITIA ${esc(nama)}<br>DAYAH RUHUL QUR'ANI MEULABOH TAHUN AJARAN ${esc(k.ta || '')}</div>
+      <table class="tb"><thead><tr><th style="width:5%">No</th><th style="width:20%">Jabatan Kepanitiaan</th><th style="width:28%">Nama</th><th>Jobdesk</th></tr></thead><tbody>${isiSus}</tbody></table>
+      ${ttd}
+    </section>`;
+    return this.dok(`SK ${nomor} · ${k.nama}`, isi);
+  },
+
+  /* ---------------- Surat usulan amanah ---------------- */
+  usulan(id) {
+    const u = D.usulan.find(x => x.id === id), s = Hitung.sdm(u.sdm), P = D.meta.pengaturan, m = Hitung.mandat(s.id);
+    const syarat = u.syarat || Hitung.kesiapan(s.id).syarat;
+    const isi = `<section class="hal">${this.kop()}
+      <table class="kv" style="width:70%"><tr><td>Nomor</td><td>: ${esc(u.nomor || '')}</td></tr><tr><td>Lampiran</td><td>: 1 (satu) berkas riwayat SDM</td></tr><tr><td>Hal</td><td>: <b>Usulan Amanah – ${esc(u.jenis)}</b></td></tr></table>
+      <p style="margin-top:14px">Kepada Yth.<br><b>${esc(P.pimpinan)}</b><br>${esc(P.jabatan_pimpinan)}<br>di tempat</p>
+      <p><i>Assalamu'alaikum warahmatullahi wabarakatuh.</i></p>
+      <p style="text-align:justify">Dengan memohon taufik Allah ﷻ, bersama ini Sekretaris Jenderal mengusulkan amanah berikut untuk mendapat pertimbangan dan persetujuan Pimpinan:</p>
+      <table class="kv"><tr><td>Nama</td><td>: <b>${esc(s.nama)}</b></td></tr><tr><td>ID RQ</td><td>: ${esc(s.idrq || '')}</td></tr><tr><td>Golongan / status</td><td>: ${GOLONGAN[s.golongan]?.nama || ''} / ${s.status}</td></tr>
+        <tr><td>Tugas utama</td><td>: ${esc(s.tugas_utama || '')}</td></tr><tr><td>Masa khidmat</td><td>: ${Hitung.teksKhidmat(s)} (sejak ${fmtTgl(Hitung.tglMasuk(s))})</td></tr>
+        <tr><td>Mandat sekarang</td><td>: ${bulat(m.total)} setara jam/bulan (${m.jamKerjaTetap ? 'jam kerja tetap' : 'tingkat ' + m.tingkat})</td></tr>
+        <tr><td>Jenis usulan</td><td>: ${esc(u.jenis)}</td></tr><tr><td>Amanah diusulkan</td><td>: <b>${esc(u.amanah)}</b></td></tr></table>
+      <div class="sub">Kesiapan amanah (${syarat.filter(x => x.ok).length}/5)</div>
+      <table class="tb"><thead><tr><th style="width:6%">No</th><th>Syarat</th><th style="width:12%">Terpenuhi</th><th>Keterangan</th></tr></thead><tbody>
+        ${syarat.map((x, i) => `<tr><td class="tengah">${i + 1}</td><td>${esc(x.t)}</td><td class="tengah">${x.ok ? '✓' : '–'}</td><td>${esc(x.ket || '')}</td></tr>`).join('')}</tbody></table>
+      <div class="sub">Alasan Sekjen</div><p style="text-align:justify;margin-top:0">${esc(u.alasan)}</p>
+      <p>Demikian usulan ini kami sampaikan. Atas perhatian dan pertimbangan Pimpinan, kami ucapkan <i>jazakumullahu khairan</i>.</p>
+      <p><i>Wassalamu'alaikum warahmatullahi wabarakatuh.</i></p>
+      <div class="ttd2"><div>Mengetahui/Menyetujui,<br>${esc(P.jabatan_pimpinan)}<div class="sp"></div><b class="garis">${esc(P.pimpinan)}</b></div>
+        <div>${esc(P.kota)}, ${fmtTgl(u.tanggal)}<br>Sekretaris Jenderal,<div class="sp"></div><b class="garis">${esc(P.sekjen)}</b></div></div>
+      <p class="kecil" style="margin-top:14px">Keputusan Pimpinan: ☐ Disetujui &nbsp; ☐ Ditunda &nbsp; ☐ Perlu dibahas dalam rapat</p></section>`;
+    this.buka(this.dok(`Usulan Amanah ${u.nomor || ''} · ${s.nama}`, isi));
+  },
+
+  /* ---------------- Riwayat lengkap / profil ---------------- */
+  riwayat(id, ringkas) {
+    const s = Hitung.sdm(id), m = Hitung.mandat(id), k = Hitung.kesiapan(id), seri = Hitung.seriSemester(id, 0);
+    const pend = D.pendidikan.filter(p => p.sdm === id).sort((a, b) => b.tahun_lulus - a.tahun_lulus);
+    const panitia = Hitung.panitiaSDM(id);
+    const jabatan = [...D.tugas.filter(t => t.sdm === id).map(t => ({ n: t.nama, a: t.mulai, b: t.selesai, sk: t.no_sk })),
+      ...D.riwayat.filter(r => r.sdm === id && r.jenis === 'jabatan').map(r => ({ n: r.jabatan || r.kegiatan, a: r.tanggal, b: r.sampai, sk: r.no_sk })),
+      ...D.unit.filter(u => u.kepala === id).map(u => ({ n: 'Kepala ' + u.nama, a: '', b: '', sk: '' }))].sort((a, b) => String(b.a).localeCompare(a.a));
+    const pres = Hitung.prestasiSDM(id);
+    const ev = Hitung.peristiwa(id).filter(e => ['mulai', 'status', 'naik', 'pendidikan', 'usulan', 'keluar'].includes(e.jenis));
+    const foto = s.foto ? `<img src="${s.foto}" style="width:86px;height:86px;border-radius:6px;object-fit:cover">` : '';
+    let isi = `<section class="hal">${this.kop()}
+      <div class="tengah tebal" style="font-size:13pt">${ringkas ? 'PROFIL SDM' : 'RIWAYAT LENGKAP SDM'}</div><div class="tengah kecil" style="margin-bottom:10px">Dicetak ${fmtTgl(iso(hariIni()))} · ${Hitung.semester().nama}</div>
+      <div style="display:flex;gap:14px">${foto}<table class="kv"><tr><td>Nama</td><td>: <b>${esc(s.nama)}</b></td></tr><tr><td>ID RQ</td><td>: ${esc(s.idrq || '')}</td></tr>
+        <tr><td>Tempat, tanggal lahir</td><td>: ${esc(s.tempat_lahir || '')}, ${fmtTgl(s.tgl_lahir)}</td></tr><tr><td>Golongan / status</td><td>: ${GOLONGAN[s.golongan]?.nama || ''} / ${s.status}${s.aktif === false ? ' (keluar: ' + esc(s.keluar?.jenis || '') + ')' : ''}</td></tr>
+        <tr><td>Tugas utama</td><td>: ${esc(s.tugas_utama || '')}</td></tr><tr><td>Mulai khidmat</td><td>: ${fmtTgl(Hitung.tglMasuk(s))} (${Hitung.teksKhidmat(s)})</td></tr>
+        <tr><td>Pendidikan tertinggi</td><td>: ${pend[0] ? `${pend[0].jenjang} ${esc(pend[0].jurusan || '')}, ${esc(pend[0].kampus || '')}` : '–'}</td></tr></table></div>
+      <div class="sub">Mandat sekarang · ${bulat(m.total, 1)} setara jam/bulan · ${m.jamKerjaTetap ? 'Jam kerja tetap' : 'Tingkat ' + m.tingkat}</div>
+      <table class="tb"><thead><tr><th>Tugas</th><th>Keterangan</th><th style="width:16%">Setara jam</th></tr></thead><tbody>${m.rows.map(r => `<tr><td>${esc(r.tugas)}</td><td>${esc(r.ket)}</td><td class="ka">${bulat(r.jam, 1)}</td></tr>`).join('') || '<tr><td colspan="3">–</td></tr>'}</tbody></table>
+      <div class="sub">Kesiapan amanah · ${k.skor}/5 · ${k.label}</div>
+      <table class="tb"><tbody>${k.syarat.map(x => `<tr><td style="width:6%" class="tengah">${x.ok ? '✓' : '–'}</td><td>${esc(x.t)}</td><td>${esc(x.ket)}</td></tr>`).join('')}</tbody></table>
+      ${k.saran.length ? `<p class="kecil">Catatan: ${k.saran.map(esc).join('; ')}.</p>` : ''}`;
+    if (!ringkas) {
+      isi += `<div class="sub">JP & kepanitiaan per semester</div>
+      <table class="tb"><thead><tr><th>Semester</th><th style="width:16%">JP</th><th style="width:16%">Mandat</th><th style="width:16%">Panitia (pimpinan)</th></tr></thead><tbody>
+        ${seri.slice().reverse().map(x => `<tr><td>${x.sem.nama}</td><td class="ka">${x.v ? bulat(x.v.jp) : '–'}</td><td class="ka">${x.v ? bulat(x.v.total) + ' · ' + x.v.tingkat : '–'}</td><td class="ka">${x.panitia.n} (${x.panitia.pimpinan})</td></tr>`).join('')}</tbody></table>
+      <p class="kecil">Catatan piket: ${D.piket.filter(p => p.sdm === id).map(p => `${(p.hari || []).join(', ')} di ${esc(p.unit || '')} sejak ${fmtTgl(p.sejak, 1)}`).join('; ') || 'tidak ada'} (dihitung ke mandat, tidak ke JP).</p>
+      <div class="sub">Jabatan & amanah yang pernah dipegang</div>
+      <table class="tb"><thead><tr><th>Jabatan/amanah</th><th style="width:30%">Mulai – sampai</th><th style="width:26%">No. SK</th></tr></thead><tbody>${jabatan.map(j => `<tr><td>${esc(j.n)}</td><td>${j.a ? fmtTgl(j.a, 1) : '–'} – ${j.b ? fmtTgl(j.b, 1) : 'sekarang'}</td><td>${esc(j.sk || '–')}</td></tr>`).join('') || '<tr><td colspan="3">–</td></tr>'}</tbody></table>
+      <div class="sub">Kepanitiaan (${panitia.filter(p => !p.batal).length} kali, ${panitia.filter(p => !p.batal && p.pimpinan).length} sebagai pimpinan)</div>
+      <table class="tb"><thead><tr><th style="width:15%">Tanggal</th><th>Kegiatan</th><th style="width:20%">Jabatan</th><th style="width:22%">No. SK</th></tr></thead><tbody>${panitia.map(p => `<tr${p.batal ? ' style="color:#999;text-decoration:line-through"' : ''}><td>${fmtTgl(p.tanggal, 1)}</td><td>${esc(p.nama)}${p.batal ? ' (dibatalkan)' : ''}</td><td>${esc(p.jabatan)}</td><td>${esc(p.no_sk || '–')}</td></tr>`).join('') || '<tr><td colspan="4">–</td></tr>'}</tbody></table>
+      <div class="sub">Prestasi</div>
+      <table class="tb"><tbody>${pres.map(p => `<tr><td style="width:15%">${fmtTgl(p.tanggal, 1)}</td><td>${esc(p.nama)}</td><td style="width:20%">${p.jenis === 'santri' ? 'Membina santri' : 'Pribadi'} · ${esc(p.tingkat || '')}</td></tr>`).join('') || '<tr><td>–</td></tr>'}</tbody></table>
+      <div class="sub">Riwayat pendidikan</div>
+      <table class="tb"><tbody>${pend.map(p => `<tr><td style="width:10%">${p.jenjang}</td><td>${esc(p.jurusan || '')}</td><td>${esc(p.kampus || '')}</td><td style="width:12%">${p.tahun_lulus || ''}</td></tr>`).join('') || '<tr><td>–</td></tr>'}</tbody></table>
+      <div class="sub">Peristiwa penting</div>
+      <table class="tb"><tbody>${ev.map(e => `<tr><td style="width:15%">${fmtTgl(e.tanggal, 1)}</td><td>${esc(e.judul)}</td><td>${esc(e.ket || '')}</td></tr>`).join('')}</tbody></table>`;
+    }
+    isi += `${this.ttdSekjen()}</section>`;
+    this.buka(this.dok(`${ringkas ? 'Profil' : 'Riwayat'} ${s.nama}`, isi));
+  },
+
+  /* ---------------- Rekap mandat ---------------- */
+  rekapMandat() {
+    const M = Hitung.semuaMandat(), A = Hitung.A;
+    const list = Hitung.aktif().sort((a, b) => M[b.id].total - M[a.id].total);
+    const isi = `<section class="hal">${this.kop()}<div class="tengah tebal" style="font-size:13pt">REKAP MANDAT SDM</div><div class="tengah kecil">${Hitung.semester().nama} · per ${fmtTgl(iso(hariIni()))} · setara jam per bulan</div>
+      <table class="tb" style="margin-top:10px"><thead><tr><th>No</th><th>Nama</th><th>Golongan / status</th><th>Jadwal</th><th>Jabatan</th><th>Asrama & BU</th><th>Panitia</th><th>Piket</th><th>Total</th><th>Tingkat</th></tr></thead><tbody>
+      ${list.map((s, i) => { const m = M[s.id]; return `<tr><td class="tengah">${i + 1}</td><td>${esc(s.nama)}</td><td class="kecil">${GOLONGAN[s.golongan]?.nama || ''} / ${s.status}</td>${['jadwal', 'jabatan', 'asrama', 'panitia', 'piket'].map(k => `<td class="ka">${m.per[k] ? bulat(m.per[k], 1) : '–'}</td>`).join('')}<td class="ka tebal">${bulat(m.total, 1)}</td><td>${m.jamKerjaTetap ? 'Jam kerja tetap' : m.tingkat}</td></tr>`; }).join('')}
+      </tbody></table><p class="kecil">Tingkat: Pratama &lt; ${A.batas.madya} · Madya ${A.batas.madya}–${A.batas.utama} · Utama ${A.batas.utama}–${A.batas.paripurna} · Paripurna ≥ ${A.batas.paripurna}. Rumus (${A.rumus}) masih menunggu keputusan final Sekjen.</p>
+      ${this.ttdSekjen()}</section>`;
+    this.buka(this.dok('Rekap Mandat ' + Hitung.semester().nama, isi, { css: '.tb td,.tb th{font-size:9.5pt}' }));
+  },
+  daftarUsulan() {
+    const isi = `<section class="hal">${this.kop()}<div class="tengah tebal" style="font-size:13pt">DAFTAR SURAT USULAN AMANAH</div>
+      <table class="tb" style="margin-top:10px"><thead><tr><th>No</th><th>Nomor</th><th>Tanggal</th><th>Nama</th><th>Jenis</th><th>Amanah</th><th>Status</th></tr></thead><tbody>
+      ${D.usulan.slice().sort((a, b) => String(b.tanggal).localeCompare(a.tanggal)).map((u, i) => `<tr><td class="tengah">${i + 1}</td><td>${esc(u.nomor || '–')}</td><td>${fmtTgl(u.tanggal, 1)}</td><td>${esc(nm(u.sdm))}</td><td>${esc(u.jenis)}</td><td>${esc(u.amanah)}</td><td>${esc(u.status)}</td></tr>`).join('')}
+      </tbody></table>${this.ttdSekjen()}</section>`;
+    this.buka(this.dok('Daftar Surat Usulan', isi));
+  },
+  keputusan() {
+    const kel = [...new Set(D.keputusan.map(k => k.kelompok))];
+    const st = { setuju: 'Setuju', tunda: 'Tunda', ubah: 'Ubah', '': 'Belum' };
+    const isi = `<section class="hal">${this.kop()}<div class="tengah tebal" style="font-size:13pt">CATATAN KEPUTUSAN SEKRETARIS JENDERAL</div><div class="tengah kecil">SIM-SDM · per ${fmtTgl(iso(hariIni()))}</div>
+      ${kel.map(g => `<div class="sub">${esc(g)}</div><table class="tb"><thead><tr><th style="width:5%">No</th><th style="width:30%">Pokok</th><th>Uraian</th><th style="width:10%">Status</th><th style="width:24%">Komentar Sekjen</th></tr></thead><tbody>
+        ${D.keputusan.filter(k => k.kelompok === g).map((k, i) => `<tr><td class="tengah">${i + 1}</td><td><b>${esc(k.judul)}</b></td><td>${esc(k.isi)}</td><td>${st[k.status || '']}</td><td>${esc(k.komentar || '')}</td></tr>`).join('')}</tbody></table>`).join('')}
+      <div class="sub">Daftar audit kekurangan</div><ol>${Keputusan.audit.map(a => `<li>${esc(a)}</li>`).join('')}</ol>${this.ttdSekjen()}</section>`;
+    this.buka(this.dok('Catatan Keputusan Sekjen', isi));
+  }
+};

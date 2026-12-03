@@ -1,0 +1,173 @@
+/* Penyimpanan data: Supabase (mode resmi) atau localStorage (mode contoh). */
+const KOLEKSI = ['unit', 'sdm', 'pendidikan', 'tugas', 'piket', 'riwayat', 'roster', 'halaqah', 'cabang',
+  'musyrif', 'bu', 'kegiatan', 'sk', 'prestasi', 'lomba', 'usulan', 'arsip', 'keputusan', 'log'];
+const LS_KEY = 'rq-simsdm-v1';
+
+const D = { meta: { pengaturan: {}, aturan: {} } };
+KOLEKSI.forEach(k => D[k] = []);
+
+const uid = (p = '') => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+const Store = {
+  mode: 'contoh', sb: null, user: null, siap: false,
+
+  get cfg() { return window.RQ_CONFIG || {}; },
+  get cloud() { return !!(this.cfg.SUPABASE_URL && this.cfg.SUPABASE_ANON_KEY); },
+
+  async init() {
+    if (!this.cloud) { this.mode = 'contoh'; this.muatLokal(); return { status: 'siap' }; }
+    this.mode = 'cloud';
+    if (!window.supabase) return { status: 'galat', pesan: 'Pustaka Supabase gagal dimuat. Periksa koneksi internet.' };
+    this.sb = window.supabase.createClient(this.cfg.SUPABASE_URL, this.cfg.SUPABASE_ANON_KEY, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce' }
+    });
+    const { data: { session } } = await this.sb.auth.getSession();
+    if (!session) return { status: 'login' };
+    return this.setelahLogin(session.user);
+  },
+
+  emailDiizinkan(email) {
+    const daftar = (this.cfg.EMAIL_SEKJEN || []).map(e => e.toLowerCase().trim());
+    return daftar.includes(String(email || '').toLowerCase().trim());
+  },
+
+  async setelahLogin(user) {
+    this.user = user;
+    if (!this.emailDiizinkan(user.email)) {
+      await this.sb.auth.signOut();
+      return { status: 'ditolak', pesan: `Email ${user.email} tidak memiliki akses. Web ini hanya untuk Sekjen.` };
+    }
+    try { await this.muatCloud(); } catch (e) { return { status: 'galat', pesan: 'Gagal memuat data: ' + (e.message || e) }; }
+    return { status: 'siap' };
+  },
+
+  async kirimMagicLink(email) {
+    const redirect = location.origin + location.pathname;
+    return this.sb.auth.signInWithOtp({ email, options: { emailRedirectTo: redirect, shouldCreateUser: true } });
+  },
+  async loginGoogle() {
+    return this.sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } });
+  },
+  async keluar() {
+    if (this.sb) await this.sb.auth.signOut();
+    location.hash = ''; location.reload();
+  },
+
+  /* ---------- muat ---------- */
+  terapkan(baris) {
+    D.meta = { pengaturan: {}, aturan: {} };
+    KOLEKSI.forEach(k => D[k] = []);
+    baris.forEach(r => {
+      if (r.koleksi === 'meta') D.meta[r.id] = r.data;
+      else if (D[r.koleksi]) D[r.koleksi].push(r.data);
+    });
+    Hitung.lengkapiMeta();
+  },
+  async muatCloud() {
+    let semua = [], dari = 0; const per = 1000;
+    for (;;) {
+      const { data, error } = await this.sb.from('rq_data').select('koleksi,id,data').range(dari, dari + per - 1);
+      if (error) throw error;
+      semua = semua.concat(data);
+      if (data.length < per) break;
+      dari += per;
+    }
+    this.kosong = semua.length === 0;
+    this.terapkan(semua);
+  },
+  muatLokal() {
+    let isi = null;
+    try { isi = JSON.parse(localStorage.getItem(LS_KEY) || 'null'); } catch (e) { isi = null; }
+    if (!isi) isi = DataContoh.buat();
+    this.terapkan(this.keBaris(isi));
+  },
+  simpanLokal: null,
+  jadwalSimpanLokal() {
+    clearTimeout(this._t);
+    this._t = setTimeout(() => {
+      try { localStorage.setItem(LS_KEY, JSON.stringify(this.ekspor())); }
+      catch (e) { UI.toast('Penyimpanan perangkat penuh. Unduh cadangan.', 'bahaya'); }
+    }, 250);
+  },
+
+  keBaris(isi) {
+    const out = [];
+    Object.entries(isi.meta || {}).forEach(([id, data]) => out.push({ koleksi: 'meta', id, data }));
+    KOLEKSI.forEach(k => (isi[k] || []).forEach(o => out.push({ koleksi: k, id: o.id, data: o })));
+    return out;
+  },
+  ekspor() {
+    const o = { versi: 1, dibuat: new Date().toISOString(), meta: D.meta };
+    KOLEKSI.forEach(k => o[k] = D[k]);
+    return o;
+  },
+
+  /* ---------- tulis ---------- */
+  async put(kol, obj) {
+    if (kol === 'meta') throw new Error('pakai putMeta');
+    if (!obj.id) obj.id = uid(kol.slice(0, 2) + '_');
+    obj.diubah = new Date().toISOString();
+    const arr = D[kol]; const i = arr.findIndex(x => x.id === obj.id);
+    const lama = i >= 0 ? arr[i] : null;
+    if (i >= 0) arr[i] = obj; else arr.push(obj);
+    try { await this._tulis([{ koleksi: kol, id: obj.id, data: obj }]); }
+    catch (e) { if (i >= 0) arr[i] = lama; else arr.pop(); throw e; }
+    return obj;
+  },
+  async putMany(kol, list) {
+    list.forEach(o => { if (!o.id) o.id = uid(kol.slice(0, 2) + '_'); o.diubah = new Date().toISOString();
+      const i = D[kol].findIndex(x => x.id === o.id); if (i >= 0) D[kol][i] = o; else D[kol].push(o); });
+    for (let i = 0; i < list.length; i += 400)
+      await this._tulis(list.slice(i, i + 400).map(o => ({ koleksi: kol, id: o.id, data: o })));
+  },
+  async putMeta(id, data) {
+    D.meta[id] = data;
+    await this._tulis([{ koleksi: 'meta', id, data }]);
+  },
+  async del(kol, id) {
+    const i = D[kol].findIndex(x => x.id === id); if (i < 0) return;
+    const lama = D[kol][i];
+    D[kol].splice(i, 1);
+    if (this.mode === 'cloud') {
+      const { error } = await this.sb.from('rq_data').delete().eq('koleksi', kol).eq('id', id);
+      if (error) { D[kol].splice(i, 0, lama); throw error; }
+    } else this.jadwalSimpanLokal();
+  },
+  async _tulis(rows) {
+    if (this.mode === 'cloud') {
+      const { error } = await this.sb.from('rq_data').upsert(rows, { onConflict: 'koleksi,id' });
+      if (error) throw error;
+    } else this.jadwalSimpanLokal();
+  },
+
+  async log(aksi, ket) {
+    const o = { id: uid('lg_'), waktu: new Date().toISOString(), aksi, ket: ket || '', oleh: this.user?.email || 'Sekjen' };
+    try { await this.put('log', o); } catch (e) { console.warn(e); }
+  },
+
+  /* ---------- cadangan ---------- */
+  async pulihkan(isi) {
+    const baris = this.keBaris(isi);
+    if (this.mode === 'cloud') {
+      for (let i = 0; i < baris.length; i += 400) {
+        const { error } = await this.sb.from('rq_data').upsert(baris.slice(i, i + 400), { onConflict: 'koleksi,id' });
+        if (error) throw error;
+      }
+      await this.muatCloud();
+    } else {
+      this.terapkan(baris);
+      localStorage.setItem(LS_KEY, JSON.stringify(this.ekspor()));
+    }
+  },
+  async isiContoh() {
+    await this.pulihkan(DataContoh.buat());
+  },
+  async mulaiKosong() {
+    const isi = { meta: { pengaturan: Hitung.pengaturanBawaan(), aturan: Hitung.aturanBawaan() }, unit: DataContoh.unit() };
+    await this.pulihkan(isi);
+  },
+  resetContoh() {
+    localStorage.removeItem(LS_KEY);
+    this.muatLokal();
+  }
+};
