@@ -5,8 +5,8 @@
    (data contoh, tersimpan hanya di perangkat ini).
    ===================================================================== */
 window.RQ_CONFIG = {
-  SUPABASE_URL: '',        // contoh: 'https://abcdxyz.supabase.co'
-  SUPABASE_ANON_KEY: '',   // "anon public" / "publishable" key. JANGAN service_role!
+  SUPABASE_URL: 'https://tbilendtnjrfwhvgruxi.supabase.co',      // contoh: 'https://abcdxyz.supabase.co'
+  SUPABASE_ANON_KEY: 'sb_publishable_lp_rgeDqbLlDjEpJSxtxyQ_mYfMAAZH',   // "anon public" / "publishable" key. JANGAN service_role!
   // Email yang boleh masuk (harus sama dengan tabel rq_admin di Supabase).
   EMAIL_SEKJEN: ['email.sekjen@gmail.com'],
   // true = tampilkan tombol "Masuk dengan Google" (perlu diaktifkan di Supabase → Auth → Providers)
