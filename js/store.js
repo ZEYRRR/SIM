@@ -22,31 +22,35 @@ const Store = {
       auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce' }
     });
     const { data: { session } } = await this.sb.auth.getSession();
+    const q = new URLSearchParams(location.search), h = new URLSearchParams(location.hash.replace(/^#/, ''));
+    const galatUrl = q.get('error_description') || h.get('error_description');
+    if (galatUrl) return { status: 'login', pesan: galatUrl.replace(/\+/g, ' ') };
     if (!session) return { status: 'login' };
+    if (q.get('pulih') === '1') return { status: 'pulih', user: session.user };
     return this.setelahLogin(session.user);
   },
 
-  emailDiizinkan(email) {
-    const daftar = (this.cfg.EMAIL_SEKJEN || []).map(e => e.toLowerCase().trim());
-    return daftar.includes(String(email || '').toLowerCase().trim());
-  },
-
+  /** Pemeriksa akses resmi ada di Supabase (fungsi is_sekjen + tabel rq_admin). */
   async setelahLogin(user) {
     this.user = user;
-    if (!this.emailDiizinkan(user.email)) {
+    const { data: boleh, error } = await this.sb.rpc('is_sekjen');
+    if (error) return { status: 'galat', pesan: 'Basis data belum disiapkan (fungsi is_sekjen tidak ditemukan). Jalankan supabase/schema.sql di SQL Editor. Rincian: ' + error.message };
+    if (!boleh) {
       await this.sb.auth.signOut();
-      return { status: 'ditolak', pesan: `Email ${user.email} tidak memiliki akses. Web ini hanya untuk Sekjen.` };
+      return { status: 'ditolak', pesan: `Akun ${user.email} belum diberi akses SIM-SDM. Hubungi pengelola agar email ini ditambahkan ke daftar Sekjen di Supabase.` };
     }
     try { await this.muatCloud(); } catch (e) { return { status: 'galat', pesan: 'Gagal memuat data: ' + (e.message || e) }; }
     return { status: 'siap' };
   },
-
+  alamatKembali() { return location.origin + location.pathname; },
+  async loginSandi(email, password) { return this.sb.auth.signInWithPassword({ email, password }); },
   async kirimMagicLink(email) {
-    const redirect = location.origin + location.pathname;
-    return this.sb.auth.signInWithOtp({ email, options: { emailRedirectTo: redirect, shouldCreateUser: true } });
+    return this.sb.auth.signInWithOtp({ email, options: { emailRedirectTo: this.alamatKembali(), shouldCreateUser: false } });
   },
+  async lupaSandi(email) { return this.sb.auth.resetPasswordForEmail(email, { redirectTo: this.alamatKembali() + '?pulih=1' }); },
+  async gantiSandi(password) { return this.sb.auth.updateUser({ password }); },
   async loginGoogle() {
-    return this.sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } });
+    return this.sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: this.alamatKembali() } });
   },
   async keluar() {
     if (this.sb) await this.sb.auth.signOut();

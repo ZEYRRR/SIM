@@ -12,39 +12,118 @@ const BAWAH = [['dashboard', 'Dashboard'], ['sdm', 'SDM'], ['sk', 'SK'], ['lpp',
 
 const App = {
   async mulai() {
-    $('#app').innerHTML = `<div class="memuat">${'<img src="assets/logo-gold-sm.png" alt="">'}<p>Memuat SIM-SDM…</p></div>`;
+    $('#app').innerHTML = `<div class="memuat"><img src="assets/logo-gold-sm.png" alt=""><p>Memuat SIM-SDM…</p></div>`;
     let h;
     try { h = await Store.init(); } catch (e) { h = { status: 'galat', pesan: e.message || String(e) }; }
-    if (Store.sb) Store.sb.auth.onAuthStateChange(async (ev, session) => {
-      if (ev === 'SIGNED_IN' && session && !Store.siap) { const r = await Store.setelahLogin(session.user); this.lanjut(r); }
-    });
     this.lanjut(h);
   },
   lanjut(h) {
-    if (h.status === 'siap') { Store.siap = true; this.bangunShell(); this.route(); if (Store.mode === 'cloud' && Store.kosong) this.tawarkanAwal(); return; }
-    this.halamanLogin(h);
+    if (h.status === 'siap') {
+      Store.siap = true;
+      if (location.search) history.replaceState(null, '', location.pathname + location.hash);
+      this.bangunShell(); this.route(); if (Store.mode === 'cloud' && Store.kosong) this.tawarkanAwal(); return;
+    }
+    this.halamanLogin(h.status === 'pulih' ? 'baru' : 'sandi', h);
   },
-  halamanLogin(h = {}) {
-    const cfg = Store.cfg;
-    $('#app').innerHTML = `<main class="login">${UI.ornamen()}<div class="login-kartu anim">
-      <img src="assets/logo-gold-sm.png" alt="Logo Dayah Ruhul Qur'ani" class="login-logo">
-      <span class="eyebrow">SIM-SDM</span><h1>Dayah Ruhul Qur'ani<br>Meulaboh</h1>
-      <p class="muted">Peta mandat, riwayat khidmat, dan kesiapan amanah SDM. Khusus Sekretaris Jenderal.</p>
-      ${h.pesan ? `<div class="banner ${h.status === 'ditolak' ? 'bahaya' : 'peringatan'}">${esc(h.pesan)}</div>` : ''}
-      <form id="fLogin" class="login-f"><label class="fld"><span>Email Sekjen</span><input type="email" id="lgEmail" required autocomplete="email" placeholder="nama@gmail.com"></label>
-      <button class="btn penuh" type="submit">Kirim tautan masuk ke email</button></form>
-      ${cfg.LOGIN_GOOGLE ? `<button class="btn sek penuh" id="lgGoogle">Masuk dengan Google</button>` : ''}
-      <p class="small muted">Tautan masuk dikirim ke email. Buka email di perangkat ini lalu ketuk tautannya.</p></div>
-      ${UI.ayat('dashboard')}</main>`;
-    $('#fLogin').onsubmit = async e => {
-      e.preventDefault(); const email = $('#lgEmail').value.trim();
-      if (!Store.emailDiizinkan(email)) return UI.toast('Email ini tidak terdaftar sebagai Sekjen.', 'bahaya');
-      const b = $('#fLogin button'); b.disabled = true; b.textContent = 'Mengirim…';
-      const { error } = await Store.kirimMagicLink(email);
-      b.disabled = false; b.textContent = 'Kirim tautan masuk ke email';
-      if (error) UI.toast('Gagal: ' + error.message, 'bahaya'); else UI.toast('Tautan masuk sudah dikirim. Periksa kotak masuk email.', 'ok');
+
+  /* ---------- halaman login ---------- */
+  halamanLogin(mode = 'sandi', h = {}) {
+    const P = (D.meta.pengaturan && D.meta.pengaturan.yayasan) ? D.meta.pengaturan : Hitung.pengaturanBawaan();
+    const a = AYAT.dashboard;
+    $('#app').innerHTML = `<main class="masuk-hal">
+      <section class="masuk-visual">
+        <div class="mv-foto" aria-hidden="true"></div>${UI.ornamen()}
+        <div class="mv-isi">
+          <img src="assets/logo-mark-gold.png" alt="Logo Dayah Ruhul Qur'ani" class="mv-logo">
+          <span class="eyebrow">Sistem Informasi Manajemen SDM</span>
+          <h1>Dayah Ruhul Qur'ani <i>Meulaboh</i></h1>
+          <p class="mv-slogan">Amanah tercatat, khidmat terjaga.</p>
+          <figure class="mv-ayat"><p class="ar" lang="ar" dir="rtl">${a.ar}</p><figcaption>“${esc(a.id)}”<span>${a.ref}</span></figcaption></figure>
+          <small class="mv-kaki">${esc(P.yayasan)} · Kabupaten Aceh Barat</small>
+        </div>
+      </section>
+      <section class="masuk-panel"><div class="masuk-kartu" id="mkartu"></div>
+        <p class="masuk-catatan">${ikon('kunci', 'kecil')} Halaman khusus Sekretaris Jenderal. Data pribadi SDM hanya dimuat setelah masuk.</p></section>
+    </main>`;
+    this.formLogin(mode, h);
+  },
+  formLogin(mode, h = {}) {
+    const k = $('#mkartu'); if (!k) return;
+    const email = this._email || '';
+    const kelasPesan = s => (s === 'ditolak' || s === 'galat') ? 'bahaya' : 'info';
+    const pesan = h.pesan ? `<div class="m-pesan ${kelasPesan(h.status)}" role="alert">${esc(h.pesan)}</div>` : '';
+    const judul = {
+      sandi: ["Assalamu'alaikum", 'Masuk Sekjen', 'Gunakan akun yang terdaftar untuk Sekretaris Jenderal.'],
+      tautan: ['Tanpa kata sandi', 'Masuk lewat email', 'Tautan masuk sekali pakai dikirim ke email akun Sekjen.'],
+      lupa: ['Lupa kata sandi', 'Atur ulang', 'Masukkan email akun. Tautan untuk membuat kata sandi baru akan dikirim.'],
+      baru: ['Hampir selesai', 'Kata sandi baru', 'Buat kata sandi baru minimal 8 karakter untuk akun ini.']
+    }[mode];
+    const ikEmail = '<svg class="ik m-ik" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>';
+    const fEmail = `<label class="m-fld"><span>Email</span><div class="m-inp">${ikEmail}<input type="email" id="mEmail" autocomplete="username" inputmode="email" placeholder="nama@gmail.com" value="${esc(email)}"></div></label>`;
+    const fSandi = (id, lab, ac) => `<label class="m-fld"><span>${lab}</span><div class="m-inp">${ikon('kunci', 'm-ik')}<input type="password" id="${id}" autocomplete="${ac}" placeholder="••••••••"><button type="button" class="m-lihat" data-lihat="${id}" aria-label="Tampilkan kata sandi">Lihat</button></div></label>`;
+    const isi = mode === 'sandi'
+      ? fEmail + fSandi('mSandi', 'Kata sandi', 'current-password') + `<div class="m-baris"><span class="m-caps" id="mCaps" hidden>Caps Lock aktif</span><button type="button" class="m-link" data-m="lupa">Lupa kata sandi?</button></div>`
+      : mode === 'baru' ? fSandi('mSandi', 'Kata sandi baru', 'new-password') + fSandi('mSandi2', 'Ulangi kata sandi', 'new-password')
+      : fEmail;
+    const tombol = { sandi: 'Masuk', tautan: 'Kirim tautan masuk', lupa: 'Kirim tautan atur ulang', baru: 'Simpan & masuk' }[mode];
+    const alt = mode === 'sandi'
+      ? `<span class="m-atau">atau</span><button type="button" class="btn sek penuh" data-m="tautan">Masuk tanpa kata sandi</button>${Store.cfg.LOGIN_GOOGLE ? `<button type="button" class="btn sek penuh" id="mGoogle">Masuk dengan Google</button>` : ''}`
+      : mode !== 'baru' ? `<button type="button" class="m-link" data-m="sandi">‹ Kembali ke masuk dengan kata sandi</button>` : '';
+    k.innerHTML = `<div class="m-kepala"><img src="assets/logo-gold-sm.png" alt="" class="m-logo-hp"><span class="eyebrow">${judul[0]}</span><h2>${judul[1]}</h2><p>${judul[2]}</p></div>
+      ${pesan}<form id="mForm" novalidate>${isi}<button class="btn m-btn" type="submit">${tombol}</button></form><div class="m-alt">${alt}</div>`;
+    k.classList.remove('ganti'); void k.offsetWidth; k.classList.add('ganti');
+
+    $$('[data-m]', k).forEach(b => b.onclick = () => { this._email = ($('#mEmail') && $('#mEmail').value) || this._email; this.formLogin(b.dataset.m); });
+    $$('[data-lihat]', k).forEach(b => b.onclick = () => { const i = $('#' + b.dataset.lihat), t = i.type === 'password'; i.type = t ? 'text' : 'password'; b.textContent = t ? 'Sembunyikan' : 'Lihat'; });
+    const sandi = $('#mSandi');
+    if (sandi && mode === 'sandi') sandi.addEventListener('keyup', e => { const c = $('#mCaps'); if (c && e.getModifierState) c.hidden = !e.getModifierState('CapsLock'); });
+    if ($('#mGoogle')) $('#mGoogle').onclick = () => Store.loginGoogle();
+
+    const f = $('#mForm');
+    f.onsubmit = async e => {
+      e.preventDefault();
+      const tb = $('.m-btn', f), lbl = tb.innerHTML;
+      const tampil = (t, j = 'bahaya') => { const lama = $('.m-pesan', k); if (lama) lama.outerHTML = ''; f.insertAdjacentHTML('beforebegin', `<div class="m-pesan ${j}" role="alert">${t}</div>`); };
+      const em = $('#mEmail') ? $('#mEmail').value.trim().toLowerCase() : '';
+      if ($('#mEmail') && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return tampil('Tuliskan alamat email yang benar.');
+      if (mode === 'sandi' && !$('#mSandi').value) return tampil('Kata sandi belum diisi.');
+      if (mode === 'baru') {
+        const a1 = $('#mSandi').value, a2 = $('#mSandi2').value;
+        if (a1.length < 8) return tampil('Kata sandi minimal 8 karakter.');
+        if (a1 !== a2) return tampil('Kedua kata sandi tidak sama.');
+      }
+      if (em) this._email = em;
+      tb.disabled = true; tb.innerHTML = '<span class="m-putar"></span>Memproses…';
+      try {
+        if (mode === 'sandi' || mode === 'baru') {
+          const { data, error } = mode === 'sandi' ? await Store.loginSandi(em, $('#mSandi').value) : await Store.gantiSandi($('#mSandi').value);
+          if (error) throw error;
+          if (mode === 'baru') UI.toast('Kata sandi baru tersimpan');
+          tb.innerHTML = '<span class="m-putar"></span>Memeriksa akses…';
+          const r = await Store.setelahLogin(data.user);
+          if (r.status === 'siap') return this.lanjut(r);
+          throw new Error(r.pesan);
+        }
+        const { error } = mode === 'tautan' ? await Store.kirimMagicLink(em) : await Store.lupaSandi(em);
+        if (error) throw error;
+        tampil(mode === 'tautan'
+          ? `Tautan masuk sudah dikirim ke <b>${esc(em)}</b>. Buka email di perangkat ini, lalu ketuk tautannya.`
+          : `Bila <b>${esc(em)}</b> terdaftar, tautan atur ulang sudah dikirim. Periksa juga folder Spam.`, 'ok');
+      } catch (err) { tampil(esc(this.artiGalat(err))); }
+      tb.disabled = false; tb.innerHTML = lbl;
     };
-    if ($('#lgGoogle')) $('#lgGoogle').onclick = () => Store.loginGoogle();
+    setTimeout(() => { const x = mode === 'baru' || email ? $('#mSandi') : $('#mEmail'); if (x && matchMedia('(min-width:900px)').matches) x.focus(); }, 80);
+  },
+  artiGalat(e) {
+    const m = String((e && e.message) || e);
+    if (/invalid login credentials/i.test(m)) return 'Email atau kata sandi salah.';
+    if (/email not confirmed/i.test(m)) return 'Email akun belum dikonfirmasi. Konfirmasikan akun di Supabase terlebih dahulu.';
+    if (/signups not allowed|user not found/i.test(m)) return 'Email ini belum terdaftar sebagai akun di Supabase.';
+    if (/rate limit|too many|security purposes/i.test(m)) return 'Terlalu sering mencoba. Tunggu sekitar satu menit, lalu coba lagi.';
+    if (/should be different|same password/i.test(m)) return 'Kata sandi baru harus berbeda dari yang lama.';
+    if (/password/i.test(m) && /(short|least|weak)/i.test(m)) return 'Kata sandi terlalu lemah. Gunakan minimal 8 karakter.';
+    if (/failed to fetch|network/i.test(m)) return 'Tidak dapat terhubung. Periksa koneksi internet.';
+    return m;
   },
   async tawarkanAwal() {
     const v = await UI.modal('Basis data masih kosong', `<p>Assalamu'alaikum, Sekjen. Basis data Supabase belum berisi data. Pilih cara memulai:</p>

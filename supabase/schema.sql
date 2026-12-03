@@ -3,7 +3,10 @@
 -- Cara pakai: Supabase → SQL Editor → New query → tempel SELURUH isi
 -- file ini → Run. Aman dijalankan ulang.
 --
--- LANGKAH WAJIB: ganti email di bagian (1) dengan email Sekjen.
+-- Yang boleh masuk = akun di Authentication → Users YANG emailnya juga ada
+-- di tabel rq_admin di bawah. Menambah/mencabut akses cukup lewat SQL:
+--   insert into public.rq_admin (email) values ('email.sekjen@gmail.com');
+--   delete from public.rq_admin where email = 'email.lama@gmail.com';
 -- =====================================================================
 
 -- (1) Daftar email yang boleh masuk. GANTI email contoh di bawah.
@@ -14,8 +17,8 @@ alter table public.rq_admin enable row level security;
 -- tidak ada policy: tabel ini tidak bisa dibaca/diubah dari web sama sekali.
 
 insert into public.rq_admin (email) values
-  ('modeemalamm01@gmail.com')          -- email Sekjen
-  -- , ('email.cadangan@gmail.com')   -- ← opsional: email cadangan
+  ('modeemalamm01@gmail.com')          -- akun pengelola sementara
+  -- , ('email.sekjen@gmail.com')     -- ← tambahkan email Sekjen di sini
 on conflict do nothing;
 
 -- Fungsi pemeriksa: apakah pengguna yang login adalah Sekjen?

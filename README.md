@@ -20,12 +20,22 @@ Selama `js/config.js` belum diisi, web berjalan dalam **mode contoh** (25 SDM co
 ## Pemasangan (bisa dari tablet/HP)
 
 1. **GitHub Pages**: repo → Settings → Pages → Source: *Deploy from a branch* → `main` / `(root)` → Save.
-2. **Supabase**: buat proyek di supabase.com → SQL Editor → tempel isi `supabase/schema.sql`. **Ganti `email.sekjen@gmail.com` dengan email Sekjen**, lalu Run.
-3. **Auth**: Supabase → Authentication → URL Configuration → *Site URL* dan *Redirect URLs* isi `https://zeyrrr.github.io/SIM/`.
-4. **Config**: Supabase → Project Settings → API → salin *Project URL* dan *anon public key* ke `js/config.js`, dan isi `EMAIL_SEKJEN` dengan email yang sama. ⚠️ Jangan pernah memakai `service_role` key.
+2. **Supabase**: SQL Editor → tempel isi `supabase/schema.sql` → Run.
+3. **Auth**: Authentication → URL Configuration → *Site URL* dan *Redirect URLs* isi `https://zeyrrr.github.io/SIM/`.
+4. **Matikan pendaftaran umum**: Authentication → Sign In / Providers → matikan *Allow new users to sign up* (akun hanya dibuat oleh pengelola).
 5. **Anti-tidur**: GitHub repo → Settings → Secrets and variables → Actions → tambah `SUPABASE_URL` dan `SUPABASE_ANON_KEY`.
-6. Buka web → masukkan email Sekjen → buka tautan dari email → pilih *Isi data contoh* atau *Mulai kosong*.
-7. Uji keamanan: coba masuk dengan email lain, harus ditolak.
+
+## Menambah akun Sekjen
+
+1. Supabase → **Authentication → Users → Add user → Create new user**: isi email & kata sandi Sekjen, centang **Auto Confirm User**.
+2. Supabase → **SQL Editor**, jalankan:
+   ```sql
+   insert into public.rq_admin (email) values ('email.sekjen@gmail.com');
+   ```
+3. Sekjen masuk di web dengan email + kata sandi tersebut (bisa mengganti sandi lewat *Lupa kata sandi?*).
+4. Bila akun pengelola sementara tidak dipakai lagi: `delete from public.rq_admin where email = 'modeemalamm01@gmail.com';`
+
+Hanya akun yang ada di **Users** *dan* di tabel **rq_admin** yang dapat membuka data. Akun lain ditolak walaupun bisa masuk.
 
 ## Data asli
 
