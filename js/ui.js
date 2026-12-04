@@ -142,33 +142,6 @@ const UI = {
         <path class="lt-alas" d="M9.4 36h13.2l-1.4 3H10.8z"/><path class="lt-alas" d="M13 39h6l-.8 2.6h-4.4z"/>
       </svg><span class="lt-teks"><b>${g ? 'Gelap' : 'Terang'}</b><small>${g ? 'lentera menyala' : 'ketuk untuk gelap'}</small></span></button>`;
   },
-  /** Animasi login: kitab (mushaf) terbuka di atas rehal, lalu catatan amanah naik dari halamannya. Tanpa data pribadi. */
-  kitab() {
-    const ar = Object.values(AYAT).map(a => a.ar).join(' ۝ ');
-    const halaman = (n) => `<div class="kt-bingkai"><span class="kt-kepala"></span><p class="kt-teks" lang="ar" dir="rtl">${ar.slice(n * 120, n * 120 + 420)}</p></div>`;
-    const catatan = [['ikon', 'Amanah tercatat'], ['sk', 'SK kepanitiaan terbit'], ['sdm', 'Riwayat khidmat'], ['lpp', 'Prestasi santri'],
-      ['keputusan', 'Kesiapan amanah 5/5'], ['kalender', 'Kegiatan dayah'], ['pemetaan', 'Peta mandat'], ['pendidikan', 'Ilmu & pendidikan']];
-    const rehal = `<svg class="kt-rehal" viewBox="0 0 300 130" aria-hidden="true"><defs>
-        <linearGradient id="ktKayu" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8A5A36"/><stop offset=".5" stop-color="#6B4024"/><stop offset="1" stop-color="#4A2A17"/></linearGradient>
-        <linearGradient id="ktKayu2" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7A4C2C"/><stop offset=".55" stop-color="#5C351D"/><stop offset="1" stop-color="#3E2312"/></linearGradient></defs>
-      <ellipse cx="150" cy="122" rx="128" ry="7" fill="rgba(0,0,0,.35)"/>
-      <path d="M40 120 66 120 262 14 238 6z" fill="url(#ktKayu2)"/><path d="M260 120 234 120 38 14 62 6z" fill="url(#ktKayu)"/>
-      <path d="M150 52c-9 7-13 14-13 22h26c0-8-4-15-13-22z" fill="#2E190D" opacity=".75"/>
-      <circle cx="150" cy="84" r="4" fill="#2E190D" opacity=".7"/>
-      <path d="M62 6 38 14M238 6l24 8" stroke="#C9A26A" stroke-width="1.2" opacity=".6"/>
-      <path d="M52 112 220 22M248 112 80 22" stroke="rgba(255,220,170,.18)" stroke-width="1"/></svg>`;
-    return `<div class="kitab" aria-hidden="true">
-      <div class="kt-cahaya"></div>
-      <div class="kt-catatan">${catatan.map(([k, t], i) => `<span style="--i:${i}">${k === 'ikon' ? '<b class="kt-bintang">✦</b>' : ikon(k)}${t}</span>`).join('')}</div>
-      ${rehal}
-      <div class="kt-buku">
-        <div class="kt-sampul-dalam"></div>
-        <div class="kt-hal kiri">${halaman(0)}</div>
-        <div class="kt-hal kanan"><div class="kt-muka">${halaman(1)}</div><div class="kt-sampul"><span class="kt-medali"></span></div></div>
-        <div class="kt-lembar"><div class="kt-muka">${halaman(2)}</div><div class="kt-balik">${halaman(3)}</div></div>
-        <div class="kt-pita"></div>
-      </div></div>`;
-  },
   ornamen() {
     return '<span class="ornamen" aria-hidden="true"></span>';
   },
