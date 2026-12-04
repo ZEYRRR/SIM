@@ -126,7 +126,7 @@ const UI = {
     return `<section class="hero anim">${UI.ornamen()}<div class="hero-isi"><div>${eyebrow ? `<span class="eyebrow">${eyebrow}</span>` : ''}<h1>${judul}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${aksi ? `<div class="hero-aksi">${aksi}</div>` : ''}</div>${ayat ? UI.ayatHero(ayat) : ''}</section>`;
   },
   ornamen() {
-    return `<svg class="ornamen" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1">${[0, 22.5, 45, 67.5].map(r => `<rect x="50" y="50" width="100" height="100" transform="rotate(${r} 100 100)"/>`).join('')}<circle cx="100" cy="100" r="30"/><circle cx="100" cy="100" r="78"/></g></svg>`;
+    return '<span class="ornamen" aria-hidden="true"></span>';
   },
   foto(s, uk = 40) {
     if (s && s.foto) return `<img class="ava" style="width:${uk}px;height:${uk}px" src="${s.foto}" alt="">`;

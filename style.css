@@ -577,3 +577,10 @@ code{font-family:var(--f-mono);font-size:.88em;background:rgba(69,43,38,.08);pad
 .saring select{flex:1 1 140px}
 .hero .hero-ayat p.ha-ar{font-size:17px;line-height:1.7;margin:0}
 @media (min-width:760px){.hero .hero-ayat p.ha-ar{font-size:20px}}
+
+/* ---------- ornamen mandala ---------- */
+.ornamen{display:block;aspect-ratio:1;background:currentColor;-webkit-mask:url(assets/mandala.png) center/contain no-repeat;mask:url(assets/mandala.png) center/contain no-repeat;pointer-events:none}
+.hero .ornamen{width:190px;right:-55px;top:-55px;opacity:.2;animation:putar 160s linear infinite}
+.sapa .ornamen{width:230px;right:-60px;bottom:auto;top:-70px;opacity:.18;animation:putar 160s linear infinite}
+@media (min-width:760px){.hero .ornamen{width:240px;right:-60px;top:-70px}.sapa .ornamen{width:300px;top:-90px}}
+@media (prefers-reduced-motion:reduce){.ornamen{animation:none!important}}
