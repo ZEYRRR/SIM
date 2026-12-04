@@ -137,11 +137,12 @@ const App = {
     const P = D.meta.pengaturan;
     $('#app').innerHTML = `
       <aside class="side"><a class="brand" href="#/dashboard"><img src="assets/logo-gold-sm.png" alt=""><span><b>SIM-SDM</b><small>Dayah Ruhul Qur'ani</small></span></a>
-        <nav>${MENU.map(([g, it]) => `<span class="nav-g">${g}</span>${it.map(([k, t]) => `<a class="nav" href="#/${k}" data-nav="${k}">${ikon(k)}<span>${t}</span></a>`).join('')}`).join('')}</nav>
-        <div class="side-kaki"><span class="small">${esc(P.sekjen || 'Sekretaris Jenderal')}</span><button class="lnk" data-act="keluarAkun">${ikon('keluar', 'kecil')} ${Store.mode === 'cloud' ? 'Keluar' : 'Mode contoh'}</button></div></aside>
+        <nav>${MENU.map(([g, it]) => `<span class="nav-g">${g}</span>${it.map(([k, t]) => `<a class="nav" href="#/${k}" data-nav="${k}"><span class="nav-ik">${ikon(k)}</span><span class="nav-t">${t}</span></a>`).join('')}`).join('')}</nav><span class="side-mandala" aria-hidden="true"></span>
+        <div class="side-kaki"><div class="sk-user">${UI.foto({ nama: P.sekjen || 'Sekjen' }, 38)}<span class="sk-n"><b>${esc(P.sekjen || 'Sekretaris Jenderal')}</b><small>${Store.mode === 'cloud' ? esc(Store.user?.email || 'Sekjen') : 'Mode lokal'}</small></span>
+          <button class="sk-keluar" data-act="keluarAkun" aria-label="Keluar" title="Keluar">${ikon('keluar')}</button></div></div></aside>
       <div class="utama">${Store.mode === 'contoh' ? `<div class="pita">Mode pengembangan lokal (tidak tampil di web resmi).</div>` : ''}
         <main id="isi" tabindex="-1"></main></div>
-      <nav class="bnav">${BAWAH.map(([k, t]) => `<a class="bn" href="#/${k}" data-nav="${k}">${ikon(k)}<span>${t}</span></a>`).join('')}<button class="bn" data-act="menuLain" data-nav="lainnya">${ikon('lainnya')}<span>Lainnya</span></button></nav>`;
+      <nav class="bnav">${BAWAH.map(([k, t]) => `<a class="bn" href="#/${k}" data-nav="${k}"><span class="bn-ik">${ikon(k)}</span><span>${t}</span></a>`).join('')}<button class="bn" data-act="menuLain" data-nav="lainnya"><span class="bn-ik">${ikon('lainnya')}</span><span>Lainnya</span></button></nav>`;
   },
   route() {
     if (!Store.siap) return;
