@@ -24,7 +24,7 @@ const Store = {
     const { data: { session } } = await this.sb.auth.getSession();
     const q = new URLSearchParams(location.search), h = new URLSearchParams(location.hash.replace(/^#/, ''));
     const galatUrl = q.get('error_description') || h.get('error_description');
-    if (galatUrl) return { status: 'login', pesan: galatUrl.replace(/\+/g, ' ') };
+    if (galatUrl) return { status: 'login', pesan: App.artiGalat(galatUrl.replace(/\+/g, ' ')) };
     if (!session) return { status: 'login' };
     if (q.get('pulih') === '1') return { status: 'pulih', user: session.user };
     return this.setelahLogin(session.user);
@@ -49,8 +49,11 @@ const Store = {
   },
   async lupaSandi(email) { return this.sb.auth.resetPasswordForEmail(email, { redirectTo: this.alamatKembali() + '?pulih=1' }); },
   async gantiSandi(password) { return this.sb.auth.updateUser({ password }); },
+  async aksesDaftar() { const { data, error } = await this.sb.rpc('rq_akses_daftar'); if (error) throw error; return data || []; },
+  async aksesTambah(email, sandi) { const { data, error } = await this.sb.rpc('rq_akses_tambah', { p_email: email, p_sandi: sandi || null }); if (error) throw error; return data; },
+  async aksesCabut(email) { const { error } = await this.sb.rpc('rq_akses_cabut', { p_email: email }); if (error) throw error; },
   async loginGoogle() {
-    return this.sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: this.alamatKembali() } });
+    return this.sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: this.alamatKembali(), queryParams: { prompt: 'select_account' } } });
   },
   async keluar() {
     if (this.sb) await this.sb.auth.signOut();

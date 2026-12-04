@@ -10,7 +10,7 @@ window.RQ_CONFIG = {
   // Siapa yang boleh masuk diatur di Supabase (tabel rq_admin). Baris ini hanya catatan.
   EMAIL_SEKJEN: ['modeemalamm01@gmail.com'],
   // true = tampilkan tombol "Masuk dengan Google" (perlu diaktifkan di Supabase → Auth → Providers)
-  LOGIN_GOOGLE: false,
+  LOGIN_GOOGLE: true,
   // Lokasi cuaca (Meulaboh)
   CUACA: { lat: 4.1363, lon: 96.1285, nama: 'Meulaboh' }
 };

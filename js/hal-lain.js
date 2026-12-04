@@ -75,11 +75,53 @@ Hal.pengaturan = () => {
   <section class="kartu"><h2>Impor data asli (Excel)</h2><p class="small">Unduh template, isi di Excel/Google Sheets (kolom bertanda * wajib), lalu impor.</p>
     <div class="tpl">${Object.entries(TEMPLATE).map(([k, t]) => `<div><b>${t.nama}</b><span><button class="lnk" data-act="unduhTemplate" data-jenis="${k}">Template</button> · <button class="lnk" data-act="imporExcel" data-jenis="${k}">Impor</button></span></div>`).join('')}</div></section>
   </div>
+  <section class="kartu" id="kartuAkses"><div class="kartu-h"><h2>Akun & akses web</h2>${Store.mode === 'cloud' ? `<button class="btn kecil emas" data-act="tambahAkses">${ikon('plus', 'kecil')} Tambah akun Gmail</button>` : ''}</div>
+    <p class="small muted">Hanya akun di daftar ini yang dapat membuka data SIM-SDM. Akun Gmail dapat masuk dengan tombol <b>Masuk dengan akun Google</b>, tanpa kata sandi terpisah.</p>
+    <div id="daftarAkses">${Store.mode === 'cloud' ? '<p class="small muted">Memuat daftar akun…</p>' : '<p class="small">Mode contoh tidak memakai akun. Sambungkan Supabase lebih dulu.</p>'}</div></section>
   <section class="kartu"><div class="kartu-h"><h2>Catatan aktivitas Sekjen</h2><small class="muted">${D.log.length} catatan</small></div>
     <div class="tabel-wrap"><table class="tabel"><thead><tr><th>Waktu</th><th>Aktivitas</th><th>Keterangan</th></tr></thead><tbody>
     ${log.map(l => `<tr><td class="small mono">${new Date(l.waktu).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' })}</td><td>${esc(l.aksi)}</td><td class="small">${esc(l.ket)}</td></tr>`).join('') || '<tr><td colspan="3" class="muted">Belum ada aktivitas.</td></tr>'}
     </tbody></table></div></section>`;
-  return { judul: 'Pengaturan', html };
+  return { judul: 'Pengaturan', html, setelah: muatDaftarAkses };
+};
+
+async function muatDaftarAkses() {
+  const el = $('#daftarAkses'); if (!el || Store.mode !== 'cloud') return;
+  try {
+    const list = await Store.aksesDaftar();
+    const saya = String(Store.user?.email || '').toLowerCase();
+    el.innerHTML = `<div class="akses-l">${list.map(a => `<div class="akses-b">${UI.foto({ nama: a.email }, 38)}
+      <div class="grow"><b>${esc(a.email)}</b>${a.email.toLowerCase() === saya ? ' ' + UI.pil('Anda', 'emas') : ''}
+        <small class="blok muted">${a.ada_akun ? (a.terakhir_masuk ? 'Terakhir masuk ' + new Date(a.terakhir_masuk).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) : 'Belum pernah masuk') : 'Akun belum dibuat · masuk dengan Google untuk pertama kali'}</small></div>
+      <span class="aksi-kecil"><button class="lnk" data-act="sandiAkses" data-email="${esc(a.email)}">Atur sandi</button>
+        ${a.email.toLowerCase() !== saya ? `<button class="lnk bahaya" data-act="cabutAkses" data-email="${esc(a.email)}">Cabut</button>` : ''}</span></div>`).join('')}</div>`;
+  } catch (e) {
+    el.innerHTML = `<div class="banner peringatan small">Daftar akun belum bisa dimuat. Jalankan ulang <code>supabase/schema.sql</code> versi terbaru di SQL Editor. <small>(${esc(e.message)})</small></div>`;
+  }
+}
+Aksi.tambahAkses = async () => {
+  const v = await UI.form('Tambah akun untuk akses web', [
+    { k: 'email', t: 'Alamat Gmail', wajib: 1, lebar: 'penuh', ph: 'nama@gmail.com' },
+    { k: 'sandi', t: 'Kata sandi (opsional)', lebar: 'penuh', bantu: 'Kosongkan bila akun ini cukup masuk dengan tombol Google. Isi minimal 8 karakter bila ingin juga bisa masuk dengan email + kata sandi.' },
+    { t: 'Akun ini akan dapat membuka <b>seluruh data SIM-SDM</b> (setara Sekjen). Berikan hanya kepada orang yang berwenang.', tipe: 'info' }]);
+  if (!v) return;
+  const email = v.email.toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return UI.toast('Alamat email tidak valid', 'peringatan');
+  if (v.sandi && v.sandi.length < 8) return UI.toast('Kata sandi minimal 8 karakter', 'peringatan');
+  await Store.aksesTambah(email, v.sandi);
+  await Store.log('Tambah akun akses', email);
+  UI.toast('Akses diberikan kepada ' + email); App.segarkan();
+};
+Aksi.sandiAkses = async el => {
+  const email = el.dataset.email;
+  const v = await UI.form('Atur kata sandi · ' + esc(email), [{ k: 'sandi', t: 'Kata sandi baru (min. 8 karakter)', wajib: 1, lebar: 'penuh' }]);
+  if (!v) return; if (v.sandi.length < 8) return UI.toast('Kata sandi minimal 8 karakter', 'peringatan');
+  await Store.aksesTambah(email, v.sandi); await Store.log('Atur kata sandi akun', email); UI.toast('Kata sandi diperbarui');
+};
+Aksi.cabutAkses = async el => {
+  const email = el.dataset.email;
+  if (!await UI.konfirmasi('Cabut akses', `Akun <b>${esc(email)}</b> tidak akan dapat membuka data SIM-SDM lagi. Lanjutkan?`, 'Cabut akses', 1)) return;
+  await Store.aksesCabut(email); await Store.log('Cabut akses akun', email); UI.toast('Akses dicabut'); App.segarkan();
 };
 Aksi.ubahIdentitasLembaga = async () => {
   const P = D.meta.pengaturan;

@@ -100,3 +100,115 @@ create policy "ping_publik" on public.rq_ping for select to anon, authenticated 
 --     sebagai pengguna anonim. Di SQL Editor Anda adalah admin, jadi
 --     uji RLS yang sebenarnya dilakukan dengan login akun lain di web.
 -- select count(*) from public.rq_data;
+
+-- =====================================================================
+-- (5) AKUN & AKSES WEB
+--     Membuat akun login (email + kata sandi) langsung dari web oleh
+--     Sekjen, tanpa service_role key. Semua fungsi memeriksa is_sekjen().
+-- =====================================================================
+create extension if not exists pgcrypto with schema extensions;
+
+-- Fungsi dasar pembuat/pembaru akun. TIDAK bisa dipanggil dari web;
+-- hanya dari SQL Editor atau lewat fungsi rq_akses_* di bawah.
+create or replace function public.rq_buat_akun(p_email text, p_sandi text)
+returns text
+language plpgsql
+security definer
+set search_path = public, extensions, auth
+as $$
+declare
+  v_email text := lower(trim(p_email));
+  v_id uuid;
+begin
+  if v_email !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' then raise exception 'Alamat email tidak valid.'; end if;
+  if length(coalesce(p_sandi, '')) < 8 then raise exception 'Kata sandi minimal 8 karakter.'; end if;
+
+  select id into v_id from auth.users where lower(email) = v_email limit 1;
+  if v_id is null then
+    v_id := gen_random_uuid();
+    insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+      raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+      confirmation_token, recovery_token, email_change_token_new, email_change)
+    values ('00000000-0000-0000-0000-000000000000', v_id, 'authenticated', 'authenticated', v_email,
+      crypt(p_sandi, gen_salt('bf')), now(),
+      '{"provider":"email","providers":["email"]}'::jsonb, '{}'::jsonb, now(), now(), '', '', '', '');
+    insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+    values (gen_random_uuid(), v_id, v_id::text,
+      jsonb_build_object('sub', v_id::text, 'email', v_email, 'email_verified', true), 'email', now(), now(), now());
+  else
+    update auth.users set encrypted_password = crypt(p_sandi, gen_salt('bf')),
+      email_confirmed_at = coalesce(email_confirmed_at, now()), updated_at = now()
+    where id = v_id;
+  end if;
+
+  insert into public.rq_admin (email) values (v_email) on conflict do nothing;
+  return v_email;
+end $$;
+revoke all on function public.rq_buat_akun(text, text) from public, anon, authenticated;
+
+-- Daftar akun yang punya akses
+create or replace function public.rq_akses_daftar()
+returns table (email text, ada_akun boolean, terakhir_masuk timestamptz, dibuat timestamptz)
+language plpgsql stable security definer
+set search_path = public, auth
+as $$
+begin
+  if not public.is_sekjen() then raise exception 'Tidak berwenang.'; end if;
+  return query
+    select a.email, (u.id is not null), u.last_sign_in_at, u.created_at
+    from public.rq_admin a left join auth.users u on lower(u.email) = lower(a.email)
+    order by a.email;
+end $$;
+
+-- Tambah akun baru / beri akses (juga dipakai untuk mengganti kata sandi).
+-- Kata sandi boleh kosong untuk akun Gmail yang masuk dengan Google:
+-- akun dibuat dengan sandi acak, lalu login Google tersambung otomatis.
+create or replace function public.rq_akses_tambah(p_email text, p_sandi text default null)
+returns text
+language plpgsql security definer
+set search_path = public, extensions
+as $$
+begin
+  if not public.is_sekjen() then raise exception 'Tidak berwenang.'; end if;
+  if coalesce(p_sandi, '') = '' then
+    if exists (select 1 from auth.users where lower(email) = lower(trim(p_email))) then
+      insert into public.rq_admin (email) values (lower(trim(p_email))) on conflict do nothing;
+      return lower(trim(p_email));
+    end if;
+    p_sandi := encode(gen_random_bytes(18), 'base64');
+  end if;
+  return public.rq_buat_akun(p_email, p_sandi);
+end $$;
+
+-- Cabut akses (akun login tetap ada, tetapi tidak dapat membuka data)
+create or replace function public.rq_akses_cabut(p_email text)
+returns void
+language plpgsql security definer
+set search_path = public
+as $$
+begin
+  if not public.is_sekjen() then raise exception 'Tidak berwenang.'; end if;
+  if lower(p_email) = lower(coalesce(auth.jwt() ->> 'email', '')) then
+    raise exception 'Tidak dapat mencabut akses akun yang sedang dipakai.';
+  end if;
+  if (select count(*) from public.rq_admin) <= 1 then
+    raise exception 'Minimal harus ada satu akun yang memiliki akses.';
+  end if;
+  delete from public.rq_admin where lower(email) = lower(p_email);
+end $$;
+
+revoke all on function public.rq_akses_daftar() from public, anon;
+revoke all on function public.rq_akses_tambah(text, text) from public, anon;
+revoke all on function public.rq_akses_cabut(text) from public, anon;
+grant execute on function public.rq_akses_daftar() to authenticated;
+grant execute on function public.rq_akses_tambah(text, text) to authenticated;
+grant execute on function public.rq_akses_cabut(text) to authenticated;
+
+-- ---------------------------------------------------------------------
+-- AKUN PERTAMA: hapus tanda "--" di baris bawah, isi kata sandi, Run.
+-- (Bila hanya ingin masuk dengan Google, kata sandi tetap diisi apa saja
+--  minimal 8 karakter; login Google untuk Gmail yang sama tersambung sendiri.)
+-- Setelah itu akun berikutnya cukup ditambahkan dari web
+-- (Pengaturan → Akun & akses web).
+-- ---------------------------------------------------------------------
+-- select public.rq_buat_akun('modeemalamm01@gmail.com', 'GANTI-kata-sandi-anda');

@@ -22,20 +22,24 @@ Selama `js/config.js` belum diisi, web berjalan dalam **mode contoh** (25 SDM co
 1. **GitHub Pages**: repo → Settings → Pages → Source: *Deploy from a branch* → `main` / `(root)` → Save.
 2. **Supabase**: SQL Editor → tempel isi `supabase/schema.sql` → Run.
 3. **Auth**: Authentication → URL Configuration → *Site URL* dan *Redirect URLs* isi `https://zeyrrr.github.io/SIM/`.
-4. **Matikan pendaftaran umum**: Authentication → Sign In / Providers → matikan *Allow new users to sign up* (akun hanya dibuat oleh pengelola).
+4. **Pendaftaran umum**: boleh dimatikan (Authentication → Sign In / Providers → *Allow new users to sign up*). Bila masuk dengan Google lalu muncul pesan "Signups not allowed", nyalakan kembali: data tetap aman karena hanya akun di daftar akses yang bisa membukanya.
 5. **Anti-tidur**: GitHub repo → Settings → Secrets and variables → Actions → tambah `SUPABASE_URL` dan `SUPABASE_ANON_KEY`.
 
-## Menambah akun Sekjen
+## Akun untuk akses web (Gmail)
 
-1. Supabase → **Authentication → Users → Add user → Create new user**: isi email & kata sandi Sekjen, centang **Auto Confirm User**.
-2. Supabase → **SQL Editor**, jalankan:
-   ```sql
-   insert into public.rq_admin (email) values ('email.sekjen@gmail.com');
-   ```
-3. Sekjen masuk di web dengan email + kata sandi tersebut (bisa mengganti sandi lewat *Lupa kata sandi?*).
-4. Bila akun pengelola sementara tidak dipakai lagi: `delete from public.rq_admin where email = 'modeemalamm01@gmail.com';`
+**Sekali saja — aktifkan masuk dengan Google:**
+1. Google Cloud Console (console.cloud.google.com) → buat proyek → *APIs & Services → OAuth consent screen* (External, isi nama aplikasi "SIM-SDM RQ") → *Credentials → Create credentials → OAuth client ID* → jenis **Web application**.
+2. *Authorized redirect URIs* isi: `https://tbilendtnjrfwhvgruxi.supabase.co/auth/v1/callback` → Create → salin **Client ID** dan **Client secret**.
+3. Supabase → **Authentication → Sign In / Providers → Google** → aktifkan, tempel Client ID & secret → Save.
 
-Hanya akun yang ada di **Users** *dan* di tabel **rq_admin** yang dapat membuka data. Akun lain ditolak walaupun bisa masuk.
+**Akun pertama** (sekali, di SQL Editor):
+```sql
+select public.rq_buat_akun('modeemalamm01@gmail.com', 'kata-sandi-minimal-8');
+```
+
+**Akun berikutnya** (misalnya Gmail Sekjen) cukup dari web: **Pengaturan → Akun & akses web → Tambah akun Gmail**. Kata sandi boleh dikosongkan; pemilik Gmail masuk dengan tombol **Masuk dengan akun Google**. Akses juga bisa dicabut dari kartu yang sama.
+
+Hanya akun yang terdaftar di daftar akses (tabel `rq_admin`) yang dapat membuka data. Akun Google lain memang bisa melewati layar Google, tetapi SIM-SDM menolaknya dan tidak memuat data apa pun.
 
 ## Data asli
 
