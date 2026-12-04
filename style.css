@@ -989,3 +989,51 @@ code{font-family:var(--f-mono);font-size:.88em;background:rgba(69,43,38,.08);pad
 [data-tema=gelap] .sj{background:linear-gradient(150deg,rgba(232,170,121,.2),rgba(232,201,121,.05) 55%,rgba(0,0,0,.18))}
 .sj-ava .ava.ini{background:radial-gradient(circle at 35% 30%,#F6E3A8,#D9B86A 70%)!important;color:#3A231E!important}
 .sj-n b{text-align:left}
+
+/* =====================================================================
+   SIDEBAR v6 — formal & tenang: identitas Sekjen, menu, merek
+   ===================================================================== */
+@media (min-width:1000px){ #app>.side,.side{padding:22px 16px 16px} }
+.side-mandala{opacity:.04}
+/* kartu Sekjen */
+.sj{gap:13px;padding:4px 6px 20px;border-radius:0;background:none;border:0;box-shadow:none;align-items:center}
+.sj::before{display:none}
+.sj::after{left:6px;right:6px;top:auto;bottom:0;height:1px;border-radius:0;background:linear-gradient(90deg,rgba(217,184,106,.55),rgba(217,184,106,.08))}
+.sj:hover{transform:none}
+.sj:hover b{color:#fff}
+.sj-ava{padding:1.5px;background:#C9A65A}
+.sj-ava .ava{border-width:2px}
+.sj-n{gap:2px}
+.sj-jab{order:0;align-self:auto;background:none;padding:0;margin:0;border-radius:0;font-family:var(--f-mono);font-size:9.5px;font-weight:500;letter-spacing:.2em;color:#C9AE78}
+.sj-n b{order:1;font-size:19px;margin:1px 0 0;color:#F6EBD0;transition:color .2s}
+.sj-n b.sj-belum{font-size:17px;color:#D9B86A}
+.sj-lembaga{order:2;font-size:11px;color:#A88E64;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* menu */
+.side nav{margin-top:6px}
+.side .nav-g{font-size:9.5px;letter-spacing:.22em;color:#9C8460;margin:18px 12px 6px}
+.side .nav-g::after{background:rgba(217,184,106,.14)}
+.side .nav{gap:12px;padding:8px 12px;margin:1px 0;border-radius:10px;font-size:14px;font-weight:500;color:#E2D2A8;transition:background .2s,color .2s}
+.side .nav:hover{transform:none;background:rgba(217,184,106,.07);color:#fff}
+.side .nav:active{transform:none}
+.side .nav-ik{width:auto;height:auto;border:0;background:none!important;border-radius:0;box-shadow:none!important;transform:none!important}
+.side .nav-ik .ik{width:18px;height:18px;color:#C9AE78}
+.side .nav:hover .nav-ik{transform:none}
+.side .nav[aria-current]{background:rgba(217,184,106,.13);color:#FFF3D6;font-weight:600;box-shadow:inset 0 0 0 1px rgba(217,184,106,.22)}
+.side .nav[aria-current] .nav-ik .ik{color:#E8C979}
+.side .nav[aria-current]::before{left:-16px;width:3px;height:56%;border-radius:0 3px 3px 0;background:#D9B86A;box-shadow:none;animation:none}
+.side .nav[aria-current]::after{display:none}
+.side .nav-b{min-width:20px;height:19px;padding:0 6px;font-size:10.5px;box-shadow:none!important}
+.side .nav-b.emas{background:rgba(217,184,106,.2);color:#F0D89A;border:1px solid rgba(217,184,106,.35)}
+.side .nav[aria-current] .nav-b{background:rgba(217,184,106,.25);color:#FFF3D6}
+.side .nav:hover .nav-b{transform:none}
+/* kaki */
+.sk-merek{margin-top:0;padding:14px 2px 0 6px;border-top:1px solid rgba(217,184,106,.18)}
+.sk-merek img{height:34px;filter:none}
+.sk-merek b{font-size:18px}
+.sk-merek small{font-size:10px;letter-spacing:.02em}
+.sk-keluar{width:32px;height:32px;border-radius:9px;background:none}
+.sk-keluar:hover{transform:none}
+@media (min-width:1000px) and (max-height:760px){
+  .sj{padding-bottom:14px}.side .nav-g{margin:12px 12px 4px}.side .nav{padding:6px 12px}
+}
+[data-tema=gelap] .side .sj{background:none}
