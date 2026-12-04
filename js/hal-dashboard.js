@@ -55,7 +55,7 @@ function ringkasan() {
   const turun = tren.filter(x => x.t.arah === 'turun').sort((a, b) => a.t.persen - b.t.persen).slice(0, 5);
   const usulan = D.usulan.filter(u => ['diusulkan', 'disetujui', 'ditunda'].includes(u.status));
   const pengingat = Hitung.pengingat();
-  const barisTren = ({ s, t }) => `<a class="tren-b" href="#/profil/${s.id}">${UI.foto(s, 32)}<span class="tb-n">${esc(s.nama)}<small>${M[s.id].tingkat} · ${bulat(M[s.id].total)} setara jam</small></span>${UI.spark(Hitung.seriSemester(s.id, 6).map(x => x.v ? x.v.total : null), { warna: t.arah === 'naik' ? '#3E6B2F' : '#B42F26' })}<b class="${t.arah}">${t.persen > 0 ? '+' : ''}${t.persen}%</b></a>`;
+  const barisTren = ({ s, t }) => `<a class="tren-b" href="#/profil/${s.id}">${UI.foto(s, 32)}<span class="tb-n">${esc(s.nama)}<small>${M[s.id].tingkat} · ${bulat(M[s.id].total)} setara jam</small></span>${UI.spark(Hitung.seriSemester(s.id, 6).map(x => x.v ? x.v.total : null), { warna: t.arah === 'naik' ? 'var(--ok)' : 'var(--bad)' })}<b class="${t.arah}">${t.persen > 0 ? '+' : ''}${t.persen}%</b></a>`;
   const golHit = Object.keys(GOLONGAN).map(g => [g, aktif.filter(s => s.golongan === g)]);
   const html = `${sapaan()}
   ${pengingat.length ? `<div class="pengingat anim">${pengingat.slice(0, 5).map(p => `<a href="${p.go}" class="pg pg-${p.jenis}">${esc(p.t)}</a>`).join('')}</div>` : ''}

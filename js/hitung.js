@@ -12,11 +12,11 @@ const GOLONGAN = {
 const STATUS_SDM = ['Tetap', 'Tidak Tetap', 'Musiman'];
 const TINGKAT = ['Pratama', 'Madya', 'Utama', 'Paripurna'];
 const KAT = {
-  jadwal: { nama: 'Jadwal rutin', warna: '#13306E' },
-  jabatan: { nama: 'Jabatan & tugas tambahan', warna: '#B8923A' },
-  asrama: { nama: 'Asrama & Badan Usaha', warna: '#6B4C8A' },
-  panitia: { nama: 'Kepanitiaan', warna: '#3E6B2F' },
-  piket: { nama: 'Tugas piket', warna: '#6F8597' }
+  jadwal: { nama: 'Jadwal rutin', warna: 'var(--k-jadwal,#13306E)' },
+  jabatan: { nama: 'Jabatan & tugas tambahan', warna: 'var(--k-jabatan,#B8923A)' },
+  asrama: { nama: 'Asrama & Badan Usaha', warna: 'var(--k-asrama,#6B4C8A)' },
+  panitia: { nama: 'Kepanitiaan', warna: 'var(--k-panitia,#3E6B2F)' },
+  piket: { nama: 'Tugas piket', warna: 'var(--k-piket,#6F8597)' }
 };
 const JENIS_KELUAR = ['Mengundurkan diri', 'Mutasi', 'Pensiun', 'Selesai kontrak', 'Diberhentikan', 'Wafat'];
 const TINGKAT_LOMBA = ['Dayah', 'Kabupaten', 'Provinsi', 'Nasional', 'Internasional'];

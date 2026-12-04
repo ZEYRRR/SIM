@@ -35,6 +35,8 @@ const IKON = {
   unduh: '<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>', cari: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
   wa: '<path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/>', tutup: '<path d="M6 6l12 12M18 6L6 18"/>', kiri: '<path d="M15 5l-7 7 7 7"/>', kanan: '<path d="M9 5l7 7-7 7"/>',
   kunci: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', keluar: '<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>',
+  matahari: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  bulan: '<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',
   bintang: '<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1L3.2 9.4l6.1-.8z"/>'
 };
 const ikon = (k, c = '') => `<svg class="ik ${c}" viewBox="0 0 24 24" aria-hidden="true">${IKON[k] || IKON.lainnya}</svg>`;
@@ -125,6 +127,11 @@ const UI = {
   hero(judul, sub, { eyebrow = '', aksi = '', ayat = '' } = {}) {
     return `<section class="hero anim">${UI.ornamen()}<div class="hero-isi"><div>${eyebrow ? `<span class="eyebrow">${eyebrow}</span>` : ''}<h1>${judul}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${aksi ? `<div class="hero-aksi">${aksi}</div>` : ''}</div>${ayat ? UI.ayatHero(ayat) : ''}</section>`;
   },
+  tombolTema() {
+    const g = Tema.aktif() === 'gelap';
+    return `<button class="tema-tg" data-act="gantiTema" role="switch" aria-checked="${g}" aria-label="Mode gelap" title="${g ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'}"><i class="tt-knop"></i><span class="tt-l ${g ? '' : 'on'}">${ikon('matahari')}Terang</span><span class="tt-l ${g ? 'on' : ''}">${ikon('bulan')}Gelap</span></button>`;
+  },
+  isiMlTema() { const g = Tema.aktif() === 'gelap'; return `${ikon(g ? 'matahari' : 'bulan')}<span>${g ? 'Mode terang' : 'Mode gelap'}</span>`; },
   ornamen() {
     return '<span class="ornamen" aria-hidden="true"></span>';
   },
@@ -147,16 +154,16 @@ const UI = {
     return `<div class="batang ${tipis ? 'tipis' : ''}"><div class="isi">${seg}</div>${garis}</div>`;
   },
   legenda() { return `<div class="legenda">${Object.values(KAT).map(k => `<span><i style="background:${k.warna}"></i>${k.nama}</span>`).join('')}<span><b class="gb-l"></b>Batas tingkat</span></div>`; },
-  spark(nilai, { w = 90, h = 26, warna = '#13306E' } = {}) {
+  spark(nilai, { w = 90, h = 26, warna = 'var(--biru)' } = {}) {
     const v = nilai.filter(x => x != null); if (v.length < 2) return `<svg class="spark" width="${w}" height="${h}"></svg>`;
     const mx = Math.max(...v), mn = Math.min(...v), rg = mx - mn || 1;
     const pts = nilai.map((x, i) => x == null ? null : [i / (nilai.length - 1) * (w - 4) + 2, h - 3 - (x - mn) / rg * (h - 6)]).filter(Boolean);
     const last = pts[pts.length - 1];
-    return `<svg class="spark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><polyline fill="none" stroke="${warna}" stroke-width="1.6" stroke-linejoin="round" points="${pts.map(p => p.join(',')).join(' ')}"/><circle cx="${last[0]}" cy="${last[1]}" r="2.4" fill="${warna}"/></svg>`;
+    return `<svg class="spark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><polyline fill="none" style="stroke:${warna}" stroke-width="1.6" stroke-linejoin="round" points="${pts.map(p => p.join(',')).join(' ')}"/><circle cx="${last[0]}" cy="${last[1]}" r="2.4" style="fill:${warna}"/></svg>`;
   },
   cincin(skor, uk = 64) {
     const r = uk / 2 - 5, c = 2 * Math.PI * r, warna = skor >= 5 ? '#3E6B2F' : skor === 4 ? '#B8923A' : skor === 3 ? '#3F5E6B' : '#B42F26';
-    return `<svg class="cincin" width="${uk}" height="${uk}" viewBox="0 0 ${uk} ${uk}"><circle cx="${uk / 2}" cy="${uk / 2}" r="${r}" fill="none" stroke="rgba(0,0,0,.1)" stroke-width="6"/>
+    return `<svg class="cincin" width="${uk}" height="${uk}" viewBox="0 0 ${uk} ${uk}"><circle cx="${uk / 2}" cy="${uk / 2}" r="${r}" fill="none" style="stroke:var(--cincin-latar,rgba(0,0,0,.1))" stroke-width="6"/>
       <circle cx="${uk / 2}" cy="${uk / 2}" r="${r}" fill="none" stroke="${warna}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${c * skor / 5} ${c}" transform="rotate(-90 ${uk / 2} ${uk / 2})"/>
       <text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" font-size="${uk * .28}" font-weight="700" fill="currentColor">${skor}/5</text></svg>`;
   },
