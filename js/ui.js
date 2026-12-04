@@ -113,8 +113,17 @@ const UI = {
     const a = AYAT[k]; if (!a) return '';
     return `<div class="ayat ${gelap ? 'gelap' : ''}" data-ayat="${k}"><span class="ar" lang="ar" dir="rtl">${a.ar}</span><span class="tr">“${esc(a.id)}”</span><span class="ref">${a.ref}</span>${gelap ? `<button class="ayat-ganti" aria-label="Ayat berikutnya">›</button>` : ''}</div>`;
   },
+  /** ayat di dalam hero: pita kaca bergaris emas, ringkas */
+  ayatHero(k, { ganti } = {}) {
+    const a = AYAT[k]; if (!a) return '';
+    const bintang = '<svg class="ha-bintang" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.6 4.2L19 4.9l-1.3 4.5L22 12l-4.3 2.6L19 19.1l-4.4-1.3L12 22l-2.6-4.2L5 19.1l1.3-4.5L2 12l4.3-2.6L5 4.9l4.4 1.3z"/><circle cx="12" cy="12" r="3.2"/></svg>';
+    return `<figure class="hero-ayat" data-ayat="${k}">
+      <p class="ha-ar" lang="ar" dir="rtl">${a.ar}</p>${bintang}
+      <figcaption class="ha-tr"><span>${esc(a.id)}</span><cite>${a.ref}</cite></figcaption>
+      ${ganti ? '<button class="ayat-ganti" aria-label="Ayat berikutnya" title="Ayat berikutnya">›</button>' : ''}</figure>`;
+  },
   hero(judul, sub, { eyebrow = '', aksi = '', ayat = '' } = {}) {
-    return `<section class="hero anim">${UI.ornamen()}<div class="hero-isi"><div>${eyebrow ? `<span class="eyebrow">${eyebrow}</span>` : ''}<h1>${judul}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${aksi ? `<div class="hero-aksi">${aksi}</div>` : ''}</div></section>${ayat ? UI.ayat(ayat) : ''}`;
+    return `<section class="hero anim">${UI.ornamen()}<div class="hero-isi"><div>${eyebrow ? `<span class="eyebrow">${eyebrow}</span>` : ''}<h1>${judul}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${aksi ? `<div class="hero-aksi">${aksi}</div>` : ''}</div>${ayat ? UI.ayatHero(ayat) : ''}</section>`;
   },
   ornamen() {
     return `<svg class="ornamen" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1">${[0, 22.5, 45, 67.5].map(r => `<rect x="50" y="50" width="100" height="100" transform="rotate(${r} 100 100)"/>`).join('')}<circle cx="100" cy="100" r="30"/><circle cx="100" cy="100" r="78"/></g></svg>`;

@@ -18,7 +18,7 @@ function sapaan() {
   return `<section class="sapa anim">${UI.ornamen()}<div class="sapa-isi">
     <div><span class="eyebrow">${waktu}</span><h1>Assalamu'alaikum, Sekjen</h1><p>${esc(D.meta.pengaturan.sekjen)} · ${Hitung.semester().nama}</p></div>
     <div class="sapa-info"><b id="jam" class="jam">--.--</b><span>${new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span><span class="hijri">${hijri}</span><span id="cuaca" class="cuaca">Memuat cuaca…</span></div>
-  </div></section>${UI.ayat(AYAT_DASH[UIState.ayatIdx], true)}`;
+  </div>${UI.ayatHero(AYAT_DASH[UIState.ayatIdx], { ganti: true })}</section>`;
 }
 function jalankanJam() {
   const f = () => { const j = $('#jam'); if (!j) return clearInterval(App._jam); const d = new Date(); j.textContent = `${String(d.getHours()).padStart(2, '0')}.${String(d.getMinutes()).padStart(2, '0')}`; };

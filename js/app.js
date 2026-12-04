@@ -175,8 +175,9 @@ Aksi.menuLain = () => {
 };
 Aksi.ayatBerikut = el => {
   UIState.ayatIdx = (UIState.ayatIdx + 1) % AYAT_DASH.length;
-  const box = el.closest('.ayat'); const baru = document.createElement('div'); baru.innerHTML = UI.ayat(AYAT_DASH[UIState.ayatIdx], true);
-  box.replaceWith(baru.firstElementChild);
+  const box = el.closest('.hero-ayat'); if (!box) return;
+  box.classList.add('keluar');
+  setTimeout(() => { const t = document.createElement('div'); t.innerHTML = UI.ayatHero(AYAT_DASH[UIState.ayatIdx], { ganti: true }); box.replaceWith(t.firstElementChild); }, 220);
 };
 Aksi.go = el => { location.hash = el.dataset.href; };
 

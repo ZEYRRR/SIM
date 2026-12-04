@@ -90,7 +90,7 @@ Hal.profil = (id) => {
       <button class="btn kecil sek" data-act="cetakProfil" data-id="${s.id}">${ikon('cetak', 'kecil')} Cetak profil</button>
       ${s.aktif !== false ? `<button class="btn kecil sek" data-act="usulkan" data-id="${s.id}">Usulkan amanah</button>
       <button class="btn kecil sek" data-act="tandaiKeluar" data-id="${s.id}">Tandai keluar/mutasi</button>` : `<button class="btn kecil" data-act="aktifkanKembali" data-id="${s.id}">Aktifkan kembali</button>`}
-      ${s.foto ? `<button class="btn kecil sek" data-act="hapusFoto" data-id="${s.id}">Hapus foto</button>` : ''}</div></section>
+      ${s.foto ? `<button class="btn kecil sek" data-act="hapusFoto" data-id="${s.id}">Hapus foto</button>` : ''}</div>${UI.ayatHero('sdm')}</section>
 
   <div class="angka5">
     <div><span>Masa khidmat</span><b>${Hitung.teksKhidmat(s)}</b><small>sejak ${fmtTgl(Hitung.tglMasuk(s), 1)}</small></div>
