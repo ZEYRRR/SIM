@@ -732,3 +732,47 @@ code{font-family:var(--f-mono);font-size:.88em;background:rgba(69,43,38,.08);pad
 [data-tema=gelap] .btn.sek.bahaya{background:transparent;color:var(--bad);box-shadow:inset 0 0 0 1.5px rgba(244,144,127,.45)}
 [data-tema=gelap] .btn.sek:hover{background:rgba(255,255,255,.05)}
 [data-tema=gelap] .hero .btn.sek,[data-tema=gelap] .prof-hero .btn.sek{color:#F6E9C6;box-shadow:inset 0 0 0 1.5px rgba(217,184,106,.45)}
+
+/* ---------- sidebar v3: merek, info semester, label kelompok, lencana ---------- */
+.brand{gap:12px;padding:2px 6px 16px}
+.br-logo{position:relative;display:grid;place-items:center;width:54px;height:54px;flex:none;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#5E3D32,#2A1915 70%);box-shadow:0 8px 20px -6px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08)}
+.br-logo::before{content:"";position:absolute;inset:-2px;border-radius:50%;padding:1.5px;
+  background:conic-gradient(from 200deg,#F3DA94,#B8923A,#7A5A14,#E8C979,#F3DA94);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:putar 14s linear infinite}
+.br-logo img{height:36px!important;width:auto;filter:drop-shadow(0 2px 6px rgba(0,0,0,.4))}
+.brand:hover .br-logo img{transform:rotate(-6deg) scale(1.06);transition:transform .5s var(--lentur)}
+.br-t{display:flex;flex-direction:column;line-height:1.1;min-width:0}
+.br-t b{font-family:var(--f-judul);font-weight:400;font-size:27px;letter-spacing:.01em;
+  background:linear-gradient(100deg,#F6E3A8 0%,#E0BE6E 45%,#B8923A 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.br-t small{font-size:11.5px;font-weight:600;letter-spacing:.02em;color:#E9D9AE;margin-top:3px}
+.br-t em{font-family:var(--f-judul);font-size:13.5px;color:#B39A6E;letter-spacing:.04em}
+.side-info{display:flex;align-items:center;gap:10px;margin:4px 4px 6px;padding:8px 12px;border-radius:12px;
+  background:linear-gradient(110deg,rgba(217,184,106,.12),rgba(217,184,106,.03));border:1px solid rgba(217,184,106,.16)}
+.side-info:empty{display:none}
+.side-info b{display:block;font-size:12.5px;font-weight:700;color:#F6E9C6;letter-spacing:.01em}
+.side-info small{display:block;font-size:11px;color:#B39A6E}
+.si-dot{width:8px;height:8px;flex:none;border-radius:50%;background:#8FD17A;box-shadow:0 0 0 3px rgba(143,209,122,.18);animation:denyut 2.4s ease-in-out infinite}
+@keyframes denyut{50%{box-shadow:0 0 0 6px rgba(143,209,122,0)}}
+.nav-g{font-family:var(--f-judul);font-style:italic;font-size:15px;letter-spacing:.02em;text-transform:none;color:#C9AE78;gap:7px;margin:16px 10px 6px}
+.ng-b{width:11px;height:11px;flex:none;fill:var(--emas2);opacity:.75}
+.nav{font-size:14.5px;font-weight:500;letter-spacing:-.005em}
+.nav-t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav-b{flex:none;min-width:22px;height:20px;padding:0 7px;border-radius:99px;display:grid;place-items:center;font:700 11px/1 var(--f-isi);font-variant-numeric:tabular-nums;
+  background:rgba(217,184,106,.14);color:#E9D9AE;border:1px solid rgba(217,184,106,.2);transition:transform .35s var(--lentur)}
+.nav-b.emas{background:linear-gradient(110deg,#E8C979,#C39A45);color:#2A1A16;border-color:transparent;box-shadow:0 3px 10px -3px rgba(217,184,106,.6)}
+.nav-b.info{background:rgba(143,176,232,.16);color:#BFD2F5;border-color:rgba(143,176,232,.28)}
+.nav:hover .nav-b{transform:scale(1.08)}
+.nav[aria-current] .nav-b{background:var(--cocoa);color:var(--emas2);border-color:transparent;box-shadow:none}
+.nav-ik{background:linear-gradient(145deg,rgba(217,184,106,.14),rgba(217,184,106,.04))}
+.nav[aria-current] .nav-ik{background:radial-gradient(circle at 30% 25%,#5E3D32,var(--cocoa) 70%)}
+@media (min-width:1000px) and (max-height:900px){
+  .br-logo{width:46px;height:46px}.br-logo img{height:30px!important}.br-t b{font-size:23px}.br-t em{display:none}
+  .brand{padding-bottom:10px}.side-info{padding:6px 10px;margin-bottom:2px}
+  .nav-g{margin:9px 10px 3px;font-size:14px}
+}
+.nav-b[hidden]{display:none}
+.side-mandala{position:fixed;left:-120px;bottom:-110px}
+@media (min-width:1000px){#app>.side,.side{width:272px}.utama{margin-left:272px}}
+.nav{font-size:14px}
+.side>.side-mandala{position:fixed}

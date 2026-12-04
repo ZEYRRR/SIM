@@ -136,8 +136,9 @@ const App = {
   bangunShell() {
     const P = D.meta.pengaturan;
     $('#app').innerHTML = `
-      <aside class="side"><a class="brand" href="#/dashboard"><img src="assets/logo-gold-sm.png" alt=""><span><b>SIM-SDM</b><small>Dayah Ruhul Qur'ani</small></span></a>
-        <nav>${MENU.map(([g, it]) => `<span class="nav-g">${g}</span>${it.map(([k, t]) => `<a class="nav" href="#/${k}" data-nav="${k}"><span class="nav-ik">${ikon(k)}</span><span class="nav-t">${t}</span></a>`).join('')}`).join('')}</nav><span class="side-mandala" aria-hidden="true"></span>
+      <aside class="side"><a class="brand" href="#/dashboard"><span class="br-logo"><img src="assets/logo-gold-sm.png" alt=""></span><span class="br-t"><b>SIM-SDM</b><small>Dayah Ruhul Qur'ani</small><em>Meulaboh</em></span></a>
+        <div class="side-info" id="sideInfo"></div>
+        <nav>${MENU.map(([g, it]) => `<span class="nav-g"><svg class="ng-b" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.6 4.2L19 4.9l-1.3 4.5L22 12l-4.3 2.6L19 19.1l-4.4-1.3L12 22l-2.6-4.2L5 19.1l1.3-4.5L2 12l4.3-2.6L5 4.9l4.4 1.3z"/></svg>${g}</span>${it.map(([k, t]) => `<a class="nav" href="#/${k}" data-nav="${k}"><span class="nav-ik">${ikon(k)}</span><span class="nav-t">${t}</span><span class="nav-b" data-lencana="${k}" hidden></span></a>`).join('')}`).join('')}</nav><span class="side-mandala" aria-hidden="true"></span>
         <div class="side-kaki">${UI.tombolTema()}<div class="sk-user">${UI.foto({ nama: P.sekjen || 'Sekjen' }, 38)}<span class="sk-n"><b>${esc(P.sekjen || 'Sekretaris Jenderal')}</b><small>${Store.mode === 'cloud' ? esc(Store.user?.email || 'Sekjen') : 'Mode lokal'}</small></span>
           <button class="sk-keluar" data-act="keluarAkun" aria-label="Keluar" title="Keluar">${ikon('keluar')}</button></div></div></aside>
       <div class="utama">${Store.mode === 'contoh' ? `<div class="pita">Mode pengembangan lokal (tidak tampil di web resmi).</div>` : ''}
@@ -156,9 +157,24 @@ const App = {
     document.title = `${h.judul || 'SIM-SDM'} · Dayah Ruhul Qur'ani`;
     const aktif = h.menu || nama;
     $$('[data-nav]').forEach(a => a.toggleAttribute('aria-current', a.dataset.nav === aktif || (!BAWAH.some(b => b[0] === aktif) && a.dataset.nav === 'lainnya' && a.classList.contains('bn'))));
+    this.lencana();
     if (h.setelah) setTimeout(h.setelah, 0);
     if (!this._lewatGulir) window.scrollTo({ top: 0 });
     this._lewatGulir = false;
+  },
+  /** angka kecil di sidebar: hal yang perlu perhatian Sekjen */
+  lencana() {
+    const now = hariIni();
+    const n = {
+      sdm: [Hitung.aktif().length, 'netral', 'SDM aktif'],
+      sk: [D.sk.filter(k => k.status === 'draf').length, 'emas', 'SK draf'],
+      kalender: [D.kegiatan.filter(k => { const d = (tgl(k.tanggal) - now) / 864e5; return d >= 0 && d <= 14; }).length, 'info', 'kegiatan 14 hari ke depan'],
+      keputusan: [D.keputusan.filter(k => !k.status).length, 'emas', 'belum diputuskan']
+    };
+    $$('[data-lencana]').forEach(b => { const v = n[b.dataset.lencana]; const ada = v && v[0] > 0;
+      b.hidden = !ada; if (ada) { b.textContent = v[0]; b.className = 'nav-b ' + v[1]; b.title = `${v[0]} ${v[2]}`; } });
+    const si = $('#sideInfo');
+    if (si) si.innerHTML = `<span class="si-dot"></span><span><b>${Hitung.semester().nama}</b><small>${Hitung.aktif().length} SDM aktif · ${Store.mode === 'cloud' ? 'tersambung' : 'lokal'}</small></span>`;
   },
   /** render ulang halaman yang sedang tampil tanpa naik ke atas */
   segarkan() { this._lewatGulir = true; this.route(); }
