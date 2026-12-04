@@ -43,7 +43,7 @@ const Hitung = {
     return {
       nama: "Dayah Ruhul Qur'ani Meulaboh", yayasan: 'Yayasan Tibers Meulaboh',
       pimpinan: 'Ustadz Kamil Syafruddin, Lc., Dipl.', jabatan_pimpinan: 'Ketua Pengurus Yayasan Tibers Meulaboh',
-      ttd_sk: 'KAMIL SYAFRUDDIN', sekjen: 'Tgk. M. ******, S.Pd.',
+      ttd_sk: 'KAMIL SYAFRUDDIN', sekjen: '',
       alamat: 'Meulaboh, Kabupaten Aceh Barat, Aceh', telepon: '', email: '', izin: '',
       npsn_ma: '70045455', npsn_mts: '70044786', kota: 'Aceh Barat',
       cadangan_terakhir: null
@@ -53,6 +53,8 @@ const Hitung = {
     const a = this.aturanBawaan(), A = D.meta.aturan || {};
     D.meta.aturan = { ...a, ...A, bobot: { ...a.bobot, ...(A.bobot || {}) }, batas: { ...a.batas, ...(A.batas || {}) }, syarat: { ...a.syarat, ...(A.syarat || {}) } };
     D.meta.pengaturan = { ...this.pengaturanBawaan(), ...(D.meta.pengaturan || {}) };
+    // nama Sekjen tidak lagi disamarkan: hapus nama samaran lama agar diisi nama asli
+    if (/\*/.test(D.meta.pengaturan.sekjen || '')) D.meta.pengaturan.sekjen = '';
   },
   get A() { return D.meta.aturan; },
 

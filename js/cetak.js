@@ -46,7 +46,7 @@ ${css}
   },
   ttdSekjen(kota) {
     const P = D.meta.pengaturan;
-    return `<div class="ttd"><div>${esc(kota || P.kota)}, ${fmtTgl(iso(hariIni()))}<br>Sekretaris Jenderal,<div class="sp"></div><b class="garis">${esc(P.sekjen)}</b></div></div>`;
+    return `<div class="ttd"><div>${esc(kota || P.kota)}, ${fmtTgl(iso(hariIni()))}<br>Sekretaris Jenderal,<div class="sp"></div><b class="garis">${esc(P.sekjen) || '...................................'}</b></div></div>`;
   },
   /** tampilkan pratinjau di overlay; tombol cetak membuka tab baru siap print */
   buka(html, langsung) {
@@ -135,7 +135,7 @@ ${css}
       <p>Demikian usulan ini kami sampaikan. Atas perhatian dan pertimbangan Pimpinan, kami ucapkan <i>jazakumullahu khairan</i>.</p>
       <p><i>Wassalamu'alaikum warahmatullahi wabarakatuh.</i></p>
       <div class="ttd2"><div>Mengetahui/Menyetujui,<br>${esc(P.jabatan_pimpinan)}<div class="sp"></div><b class="garis">${esc(P.pimpinan)}</b></div>
-        <div>${esc(P.kota)}, ${fmtTgl(u.tanggal)}<br>Sekretaris Jenderal,<div class="sp"></div><b class="garis">${esc(P.sekjen)}</b></div></div>
+        <div>${esc(P.kota)}, ${fmtTgl(u.tanggal)}<br>Sekretaris Jenderal,<div class="sp"></div><b class="garis">${esc(P.sekjen) || '...................................'}</b></div></div>
       <p class="kecil" style="margin-top:14px">Keputusan Pimpinan: ☐ Disetujui &nbsp; ☐ Ditunda &nbsp; ☐ Perlu dibahas dalam rapat</p></section>`;
     this.buka(this.dok(`Usulan Amanah ${u.nomor || ''} · ${s.nama}`, isi));
   },

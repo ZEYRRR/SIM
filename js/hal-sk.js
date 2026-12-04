@@ -25,7 +25,7 @@ Hal.sk = (mode, id) => {
       <div class="sk-angka"><span><b>${(k.susunan || []).length}</b> jabatan</span><span><b>${ust}</b> ustadz/ah</span><span><b>${san}</b> santri</span></div>
       ${k.status === 'batal' ? `<p class="small bahaya-t">Alasan batal: ${esc(k.alasan_batal || '')}</p>` : ''}
       <div class="sk-aksi"><a class="btn kecil" href="#/sk/lihat/${k.id}">Lihat SK</a>${k.status !== 'batal' ? `<a class="btn kecil sek" href="#/sk/edit/${k.id}">Ubah</a>` : ''}
-        <button class="btn kecil sek" data-act="skContoh" data-id="${k.id}">Pakai sebagai contoh</button>
+        <button class="btn kecil sek" data-act="skContoh" data-id="${k.id}">Salin susunan</button>
         ${k.status === 'draf' ? `<button class="btn kecil sek bahaya" data-act="skHapusDraf" data-id="${k.id}">Hapus draf</button>` : k.status !== 'batal' ? `<button class="btn kecil sek bahaya" data-act="skBatal" data-id="${k.id}">Batalkan</button>` : ''}</div></article>`; }).join('') || UI.kosong('Belum ada SK.')}</div>`;
   return { judul: 'SK Kepanitiaan', html };
 };

@@ -15,7 +15,12 @@ const Store = {
   get cloud() { return !!(this.cfg.SUPABASE_URL && this.cfg.SUPABASE_ANON_KEY); },
 
   async init() {
-    if (!this.cloud) { this.mode = 'contoh'; this.muatLokal(); return { status: 'siap' }; }
+    if (!this.cloud) {
+      // Tanpa Supabase web tidak dipakai. Mode lokal hanya untuk pengembangan di komputer (localhost).
+      if (!/^(localhost|127\.0\.0\.1)$/.test(location.hostname))
+        return { status: 'galat', pesan: 'SIM-SDM belum tersambung ke Supabase. Isi SUPABASE_URL dan SUPABASE_ANON_KEY di js/config.js.' };
+      this.mode = 'contoh'; this.muatLokal(); return { status: 'siap' };
+    }
     this.mode = 'cloud';
     if (!window.supabase) return { status: 'galat', pesan: 'Pustaka Supabase gagal dimuat. Periksa koneksi internet.' };
     this.sb = window.supabase.createClient(this.cfg.SUPABASE_URL, this.cfg.SUPABASE_ANON_KEY, {

@@ -1,8 +1,8 @@
 /* =====================================================================
    KONFIGURASI SIM-SDM — satu-satunya file yang perlu diisi.
    Ambil dari Supabase: Project Settings → API.
-   Selama SUPABASE_URL kosong, web berjalan dalam MODE CONTOH
-   (data contoh, tersimpan hanya di perangkat ini).
+   Web resmi selalu memakai Supabase. Bila kosong, web menampilkan
+   pesan "belum tersambung" (mode lokal hanya untuk localhost).
    ===================================================================== */
 window.RQ_CONFIG = {
   SUPABASE_URL: 'https://tbilendtnjrfwhvgruxi.supabase.co',      // contoh: 'https://abcdxyz.supabase.co'

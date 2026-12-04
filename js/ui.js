@@ -11,7 +11,7 @@ const AYAT = {
   peta: { ar: 'لَا يُكَلِّفُ ٱللَّهُ نَفْسًا إِلَّا وُسْعَهَا', id: 'Allah tidak membebani seseorang melainkan sesuai dengan kesanggupannya.', ref: 'QS. Al-Baqarah [2]: 286' },
   sk: { ar: 'وَتَعَاوَنُوا۟ عَلَى ٱلْبِرِّ وَٱلتَّقْوَىٰ', id: 'Dan tolong-menolonglah kamu dalam (mengerjakan) kebajikan dan takwa.', ref: "QS. Al-Ma'idah [5]: 2" },
   sdm: { ar: 'وَٱلَّذِينَ هُمْ لِأَمَـٰنَـٰتِهِمْ وَعَهْدِهِمْ رَٰعُونَ', id: 'Dan orang-orang yang memelihara amanat-amanat dan janjinya.', ref: "QS. Al-Mu'minun [23]: 8" },
-  pemetaan: { ar: 'وَقُلِ ٱعْمَلُوا۟ فَسَيَرَى ٱللَّهُ عَمَلَكُمْ وَرَسُولُهُۥ وَٱلْمُؤْمِنُونَ', id: 'Dan katakanlah, "Bekerjalah kamu, maka Allah akan melihat pekerjaanmu, begitu juga Rasul-Nya dan orang-orang mukmin."', ref: 'QS. At-Taubah [9]: 105' },
+  pemetaan: { ar: 'وَقُلِ ٱعْمَلُوا۟ فَسَيَرَى ٱللَّهُ عَمَلَكُمْ وَرَسُولُهُۥ وَٱلْمُؤْمِنُونَ', id: 'Dan katakanlah, ‘Bekerjalah kamu, maka Allah akan melihat pekerjaanmu, begitu juga Rasul-Nya dan orang-orang mukmin.’', ref: 'QS. At-Taubah [9]: 105' },
   pendidikan: { ar: 'يَرْفَعِ ٱللَّهُ ٱلَّذِينَ ءَامَنُوا۟ مِنكُمْ وَٱلَّذِينَ أُوتُوا۟ ٱلْعِلْمَ دَرَجَـٰتٍ', id: 'Niscaya Allah akan mengangkat (derajat) orang-orang yang beriman di antaramu dan orang-orang yang diberi ilmu beberapa derajat.', ref: 'QS. Al-Mujadilah [58]: 11' },
   lpp: { ar: 'فَٱسْتَبِقُوا۟ ٱلْخَيْرَٰتِ', id: 'Maka berlomba-lombalah kamu dalam kebaikan.', ref: 'QS. Al-Baqarah [2]: 148' },
   kalender: { ar: 'فَإِذَا فَرَغْتَ فَٱنصَبْ', id: 'Maka apabila engkau telah selesai (dari sesuatu urusan), tetaplah bekerja keras (untuk urusan yang lain).', ref: 'QS. Al-Insyirah [94]: 7' },

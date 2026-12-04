@@ -16,7 +16,7 @@ function sapaan() {
   let hijri = '';
   try { hijri = new Intl.DateTimeFormat('id-ID-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date()).replace(/ H$/, '') + ' H'; } catch (e) { }
   return `<section class="sapa anim">${UI.ornamen()}<div class="sapa-isi">
-    <div><span class="eyebrow">${waktu}</span><h1>Assalamu'alaikum, Sekjen</h1><p>${esc(D.meta.pengaturan.sekjen)} · ${Hitung.semester().nama}</p></div>
+    <div><span class="eyebrow">${waktu}</span><h1>Assalamu'alaikum, ${esc(D.meta.pengaturan.sekjen || 'Sekjen')}</h1><p>Sekretaris Jenderal · ${Hitung.semester().nama}${D.meta.pengaturan.sekjen ? '' : ` · <a href="#/pengaturan" class="sapa-isi-nama">Isi nama Sekjen ›</a>`}</p></div>
     <div class="sapa-info"><b id="jam" class="jam">--.--</b><span>${new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span><span class="hijri">${hijri}</span><span id="cuaca" class="cuaca">Memuat cuaca…</span></div>
   </div>${UI.ayatHero(AYAT_DASH[UIState.ayatIdx], { ganti: true })}</section>`;
 }

@@ -15,7 +15,7 @@ Alamat web: **https://zeyrrr.github.io/SIM/**
 | `.github/workflows/jaga-supabase.yml` | Ping tiap 3 hari agar Supabase tidak tertidur |
 | `assets/`, `og-image.jpg` | Logo, gedung, gambar pratinjau WhatsApp |
 
-Selama `js/config.js` belum diisi, web berjalan dalam **mode contoh** (25 SDM contoh, tersimpan hanya di perangkat).
+Web resmi selalu memakai Supabase (tanpa mode uji coba). Saat pertama kali masuk dan basis data masih kosong, unit & pengaturan dasar dibuat otomatis; data SDM diisi lewat template Excel atau menu Data SDM.
 
 ## Pemasangan (bisa dari tablet/HP)
 
@@ -43,7 +43,7 @@ Hanya akun yang terdaftar di daftar akses (tabel `rq_admin`) yang dapat membuka 
 
 ## Data asli
 
-Pengaturan → *Impor data asli (Excel)*: unduh template (SDM, pendidikan, jadwal MA/MTs, halaqah, cabang LPP, binaan asrama, Badan Usaha, tugas tambahan + SK, riwayat panitia lama, prestasi, lomba, piket), isi, lalu impor. Setelah data asli masuk: Pengaturan → *Hapus semua data contoh*.
+Pengaturan → *Impor data asli (Excel)*: unduh template (SDM, pendidikan, jadwal MA/MTs, halaqah, cabang LPP, binaan asrama, Badan Usaha, tugas tambahan + SK, riwayat panitia lama, prestasi, lomba, piket), isi, lalu impor. Bila sebelumnya pernah mengisi data contoh, Pengaturan menampilkan tombol *Hapus semua data contoh*.
 
 ## Yang masih menunggu keputusan Sekjen
 

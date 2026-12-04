@@ -127,19 +127,19 @@ const App = {
     return m;
   },
   async tawarkanAwal() {
-    const v = await UI.modal('Basis data masih kosong', `<p>Assalamu'alaikum, Sekjen. Basis data Supabase belum berisi data. Pilih cara memulai:</p>
-      <ul><li><b>Isi data contoh</b>: 25 SDM contoh untuk mencoba semua fitur. Nanti dapat diganti dengan data asli.</li><li><b>Mulai kosong</b>: hanya unit & pengaturan dasar; data diisi lewat template Excel.</li></ul>`,
-      { tombol: [{ t: 'Mulai kosong', kelas: 'sek', nilai: 'kosong' }, { t: 'Isi data contoh', nilai: 'contoh' }] });
-    try { if (v === 'contoh') await Store.isiContoh(); else if (v === 'kosong') await Store.mulaiKosong(); else return; UI.toast('Siap digunakan'); this.route(); }
-    catch (e) { UI.toast(e.message, 'bahaya'); }
+    try { await Store.mulaiKosong(); Store.kosong = false; this.route(); } catch (e) { return UI.toast(e.message, 'bahaya'); }
+    const v = await UI.modal('Selamat datang di SIM-SDM', `<p>Assalamu'alaikum. Basis data sudah disiapkan (unit & pengaturan dasar). Langkah berikutnya:</p>
+      <ol><li>Isi <b>nama lengkap Sekjen</b> dan identitas lembaga di Pengaturan.</li><li>Unduh <b>template Excel</b> di Pengaturan, isi data SDM asli, lalu impor.</li><li>Atau tambah SDM satu per satu di menu <b>Data SDM</b>.</li></ol>`,
+      { tombol: [{ t: 'Nanti', kelas: 'sek', nilai: 0 }, { t: 'Buka Pengaturan', nilai: 1 }] });
+    if (v === 1) location.hash = '#/pengaturan';
   },
   bangunShell() {
     const P = D.meta.pengaturan;
     $('#app').innerHTML = `
       <aside class="side"><a class="brand" href="#/dashboard"><img src="assets/logo-gold-sm.png" alt=""><span><b>SIM-SDM</b><small>Dayah Ruhul Qur'ani</small></span></a>
         <nav>${MENU.map(([g, it]) => `<span class="nav-g">${g}</span>${it.map(([k, t]) => `<a class="nav" href="#/${k}" data-nav="${k}">${ikon(k)}<span>${t}</span></a>`).join('')}`).join('')}</nav>
-        <div class="side-kaki"><span class="small">${esc(P.sekjen)}</span><button class="lnk" data-act="keluarAkun">${ikon('keluar', 'kecil')} ${Store.mode === 'cloud' ? 'Keluar' : 'Mode contoh'}</button></div></aside>
-      <div class="utama">${Store.mode === 'contoh' ? `<div class="pita">Mode contoh: data tersimpan hanya di perangkat ini. Isi <code>js/config.js</code> untuk memakai Supabase.</div>` : ''}
+        <div class="side-kaki"><span class="small">${esc(P.sekjen || 'Sekretaris Jenderal')}</span><button class="lnk" data-act="keluarAkun">${ikon('keluar', 'kecil')} ${Store.mode === 'cloud' ? 'Keluar' : 'Mode contoh'}</button></div></aside>
+      <div class="utama">${Store.mode === 'contoh' ? `<div class="pita">Mode pengembangan lokal (tidak tampil di web resmi).</div>` : ''}
         <main id="isi" tabindex="-1"></main></div>
       <nav class="bnav">${BAWAH.map(([k, t]) => `<a class="bn" href="#/${k}" data-nav="${k}">${ikon(k)}<span>${t}</span></a>`).join('')}<button class="bn" data-act="menuLain" data-nav="lainnya">${ikon('lainnya')}<span>Lainnya</span></button></nav>`;
   },

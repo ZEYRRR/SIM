@@ -58,14 +58,14 @@ Hal.pengaturan = () => {
   <div class="grid2">
   <section class="kartu"><div class="kartu-h"><h2>Identitas & kop</h2><button class="btn kecil" data-act="ubahIdentitasLembaga">Ubah</button></div>
     <dl class="dl"><dt>Lembaga</dt><dd>${esc(P.nama)}</dd><dt>Yayasan</dt><dd>${esc(P.yayasan)}</dd><dt>Pimpinan</dt><dd>${esc(P.pimpinan)}<small class="blok muted">${esc(P.jabatan_pimpinan)} · TTD SK: ${esc(P.ttd_sk)}</small></dd>
-      <dt>Sekjen</dt><dd>${esc(P.sekjen)}</dd><dt>NPSN</dt><dd>MA ${esc(P.npsn_ma)} · MTs ${esc(P.npsn_mts)}</dd><dt>Alamat</dt><dd>${esc(P.alamat || '–')}</dd>
+      <dt>Sekjen</dt><dd>${P.sekjen ? esc(P.sekjen) : '<span class="pil peringatan">belum diisi</span> <button class="lnk" data-act="ubahIdentitasLembaga">Isi sekarang</button>'}</dd><dt>NPSN</dt><dd>MA ${esc(P.npsn_ma)} · MTs ${esc(P.npsn_mts)}</dd><dt>Alamat</dt><dd>${esc(P.alamat || '–')}</dd>
       <dt>Kontak</dt><dd>${esc(P.telepon || '–')} · ${esc(P.email || '–')}</dd><dt>Izin operasional</dt><dd>${esc(P.izin || '–')}</dd></dl></section>
   <section class="kartu"><h2>Aturan mandat & amanah</h2>
     <p class="small">Rumus ${A.rumus} · batas Madya ${A.batas.madya}, Utama ${A.batas.utama}, Paripurna ${A.batas.paripurna} · piket ${A.bobot.piket}/hari · syarat khidmat ${A.syarat.khidmat} th, ${A.syarat.pendidikan}, ${A.syarat.tingkat}.</p>
     <div class="aksi-baris"><button class="btn sek" data-act="aturMandat">Bobot & batas mandat</button><button class="btn sek" data-act="aturSyarat">Syarat kesiapan</button></div>
     <h3 class="sub">Status sistem</h3>
-    <p class="small">${Store.mode === 'cloud' ? `Tersambung ke Supabase sebagai <b>${esc(Store.user?.email || '')}</b>.` : '<b>Mode contoh</b>: data hanya di perangkat ini. Isi <code>js/config.js</code> untuk memakai Supabase.'}<br>
-    Data contoh tersisa: <b>${contoh}</b> catatan. ${contoh ? `<button class="lnk bahaya" data-act="hapusContoh">Hapus semua data contoh</button>` : ''}</p></section>
+    <p class="small">${Store.mode === 'cloud' ? `Tersambung ke Supabase sebagai <b>${esc(Store.user?.email || '')}</b>.` : 'Mode pengembangan lokal.'}</p>
+    ${contoh ? `<div class="banner peringatan small"><span>Masih ada ${contoh} catatan data contoh lama di basis data. <button class="lnk bahaya" data-act="hapusContoh">Hapus semua data contoh</button></span></div>` : ''}</section>
   </div>
   <div class="grid2">
   <section class="kartu"><h2>Cadangan data</h2>
@@ -102,7 +102,7 @@ async function muatDaftarAkses() {
 Aksi.tambahAkses = async () => {
   const v = await UI.form('Tambah akun untuk akses web', [
     { k: 'email', t: 'Alamat Gmail', wajib: 1, lebar: 'penuh', ph: 'nama@gmail.com' },
-    { k: 'sandi', t: 'Kata sandi (opsional)', lebar: 'penuh', bantu: 'Kosongkan bila akun ini cukup masuk dengan tombol Google. Isi minimal 8 karakter bila ingin juga bisa masuk dengan email + kata sandi.' },
+    { k: 'sandi', t: 'Kata sandi (opsional)', lebar: 'penuh', bantu: 'Kosongkan bila akun ini hanya masuk dengan tombol Google. Isi minimal 8 karakter bila ingin juga bisa masuk dengan email + kata sandi.' },
     { t: 'Akun ini akan dapat membuka <b>seluruh data SIM-SDM</b> (setara Sekjen). Berikan hanya kepada orang yang berwenang.', tipe: 'info' }]);
   if (!v) return;
   const email = v.email.toLowerCase();
@@ -126,7 +126,7 @@ Aksi.cabutAkses = async el => {
 Aksi.ubahIdentitasLembaga = async () => {
   const P = D.meta.pengaturan;
   const v = await UI.form('Identitas & kop', [{ k: 'nama', t: 'Nama lembaga', lebar: 'penuh' }, { k: 'yayasan', t: 'Yayasan', lebar: 'penuh' }, { k: 'pimpinan', t: 'Pimpinan (nama + gelar)', lebar: 'penuh' },
-    { k: 'jabatan_pimpinan', t: 'Jabatan pimpinan', lebar: 'penuh' }, { k: 'ttd_sk', t: 'Nama penanda tangan SK (huruf besar)' }, { k: 'sekjen', t: 'Nama Sekjen' },
+    { k: 'jabatan_pimpinan', t: 'Jabatan pimpinan', lebar: 'penuh' }, { k: 'ttd_sk', t: 'Nama penanda tangan SK (huruf besar)' }, { k: 'sekjen', t: 'Nama lengkap Sekjen (dengan gelar)', ph: 'contoh: Tgk. Muhammad ..., S.Pd.' },
     { k: 'npsn_ma', t: 'NPSN MA' }, { k: 'npsn_mts', t: 'NPSN MTs' }, { k: 'alamat', t: 'Alamat', tipe: 'area', baris: 2 }, { k: 'telepon', t: 'Telepon' }, { k: 'email', t: 'Email lembaga' },
     { k: 'izin', t: 'Nomor izin operasional' }, { k: 'kota', t: 'Kota penetapan' }], P, { lebar: 'lebar' });
   if (!v) return; await Store.putMeta('pengaturan', { ...P, ...v }); await Store.log('Ubah identitas lembaga', ''); UI.toast('Identitas disimpan'); App.bangunShell(); App.route();
