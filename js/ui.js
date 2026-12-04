@@ -127,11 +127,21 @@ const UI = {
   hero(judul, sub, { eyebrow = '', aksi = '', ayat = '' } = {}) {
     return `<section class="hero anim">${UI.ornamen()}<div class="hero-isi"><div>${eyebrow ? `<span class="eyebrow">${eyebrow}</span>` : ''}<h1>${judul}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${aksi ? `<div class="hero-aksi">${aksi}</div>` : ''}</div>${ayat ? UI.ayatHero(ayat) : ''}</section>`;
   },
+  /** Lentera di pojok kanan atas: menyala = mode gelap, padam = mode terang. */
   tombolTema() {
     const g = Tema.aktif() === 'gelap';
-    return `<button class="tema-tg" data-act="gantiTema" role="switch" aria-checked="${g}" aria-label="Mode gelap" title="${g ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'}"><i class="tt-knop"></i><span class="tt-l ${g ? '' : 'on'}">${ikon('matahari')}Terang</span><span class="tt-l ${g ? 'on' : ''}">${ikon('bulan')}Gelap</span></button>`;
+    return `<button class="lentera ${g ? 'nyala' : ''}" data-act="gantiTema" role="switch" aria-checked="${g}" aria-label="Mode gelap" title="${g ? 'Ketuk untuk mode terang' : 'Ketuk untuk mode gelap'}">
+      <svg class="lt-svg" viewBox="0 0 32 44" aria-hidden="true">
+        <defs><radialGradient id="ltApi" cx="50%" cy="60%" r="55%"><stop offset="0" stop-color="#FFF4C8"/><stop offset=".45" stop-color="#FFC54D"/><stop offset="1" stop-color="#E0701F" stop-opacity="0"/></radialGradient></defs>
+        <path class="lt-rantai" d="M16 1v4"/><circle class="lt-cincin" cx="16" cy="6.5" r="2"/>
+        <path class="lt-atap" d="M9 14c0-4 3.2-5.6 7-5.6S23 10 23 14z"/><path class="lt-atap" d="M7.5 14h17l-1.5 2.4h-14z"/>
+        <path class="lt-kaca" d="M10 16.4h12l1.6 4.4v10.8L22 36H10l-1.6-4.4V20.8z"/>
+        <path class="lt-rusuk" d="M16 16.4V36M10 16.4l-1.6 4.4M22 16.4l1.6 4.4M8.4 26.2h15.2"/>
+        <ellipse class="lt-cahaya" cx="16" cy="27" rx="9" ry="11"/>
+        <path class="lt-api" d="M16 22.2c1.9 2.3 2.9 3.9 2.9 5.4a2.9 2.9 0 0 1-5.8 0c0-1.5 1-3.1 2.9-5.4z"/>
+        <path class="lt-alas" d="M9.4 36h13.2l-1.4 3H10.8z"/><path class="lt-alas" d="M13 39h6l-.8 2.6h-4.4z"/>
+      </svg><span class="lt-teks"><b>${g ? 'Gelap' : 'Terang'}</b><small>${g ? 'lentera menyala' : 'ketuk untuk gelap'}</small></span></button>`;
   },
-  isiMlTema() { const g = Tema.aktif() === 'gelap'; return `${ikon(g ? 'matahari' : 'bulan')}<span>${g ? 'Mode terang' : 'Mode gelap'}</span>`; },
   ornamen() {
     return '<span class="ornamen" aria-hidden="true"></span>';
   },

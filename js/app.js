@@ -30,7 +30,7 @@ const App = {
   halamanLogin(mode = 'sandi', h = {}) {
     const P = (D.meta.pengaturan && D.meta.pengaturan.yayasan) ? D.meta.pengaturan : Hitung.pengaturanBawaan();
     const a = AYAT.dashboard;
-    $('#app').innerHTML = `<main class="masuk-hal">
+    $('#app').innerHTML = `<div class="lentera-login">${UI.tombolTema()}</div><main class="masuk-hal">
       <section class="masuk-visual">
         <div class="mv-foto" aria-hidden="true"></div>${UI.ornamen()}
         <div class="mv-isi">
@@ -139,10 +139,10 @@ const App = {
       <aside class="side"><a class="brand" href="#/dashboard"><span class="br-logo"><img src="assets/logo-gold-sm.png" alt=""></span><span class="br-t"><b>SIM-SDM</b><small>Dayah Ruhul Qur'ani</small><em>Meulaboh</em></span></a>
         <div class="side-info" id="sideInfo"></div>
         <nav>${MENU.map(([g, it]) => `<span class="nav-g"><svg class="ng-b" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.6 4.2L19 4.9l-1.3 4.5L22 12l-4.3 2.6L19 19.1l-4.4-1.3L12 22l-2.6-4.2L5 19.1l1.3-4.5L2 12l4.3-2.6L5 4.9l4.4 1.3z"/></svg>${g}</span>${it.map(([k, t]) => `<a class="nav" href="#/${k}" data-nav="${k}"><span class="nav-ik">${ikon(k)}</span><span class="nav-t">${t}</span><span class="nav-b" data-lencana="${k}" hidden></span></a>`).join('')}`).join('')}</nav><span class="side-mandala" aria-hidden="true"></span>
-        <div class="side-kaki">${UI.tombolTema()}<div class="sk-user">${UI.foto({ nama: P.sekjen || 'Sekjen' }, 38)}<span class="sk-n"><b>${esc(P.sekjen || 'Sekretaris Jenderal')}</b><small>${Store.mode === 'cloud' ? esc(Store.user?.email || 'Sekjen') : 'Mode lokal'}</small></span>
+        <div class="side-kaki"><div class="sk-user">${UI.foto({ nama: P.sekjen || 'Sekjen' }, 38)}<span class="sk-n"><b>${esc(P.sekjen || 'Sekretaris Jenderal')}</b><small>${Store.mode === 'cloud' ? esc(Store.user?.email || 'Sekjen') : 'Mode lokal'}</small></span>
           <button class="sk-keluar" data-act="keluarAkun" aria-label="Keluar" title="Keluar">${ikon('keluar')}</button></div></div></aside>
       <div class="utama">${Store.mode === 'contoh' ? `<div class="pita">Mode pengembangan lokal (tidak tampil di web resmi).</div>` : ''}
-        <main id="isi" tabindex="-1"></main></div>
+        <header class="atas"><span class="jejak" id="jejak"></span>${UI.tombolTema()}</header><main id="isi" tabindex="-1"></main></div>
       <nav class="bnav">${BAWAH.map(([k, t]) => `<a class="bn" href="#/${k}" data-nav="${k}"><span class="bn-ik">${ikon(k)}</span><span>${t}</span></a>`).join('')}<button class="bn" data-act="menuLain" data-nav="lainnya"><span class="bn-ik">${ikon('lainnya')}</span><span>Lainnya</span></button></nav>`;
   },
   route() {
@@ -158,6 +158,8 @@ const App = {
     const aktif = h.menu || nama;
     $$('[data-nav]').forEach(a => a.toggleAttribute('aria-current', a.dataset.nav === aktif || (!BAWAH.some(b => b[0] === aktif) && a.dataset.nav === 'lainnya' && a.classList.contains('bn'))));
     this.lencana();
+    const grup = MENU.find(([, it]) => it.some(([k]) => k === aktif)), item = grup && grup[1].find(([k]) => k === aktif);
+    const jj = $('#jejak'); if (jj) jj.innerHTML = `${grup ? `<span>${grup[0]}</span>${ikon('kanan', 'kecil')}` : ''}<b>${esc(item ? item[1] : (h.judul || ''))}</b>`;
     if (h.setelah) setTimeout(h.setelah, 0);
     if (!this._lewatGulir) window.scrollTo({ top: 0 });
     this._lewatGulir = false;
@@ -188,7 +190,6 @@ Aksi.keluarAkun = async () => {
 };
 Aksi.menuLain = () => {
   UI.modal('Menu', `<div class="menu-lain">${MENU.flatMap(([, it]) => it).filter(([k]) => !BAWAH.some(b => b[0] === k)).map(([k, t]) => `<a href="#/${k}" class="ml-it" data-x>${ikon(k)}<span>${t}</span></a>`).join('')}
-    <button class="ml-it" data-act="gantiTema">${UI.isiMlTema()}</button>
     <button class="ml-it" data-act="keluarAkun" data-x>${ikon('keluar')}<span>${Store.mode === 'cloud' ? 'Keluar' : 'Mode contoh'}</span></button></div>`);
 };
 Aksi.ayatBerikut = el => {
@@ -203,8 +204,7 @@ Aksi.gantiTema = el => {
   document.documentElement.classList.add('ganti-tema');
   Tema.atur(p);
   setTimeout(() => document.documentElement.classList.remove('ganti-tema'), 450);
-  $$('.tema-tg').forEach(t => { t.outerHTML = UI.tombolTema(); });
-  $$('.ml-it[data-act="gantiTema"]').forEach(b => { b.innerHTML = UI.isiMlTema(); });
+  $$('.lentera').forEach(t => { t.outerHTML = UI.tombolTema(); });
   $$('[data-tema-pilih]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tema === Tema.pilihan())));
 };
 
