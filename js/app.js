@@ -12,10 +12,42 @@ const BAWAH = [['dashboard', 'Dashboard'], ['sdm', 'SDM'], ['sk', 'SK'], ['lpp',
 
 const App = {
   async mulai() {
-    $('#app').innerHTML = `<div class="memuat"><img src="assets/logo-gold-sm.png" alt=""><p>Memuat SIM-SDM…</p></div>`;
+    const intro = this.intro();
+    if (!intro) $('#app').innerHTML = `<div class="memuat"><img src="assets/logo-gold-sm.png" alt=""><p>Memuat SIM-SDM…</p></div>`;
     let h;
     try { h = await Store.init(); } catch (e) { h = { status: 'galat', pesan: e.message || String(e) }; }
+    if (intro) await intro.siap;
     this.lanjut(h);
+    if (intro) intro.selesai();
+  },
+
+  /** Animasi pembuka logo RQ (sekali per sesi). Logo lalu "terbang" ke tempatnya di halaman login. */
+  intro() {
+    let sudah = false; try { sudah = !!sessionStorage.getItem('rq-intro'); sessionStorage.setItem('rq-intro', '1'); } catch (e) { }
+    if (sudah || matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
+    const el = document.createElement('div');
+    el.className = 'intro'; el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = `<div class="in-latar"></div><span class="in-mandala"></span><span class="in-cahaya"></span>
+      <div class="in-tengah"><div class="in-logo"><img src="assets/logo-mark-gold.png" alt=""><i class="in-kilau"></i></div>
+        <div class="in-teks"><b>SIM-SDM</b><span>Dayah Ruhul Qur'ani · Meulaboh</span></div><i class="in-garis"></i></div>`;
+    document.body.appendChild(el);
+    document.documentElement.classList.add('intro-jalan');
+    const siap = new Promise(r => setTimeout(r, 2300));
+    const selesai = async () => {
+      const logo = $('.in-logo', el), img = $('img', logo);
+      const tujuan = [$('.mv-logo'), $('.br-logo img')].find(t => t && t.offsetParent && t.getBoundingClientRect().height > 0);
+      if (tujuan && tujuan.decode) await Promise.race([tujuan.decode().catch(() => { }), new Promise(r => setTimeout(r, 400))]);
+      el.classList.add('pergi');
+      if (tujuan) {
+        const a = img.getBoundingClientRect(), b = tujuan.getBoundingClientRect();
+        tujuan.style.visibility = 'hidden';
+        logo.style.transform = `translate(${b.left - a.left}px, ${b.top - a.top}px) scale(${b.height / a.height})`;
+        setTimeout(() => { tujuan.style.visibility = ''; }, 1000);
+      } else logo.classList.add('hilang');
+      setTimeout(() => document.documentElement.classList.remove('intro-jalan'), 550);
+      setTimeout(() => el.remove(), 1150);
+    };
+    return { siap, selesai };
   },
   lanjut(h) {
     if (h.status === 'siap') {
@@ -63,22 +95,19 @@ const App = {
     const fEmail = `<label class="m-fld"><span>Email</span><div class="m-inp">${ikEmail}<input type="email" id="mEmail" autocomplete="username" inputmode="email" placeholder="nama@gmail.com" value="${esc(email)}"></div></label>`;
     const fSandi = (id, lab, ac) => `<label class="m-fld"><span>${lab}</span><div class="m-inp">${ikon('kunci', 'm-ik')}<input type="password" id="${id}" autocomplete="${ac}" placeholder="••••••••"><button type="button" class="m-lihat" data-lihat="${id}" aria-label="Tampilkan kata sandi">Lihat</button></div></label>`;
     const isi = mode === 'sandi'
-      ? fEmail + fSandi('mSandi', 'Kata sandi', 'current-password') + `<div class="m-baris"><span class="m-caps" id="mCaps" hidden>Caps Lock aktif</span><button type="button" class="m-link" data-m="lupa">Lupa kata sandi?</button></div>`
+      ? fEmail + fSandi('mSandi', 'Kata sandi', 'current-password') + `<div class="m-baris"><span class="m-caps" id="mCaps" hidden>Caps Lock aktif</span></div>`
       : mode === 'baru' ? fSandi('mSandi', 'Kata sandi baru', 'new-password') + fSandi('mSandi2', 'Ulangi kata sandi', 'new-password')
       : fEmail;
     const tombol = { sandi: 'Masuk', tautan: 'Kirim tautan masuk', lupa: 'Kirim tautan atur ulang', baru: 'Simpan & masuk' }[mode];
-    const alt = mode === 'sandi'
-      ? `<span class="m-atau">atau</span>${Store.cfg.LOGIN_GOOGLE ? `<button type="button" class="btn m-google penuh" id="mGoogle"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Masuk dengan akun Google (Gmail)</button>` : ''}<button type="button" class="m-link" data-m="tautan">Masuk tanpa kata sandi (tautan email)</button>`
-      : mode !== 'baru' ? `<button type="button" class="m-link" data-m="sandi">‹ Kembali ke masuk dengan kata sandi</button>` : '';
+    const alt = ''; // hanya email + kata sandi
     k.innerHTML = `<div class="m-kepala"><img src="assets/logo-gold-sm.png" alt="" class="m-logo-hp"><span class="eyebrow">${judul[0]}</span><h2>${judul[1]}</h2><p>${judul[2]}</p></div>
-      ${pesan}<form id="mForm" novalidate>${isi}<button class="btn m-btn" type="submit">${tombol}</button></form><div class="m-alt">${alt}</div>`;
+      ${pesan}<form id="mForm" novalidate>${isi}<button class="btn m-btn" type="submit">${tombol}</button></form>${alt}`;
     k.classList.remove('ganti'); void k.offsetWidth; k.classList.add('ganti');
 
     $$('[data-m]', k).forEach(b => b.onclick = () => { this._email = ($('#mEmail') && $('#mEmail').value) || this._email; this.formLogin(b.dataset.m); });
     $$('[data-lihat]', k).forEach(b => b.onclick = () => { const i = $('#' + b.dataset.lihat), t = i.type === 'password'; i.type = t ? 'text' : 'password'; b.textContent = t ? 'Sembunyikan' : 'Lihat'; });
     const sandi = $('#mSandi');
     if (sandi && mode === 'sandi') sandi.addEventListener('keyup', e => { const c = $('#mCaps'); if (c && e.getModifierState) c.hidden = !e.getModifierState('CapsLock'); });
-    if ($('#mGoogle')) $('#mGoogle').onclick = () => Store.loginGoogle();
 
     const f = $('#mForm');
     f.onsubmit = async e => {

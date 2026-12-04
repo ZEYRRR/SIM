@@ -78,8 +78,8 @@ Hal.pengaturan = () => {
   <section class="kartu"><div class="kartu-h"><h2>Tampilan</h2></div>
     <p class="small muted">Pilih mode tampilan untuk perangkat ini. <b>Otomatis</b> mengikuti pengaturan terang/gelap HP atau tablet.</p>
     <div class="tema-pilih">${[['', 'Otomatis', 'lainnya'], ['terang', 'Terang', 'matahari'], ['gelap', 'Gelap', 'bulan']].map(([v, t, i]) => `<button class="tp-b" data-act="gantiTema" data-tema="${v}" data-tema-pilih aria-pressed="${Tema.pilihan() === v}"><span class="tp-pra tp-${v || 'auto'}"><i></i><i></i><i></i></span><span>${ikon(i, 'kecil')} ${t}</span></button>`).join('')}</div></section>
-  <section class="kartu" id="kartuAkses"><div class="kartu-h"><h2>Akun & akses web</h2>${Store.mode === 'cloud' ? `<button class="btn kecil emas" data-act="tambahAkses">${ikon('plus', 'kecil')} Tambah akun Gmail</button>` : ''}</div>
-    <p class="small muted">Hanya akun di daftar ini yang dapat membuka data SIM-SDM. Akun Gmail dapat masuk dengan tombol <b>Masuk dengan akun Google</b>, tanpa kata sandi terpisah.</p>
+  <section class="kartu" id="kartuAkses"><div class="kartu-h"><h2>Akun & akses web</h2>${Store.mode === 'cloud' ? `<button class="btn kecil emas" data-act="tambahAkses">${ikon('plus', 'kecil')} Tambah akun</button>` : ''}</div>
+    <p class="small muted">Hanya akun di daftar ini yang dapat membuka data SIM-SDM. Setiap akun masuk dengan <b>email + kata sandi</b>.</p>
     <div id="daftarAkses">${Store.mode === 'cloud' ? '<p class="small muted">Memuat daftar akun…</p>' : '<p class="small">Mode contoh tidak memakai akun. Sambungkan Supabase lebih dulu.</p>'}</div></section>
   <section class="kartu"><div class="kartu-h"><h2>Catatan aktivitas Sekjen</h2><small class="muted">${D.log.length} catatan</small></div>
     <div class="tabel-wrap"><table class="tabel"><thead><tr><th>Waktu</th><th>Aktivitas</th><th>Keterangan</th></tr></thead><tbody>
@@ -95,7 +95,7 @@ async function muatDaftarAkses() {
     const saya = String(Store.user?.email || '').toLowerCase();
     el.innerHTML = `<div class="akses-l">${list.map(a => `<div class="akses-b">${UI.foto({ nama: a.email }, 38)}
       <div class="grow"><b>${esc(a.email)}</b>${a.email.toLowerCase() === saya ? ' ' + UI.pil('Anda', 'emas') : ''}
-        <small class="blok muted">${a.ada_akun ? (a.terakhir_masuk ? 'Terakhir masuk ' + new Date(a.terakhir_masuk).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) : 'Belum pernah masuk') : 'Akun belum dibuat · masuk dengan Google untuk pertama kali'}</small></div>
+        <small class="blok muted">${a.ada_akun ? (a.terakhir_masuk ? 'Terakhir masuk ' + new Date(a.terakhir_masuk).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) : 'Belum pernah masuk') : 'Akun belum dibuat · tekan Atur sandi'}</small></div>
       <span class="aksi-kecil"><button class="lnk" data-act="sandiAkses" data-email="${esc(a.email)}">Atur sandi</button>
         ${a.email.toLowerCase() !== saya ? `<button class="lnk bahaya" data-act="cabutAkses" data-email="${esc(a.email)}">Cabut</button>` : ''}</span></div>`).join('')}</div>`;
   } catch (e) {
@@ -104,13 +104,13 @@ async function muatDaftarAkses() {
 }
 Aksi.tambahAkses = async () => {
   const v = await UI.form('Tambah akun untuk akses web', [
-    { k: 'email', t: 'Alamat Gmail', wajib: 1, lebar: 'penuh', ph: 'nama@gmail.com' },
-    { k: 'sandi', t: 'Kata sandi (opsional)', lebar: 'penuh', bantu: 'Kosongkan bila akun ini hanya masuk dengan tombol Google. Isi minimal 8 karakter bila ingin juga bisa masuk dengan email + kata sandi.' },
+    { k: 'email', t: 'Alamat email', wajib: 1, lebar: 'penuh', ph: 'nama@gmail.com' },
+    { k: 'sandi', t: 'Kata sandi (min. 8 karakter)', wajib: 1, lebar: 'penuh', bantu: 'Berikan kata sandi ini kepada pemilik akun. Kata sandi dapat diganti kapan saja lewat tombol Atur sandi.' },
     { t: 'Akun ini akan dapat membuka <b>seluruh data SIM-SDM</b> (setara Sekjen). Berikan hanya kepada orang yang berwenang.', tipe: 'info' }]);
   if (!v) return;
   const email = v.email.toLowerCase();
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return UI.toast('Alamat email tidak valid', 'peringatan');
-  if (v.sandi && v.sandi.length < 8) return UI.toast('Kata sandi minimal 8 karakter', 'peringatan');
+  if (!v.sandi || v.sandi.length < 8) return UI.toast('Kata sandi minimal 8 karakter', 'peringatan');
   await Store.aksesTambah(email, v.sandi);
   await Store.log('Tambah akun akses', email);
   UI.toast('Akses diberikan kepada ' + email); App.segarkan();
