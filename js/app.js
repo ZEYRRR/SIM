@@ -166,11 +166,22 @@ const App = {
   bangunShell() {
     const P = D.meta.pengaturan;
     $('#app').innerHTML = `
-      <aside class="side"><a class="brand" href="#/dashboard"><span class="br-logo"><img src="assets/logo-gold-sm.png" alt=""></span><span class="br-t"><b>SIM-SDM</b><small>Dayah Ruhul Qur'ani</small><em>Meulaboh</em></span></a>
-        <div class="side-info" id="sideInfo"></div>
-        <nav>${MENU.map(([g, it]) => `<span class="nav-g"><svg class="ng-b" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.6 4.2L19 4.9l-1.3 4.5L22 12l-4.3 2.6L19 19.1l-4.4-1.3L12 22l-2.6-4.2L5 19.1l1.3-4.5L2 12l4.3-2.6L5 4.9l4.4 1.3z"/></svg>${g}</span>${it.map(([k, t]) => `<a class="nav" href="#/${k}" data-nav="${k}"><span class="nav-ik">${ikon(k)}</span><span class="nav-t">${t}</span><span class="nav-b" data-lencana="${k}" hidden></span></a>`).join('')}`).join('')}</nav><span class="side-mandala" aria-hidden="true"></span>
-        <div class="side-kaki"><div class="sk-user">${UI.foto({ nama: P.sekjen || 'Sekjen' }, 38)}<span class="sk-n"><b>${esc(P.sekjen || 'Sekretaris Jenderal')}</b><small>${Store.mode === 'cloud' ? esc(Store.user?.email || 'Sekjen') : 'Mode lokal'}</small></span>
-          <button class="sk-keluar" data-act="keluarAkun" aria-label="Keluar" title="Keluar">${ikon('keluar')}</button></div></div></aside>
+      <aside class="side">
+        <a class="sj" href="#/pengaturan" title="Identitas Sekjen · buka Pengaturan">
+          <span class="sj-ava">${UI.foto({ nama: P.sekjen || 'Sekretaris Jenderal' }, 52)}<i class="sj-on" title="Tersambung"></i></span>
+          <span class="sj-n"><small class="sj-salam" id="sjSalam">Assalamu'alaikum</small>
+            <b class="${P.sekjen ? '' : 'sj-belum'}">${esc(P.sekjen || 'Nama Sekjen belum diisi')}</b>
+            <span class="sj-jab">Sekretaris Jenderal</span></span>
+        </a>
+        <div class="sj-waktu" id="sideWaktu"></div>
+        <div class="side-stat" id="sideStat"></div>
+        <nav>${MENU.map(([g, it]) => `<span class="nav-g">${g}</span>${it.map(([k, t]) => `<a class="nav" href="#/${k}" data-nav="${k}"><span class="nav-ik">${ikon(k)}</span><span class="nav-t">${t}</span><span class="nav-b" data-lencana="${k}" hidden></span></a>`).join('')}`).join('')}</nav>
+        <span class="side-mandala" aria-hidden="true"></span>
+        <div class="side-kaki">
+          <div class="side-cad" id="sideCad"></div>
+          <div class="sk-merek"><img src="assets/logo-mark-gold.png" alt="Logo RQ"><span><b>SIM-SDM</b><small>Dayah Ruhul Qur'ani</small></span>
+            <button class="sk-keluar" data-act="keluarAkun" aria-label="Keluar" title="Keluar">${ikon('keluar')}</button></div>
+        </div></aside>
       <div class="utama">${Store.mode === 'contoh' ? `<div class="pita">Mode pengembangan lokal (tidak tampil di web resmi).</div>` : ''}
         <header class="atas"><span class="jejak" id="jejak"></span>${UI.tombolTema()}</header><main id="isi" tabindex="-1"></main></div>
       <nav class="bnav">${BAWAH.map(([k, t]) => `<a class="bn" href="#/${k}" data-nav="${k}"><span class="bn-ik">${ikon(k)}</span><span>${t}</span></a>`).join('')}<button class="bn" data-act="menuLain" data-nav="lainnya"><span class="bn-ik">${ikon('lainnya')}</span><span>Lainnya</span></button></nav>`;
@@ -194,6 +205,17 @@ const App = {
     if (!this._lewatGulir) window.scrollTo({ top: 0 });
     this._lewatGulir = false;
   },
+  /** jam, salam, tanggal Masehi & Hijriah di bawah kartu Sekjen */
+  waktu() {
+    const el = $('#sideWaktu'); if (!el) return;
+    const d = new Date(), j = d.getHours();
+    const salam = j < 4 ? 'Selamat malam' : j < 11 ? 'Selamat pagi' : j < 15 ? 'Selamat siang' : j < 18 ? 'Selamat sore' : 'Selamat malam';
+    let hijri = ''; try { hijri = new Intl.DateTimeFormat('id-ID-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric' }).format(d); } catch (e) { }
+    const masehi = new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(d);
+    el.innerHTML = `<span class="sw-jam">${String(j).padStart(2, '0')}<i>:</i>${String(d.getMinutes()).padStart(2, '0')}</span><span class="sw-tgl"><b>${masehi}</b><small>${hijri}</small></span>`;
+    const sl = $('#sjSalam'); if (sl) sl.title = salam;
+    clearTimeout(this._tWaktu); this._tWaktu = setTimeout(() => this.waktu(), (60 - d.getSeconds()) * 1000 + 50);
+  },
   /** angka kecil di sidebar: hal yang perlu perhatian Sekjen */
   lencana() {
     const now = hariIni();
@@ -205,8 +227,20 @@ const App = {
     };
     $$('[data-lencana]').forEach(b => { const v = n[b.dataset.lencana]; const ada = v && v[0] > 0;
       b.hidden = !ada; if (ada) { b.textContent = v[0]; b.className = 'nav-b ' + v[1]; b.title = `${v[0]} ${v[2]}`; } });
-    const si = $('#sideInfo');
-    if (si) si.innerHTML = `<span class="si-dot"></span><span><b>${Hitung.semester().nama}</b><small>${Hitung.aktif().length} SDM aktif · ${Store.mode === 'cloud' ? 'tersambung' : 'lokal'}</small></span>`;
+    const st = $('#sideStat');
+    if (st) {
+      const sem = Hitung.semester(), m0 = tgl(sem.mulai), m1 = tgl(sem.selesai), pct = Math.max(0, Math.min(100, Math.round((now - m0) / (m1 - m0) * 100)));
+      const sisa = Math.max(0, Math.round((m1 - now) / 864e5));
+      const kotak = (href, v, t, k = '') => `<a class="ss ${k}" href="#/${href}"><b>${v}</b><small>${t}</small></a>`;
+      st.innerHTML = `<div class="ss-baris">${kotak('sdm', n.sdm[0], 'SDM aktif')}${kotak('sk', n.sk[0], 'SK draf', n.sk[0] ? 'emas' : '')}${kotak('kalender', n.kalender[0], 'Agenda 14 hr')}</div>
+        <div class="ss-sem"><span><b>Semester ${sem.pendek.replace('Gj', 'Ganjil').replace('Gn', 'Genap')}</b><small>${pct}% · sisa ${sisa} hari</small></span><i style="--p:${pct}%"></i></div>`;
+    }
+    const cd = $('#sideCad');
+    if (cd) {
+      const c = D.meta.pengaturan.cadangan_terakhir, hari = c ? Math.floor((now - tgl(String(c).slice(0, 10))) / 864e5) : null, telat = hari === null || hari > 30;
+      cd.innerHTML = `<button class="sc ${telat ? 'telat' : ''}" data-act="cadangkan" data-f="json" title="Unduh cadangan data (JSON)">${ikon('unduh', 'kecil')}<span><b>${telat ? 'Saatnya mencadangkan' : 'Cadangan aman'}</b><small>${c ? `terakhir ${hari === 0 ? 'hari ini' : hari + ' hari lalu'}` : 'belum pernah dicadangkan'}</small></span></button>`;
+    }
+    this.waktu();
   },
   /** render ulang halaman yang sedang tampil tanpa naik ke atas */
   segarkan() { this._lewatGulir = true; this.route(); }
