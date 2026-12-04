@@ -32,7 +32,7 @@ const App = {
     const a = AYAT.dashboard;
     $('#app').innerHTML = `<div class="lentera-login">${UI.tombolTema()}</div><main class="masuk-hal">
       <section class="masuk-visual">
-        <div class="mv-foto" aria-hidden="true"></div>${UI.ornamen()}
+        <div class="mv-foto" aria-hidden="true"></div>${UI.ornamen()}${UI.kitab()}
         <div class="mv-isi">
           <img src="assets/logo-mark-gold.png" alt="Logo Dayah Ruhul Qur'ani" class="mv-logo">
           <span class="eyebrow">Sistem Informasi Manajemen SDM</span>

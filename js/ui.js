@@ -142,6 +142,22 @@ const UI = {
         <path class="lt-alas" d="M9.4 36h13.2l-1.4 3H10.8z"/><path class="lt-alas" d="M13 39h6l-.8 2.6h-4.4z"/>
       </svg><span class="lt-teks"><b>${g ? 'Gelap' : 'Terang'}</b><small>${g ? 'lentera menyala' : 'ketuk untuk gelap'}</small></span></button>`;
   },
+  /** Animasi login: kitab terbuka, lalu catatan amanah naik dari halamannya (tanpa data pribadi). */
+  kitab() {
+    const baris = n => Array.from({ length: n }, (_, i) => `<i style="--w:${[92, 80, 88, 70, 90, 62, 84, 76][i % 8]}%"></i>`).join('');
+    const catatan = [['ikon', 'Amanah tercatat'], ['sk', 'SK kepanitiaan terbit'], ['sdm', 'Riwayat khidmat'], ['lpp', 'Prestasi santri'],
+      ['keputusan', 'Kesiapan amanah 5/5'], ['kalender', 'Kegiatan dayah'], ['pemetaan', 'Peta mandat'], ['pendidikan', 'Ilmu & pendidikan']];
+    return `<div class="kitab" aria-hidden="true">
+      <div class="kt-cahaya"></div>
+      <div class="kt-catatan">${catatan.map(([k, t], i) => `<span style="--i:${i}">${k === 'ikon' ? '<b class="kt-bintang">✦</b>' : ikon(k)}${t}</span>`).join('')}</div>
+      <div class="kt-buku">
+        <div class="kt-alas"></div>
+        <div class="kt-hal kiri">${baris(7)}</div>
+        <div class="kt-hal kanan"><div class="kt-muka">${baris(7)}</div><div class="kt-sampul"><span>${ikon('bintang')}</span></div></div>
+        <div class="kt-lembar"><div class="kt-muka">${baris(7)}</div><div class="kt-balik">${baris(7)}</div></div>
+        <div class="kt-pita"></div>
+      </div></div>`;
+  },
   ornamen() {
     return '<span class="ornamen" aria-hidden="true"></span>';
   },
