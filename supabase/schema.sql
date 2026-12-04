@@ -88,6 +88,13 @@ drop trigger if exists rq_jaga_arsip_trg on public.rq_data;
 create trigger rq_jaga_arsip_trg before update or delete on public.rq_data
   for each row execute function public.rq_jaga_arsip();
 
+-- Izin tabel. Proyek Supabase baru tidak memberikannya otomatis.
+-- RLS di atas tetap membatasi isinya hanya untuk akun Sekjen.
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on public.rq_data to authenticated;
+revoke all on public.rq_data from anon;
+revoke all on public.rq_admin from anon, authenticated;
+
 -- (3) Tabel "ping" untuk GitHub Actions agar proyek tidak tertidur.
 --     Isinya tidak rahasia (hanya satu angka).
 create table if not exists public.rq_ping (id int primary key, catatan text);
@@ -95,6 +102,7 @@ insert into public.rq_ping values (1, 'tetap terjaga') on conflict do nothing;
 alter table public.rq_ping enable row level security;
 drop policy if exists "ping_publik" on public.rq_ping;
 create policy "ping_publik" on public.rq_ping for select to anon, authenticated using (true);
+grant select on public.rq_ping to anon, authenticated;
 
 -- (4) Uji cepat (opsional): harus mengembalikan 0 baris bila dijalankan
 --     sebagai pengguna anonim. Di SQL Editor Anda adalah admin, jadi
