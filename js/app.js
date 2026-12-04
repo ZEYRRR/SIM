@@ -188,10 +188,11 @@ const App = {
     const [nama = 'dashboard', ...param] = location.hash.replace(/^#\/?/, '').split('/');
     const fn = Hal[nama] || Hal.dashboard;
     Hitung.reset();
+    this.halKini = nama === 'dashboard' ? (param[0] || 'ringkasan') : nama;
     let h;
     try { h = fn(...param.map(decodeURIComponent)); }
     catch (e) { console.error(e); h = { html: `<div class="banner bahaya">Terjadi kesalahan: ${esc(e.message)}</div>` }; }
-    const isi = $('#isi'); isi.innerHTML = h.html; isi.classList.remove('masuk'); void isi.offsetWidth; isi.classList.add('masuk');
+    const isi = $('#isi'); isi.innerHTML = h.html; isi.dataset.hal = this.halKini; this.animasiMasuk(isi);
     document.title = `${h.judul || 'SIM-SDM'} · Dayah Ruhul Qur'ani`;
     const aktif = h.menu || nama;
     $$('[data-nav]').forEach(a => a.toggleAttribute('aria-current', a.dataset.nav === aktif || (!BAWAH.some(b => b[0] === aktif) && a.dataset.nav === 'lainnya' && a.classList.contains('bn'))));
@@ -201,6 +202,25 @@ const App = {
     if (h.setelah) setTimeout(h.setelah, 0);
     if (!this._lewatGulir) window.scrollTo({ top: 0 });
     this._lewatGulir = false;
+  },
+  /** isi halaman muncul berjenjang (kartu demi kartu), angka menghitung naik */
+  animasiMasuk(isi) {
+    isi.classList.remove('masuk');
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const SEL = '.hero,.sapa,.kartu,.stat,.banner,.tabs,.saring,.sdm-grid>*,.sk-grid>*,.lpp-grid>*,.tkgrid>*,.lap-grid>*,.angka5>*';
+    const semua = [...isi.querySelectorAll(SEL)];
+    const daun = semua.filter(e => e.matches('.hero,.sapa') || !semua.some(x => x !== e && e.contains(x)));
+    let n = 0;
+    daun.forEach(e => { const r = e.getBoundingClientRect(); if (r.top > innerHeight + 200) return; e.style.setProperty('--i', Math.min(n++, 14)); e.classList.add('ms'); });
+    [...isi.querySelectorAll('tbody tr')].slice(0, 14).forEach((tr, k) => { tr.style.setProperty('--i', k); tr.classList.add('ms-b'); });
+    void isi.offsetWidth; isi.classList.add('masuk');
+    clearTimeout(this._tMs); this._tMs = setTimeout(() => { $$('.ms,.ms-b', isi).forEach(e => e.classList.remove('ms', 'ms-b')); isi.classList.remove('masuk'); }, 2200);
+    isi.querySelectorAll('.stat b, .angka5 b').forEach(b => {
+      const t = b.textContent.trim(); if (!/^\d{1,4}$/.test(t) || t === '0') return;
+      const akhir = +t, mulai = performance.now(), lama = 900;
+      const langkah = w => { const p = Math.min(1, (w - mulai) / lama); b.textContent = Math.round(akhir * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(langkah); };
+      b.textContent = '0'; requestAnimationFrame(langkah);
+    });
   },
   /** angka kecil di sidebar: hal yang perlu perhatian Sekjen */
   lencana() {

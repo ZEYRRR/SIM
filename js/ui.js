@@ -41,6 +41,25 @@ const IKON = {
 };
 const ikon = (k, c = '') => `<svg class="ik ${c}" viewBox="0 0 24 24" aria-hidden="true">${IKON[k] || IKON.lainnya}</svg>`;
 
+/* Lambang garis emas per menu: tergambar saat halaman dibuka, lalu bergerak pelan sesuai makna menunya. */
+const LAMBANG = {
+  ringkasan: `<path d="M7 40h34"/><g class="lb-batang"><rect x="11" y="27" width="5" height="13" rx="1"/><rect x="21.5" y="19" width="5" height="21" rx="1"/><rect x="32" y="11" width="5" height="29" rx="1"/></g><path class="lb-tren" d="M8 23l10-7 8 4 13-12"/><circle class="lb-titik" cx="39" cy="8" r="1.8"/>`,
+  peta: `<circle cx="24" cy="24" r="18"/><circle cx="24" cy="24" r="12"/><circle cx="24" cy="24" r="6"/><path d="M24 4v40M4 24h40"/><path class="lb-sapu" d="M24 24V6a18 18 0 0 1 15.6 9z"/><circle class="lb-titik" cx="33" cy="16" r="1.8"/><circle class="lb-titik t2" cx="15" cy="31" r="1.6"/>`,
+  kesiapan: `<path d="M6 41h9v-8h9v-8h9v-8h9"/><path d="M6 41h36"/><path class="lb-panah" d="M14 28l20-18M27 10h7v7"/><path class="lb-bintang" d="M40 4.5l1.3 2.7 3 .4-2.2 2.1.5 3-2.6-1.4-2.6 1.4.5-3-2.2-2.1 3-.4z"/>`,
+  sdm: `<g class="lb-org o1"><circle cx="24" cy="15" r="5.5"/><path d="M14.5 37c0-6.5 4.2-11 9.5-11s9.5 4.5 9.5 11"/></g><g class="lb-org o2"><circle cx="10.5" cy="20" r="3.8"/><path d="M4 35c0-5 2.8-8.3 6.5-8.3 1.4 0 2.6.4 3.6 1.2"/></g><g class="lb-org o3"><circle cx="37.5" cy="20" r="3.8"/><path d="M44 35c0-5-2.8-8.3-6.5-8.3-1.4 0-2.6.4-3.6 1.2"/></g><path d="M6 42h36"/>`,
+  pemetaan: `<path d="M5 12l12-4 14 4 12-4v28l-12 4-14-4-12 4z"/><path d="M17 8v28M31 12v28"/><path class="lb-rute" d="M9 31c4-1 6-9 11-8s5 7 10 5 5-9 9-11"/><g class="lb-pin"><path d="M39 6.5c-2.5 0-4.3 1.9-4.3 4.2 0 3.2 4.3 7.3 4.3 7.3s4.3-4.1 4.3-7.3c0-2.3-1.8-4.2-4.3-4.2z"/><circle cx="39" cy="10.6" r="1.4"/></g>`,
+  pendidikan: `<path d="M4 18l20-9 20 9-20 9z"/><path d="M12 22v8c0 3 5.4 5.5 12 5.5s12-2.5 12-5.5v-8"/><g class="lb-rumbai"><path d="M41 19.5v11"/><path d="M39.6 30.5h2.8l.6 4h-4z"/></g><path class="lb-kilap" d="M24 3v2.5M18.5 4.5l1 2M29.5 4.5l-1 2"/>`,
+  lpp: `<path d="M15 7h18v9a9 9 0 0 1-18 0z"/><path d="M15 10H9.5c0 5 2.6 8.3 6.6 8.8M33 10h5.5c0 5-2.6 8.3-6.6 8.8"/><path d="M24 25v7M18 32h12l1.5 4h-15zM14 40h20"/><path class="lb-bintang" d="M24 10.2l1.1 2.3 2.5.3-1.8 1.8.4 2.5-2.2-1.2-2.2 1.2.4-2.5-1.8-1.8 2.5-.3z"/><path class="lb-kerlip k1" d="M6 4v4M4 6h4"/><path class="lb-kerlip k2" d="M42 25v3M40.5 26.5h3"/>`,
+  kalender: `<rect x="6" y="10" width="36" height="31" rx="3.5"/><path d="M6 18h36M15 6v8M33 6v8"/><path d="M12 25h3M20 25h3M28 25h3M12 32h3M20 32h3"/><rect class="lb-hari" x="27" y="29" width="8" height="7" rx="1.5"/><path class="lb-bulan" d="M38.5 1.8a4.2 4.2 0 1 0 4.2 5.6 3.4 3.4 0 1 1-4.2-5.6z"/>`,
+  sk: `<path d="M11 4h18l9 9v31H11z"/><path d="M29 4v9h9"/><path d="M16 19h12M16 24h16M16 29h9"/><g class="lb-stempel"><circle cx="31" cy="36" r="6.5"/><circle cx="31" cy="36" r="4.3"/><path d="M31 33.4l.8 1.6 1.8.3-1.3 1.2.3 1.8-1.6-.8-1.6.8.3-1.8-1.3-1.2 1.8-.3z"/></g>`,
+  laporan: `<path d="M17 4h22v30H17z"/><g class="lb-lembar"><path d="M9 11h22v33H9z"/><path d="M14 18h12M14 22h8"/><path class="lb-grafik" d="M14 38v-5M19 38v-9M24 38v-6"/></g>`,
+  keputusan: `<path d="M24 7v33M16 41h16"/><circle cx="24" cy="6" r="1.8"/><g class="lb-neraca"><path d="M7 13h34"/><path d="M7 13l-4.5 10M7 13l4.5 10M41 13l-4.5 10M41 13l4.5 10"/><path d="M2 23a5 3.2 0 0 0 10 0zM36 23a5 3.2 0 0 0 10 0z"/></g>`,
+  pengaturan: `<g class="lb-roda r1"><path d="M28.2 18.5L31.9 19.0L31.9 23.0L28.2 23.5L27.3 25.7L29.5 28.7L26.7 31.5L23.7 29.3L21.5 30.2L21.0 33.9L17.0 33.9L16.5 30.2L14.3 29.3L11.3 31.5L8.5 28.7L10.7 25.7L9.8 23.5L6.1 23.0L6.1 19.0L9.8 18.5L10.7 16.3L8.5 13.3L11.3 10.5L14.3 12.7L16.5 11.8L17.0 8.1L21.0 8.1L21.5 11.8L23.7 12.7L26.7 10.5L29.5 13.3L27.3 16.3z"/><circle cx="19" cy="21" r="4"/></g><g class="lb-roda r2"><path d="M40.1 33.1L42.8 33.4L42.8 36.6L40.1 36.9L39.3 38.5L40.3 41.0L37.5 42.6L35.9 40.4L34.1 40.4L32.5 42.6L29.7 41.0L30.7 38.5L29.9 36.9L27.2 36.6L27.2 33.4L29.9 33.1L30.7 31.5L29.7 29.0L32.5 27.4L34.1 29.6L35.9 29.6L37.5 27.4L40.3 29.0L39.3 31.5z"/><circle cx="35" cy="35" r="2.3"/></g>`
+};
+LAMBANG.dashboard = LAMBANG.ringkasan; LAMBANG.profil = LAMBANG.sdm;
+const lambang = k => { const s = LAMBANG[k]; if (!s) return '';
+  return `<span class="hero-lmb lmb-${k}" aria-hidden="true"><svg viewBox="0 0 48 48">${s.replace(/<(path|rect|circle)(?![^>]*class="lb-sapu)/g, '<$1 pathLength="1"')}</svg></span>`; };
+
 const UI = {
   toast(pesan, jenis = 'ok') {
     const t = document.createElement('div'); t.className = 'toast ' + jenis; t.textContent = pesan;
@@ -125,7 +144,8 @@ const UI = {
       ${ganti ? '<button class="ayat-ganti" aria-label="Ayat berikutnya" title="Ayat berikutnya">›</button>' : ''}</figure>`;
   },
   hero(judul, sub, { eyebrow = '', aksi = '', ayat = '' } = {}) {
-    return `<section class="hero anim">${UI.ornamen()}<div class="hero-isi"><div>${eyebrow ? `<span class="eyebrow">${eyebrow}</span>` : ''}<h1>${judul}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${aksi ? `<div class="hero-aksi">${aksi}</div>` : ''}</div>${ayat ? UI.ayatHero(ayat) : ''}</section>`;
+    const lmb = lambang(App.halKini);
+    return `<section class="hero anim ${lmb ? 'ada-lmb' : ''}">${UI.ornamen()}<i class="hero-sinar" aria-hidden="true"></i><div class="hero-isi"><div class="hero-judul">${lmb}<div>${eyebrow ? `<span class="eyebrow">${eyebrow}</span>` : ''}<h1>${judul}</h1>${sub ? `<p>${sub}</p>` : ''}</div></div>${aksi ? `<div class="hero-aksi">${aksi}</div>` : ''}</div>${ayat ? UI.ayatHero(ayat) : ''}</section>`;
   },
   /** Lentera di pojok kanan atas: menyala = mode gelap, padam = mode terang. */
   tombolTema() {

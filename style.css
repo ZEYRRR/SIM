@@ -1037,3 +1037,70 @@ code{font-family:var(--f-mono);font-size:.88em;background:rgba(69,43,38,.08);pad
   .sj{padding-bottom:14px}.side .nav-g{margin:12px 12px 4px}.side .nav{padding:6px 12px}
 }
 [data-tema=gelap] .side .sj{background:none}
+
+/* =====================================================================
+   HALAMAN v2 — lambang per menu, sinar hero, animasi masuk berjenjang
+   ===================================================================== */
+#isi.masuk>*{animation:none}
+#isi.masuk .ms{animation:msMuncul .75s var(--lentur) both;animation-delay:calc(var(--i,0) * 55ms + 40ms)}
+#isi.masuk .ms-b{animation:msBaris .5s ease both;animation-delay:calc(var(--i,0) * 35ms + 250ms)}
+@keyframes msMuncul{from{opacity:0;transform:translateY(16px) scale(.985);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+@keyframes msBaris{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+/* hero: lambang di samping judul */
+.hero-judul{display:flex;align-items:center;gap:16px;min-width:0}
+.hero-judul>div{min-width:0}
+.hero-lmb{position:relative;flex:none;display:grid;place-items:center;width:64px;height:64px;border-radius:18px;
+  background:linear-gradient(150deg,rgba(232,201,121,.16),rgba(232,201,121,.03));border:1px solid rgba(217,184,106,.3);
+  box-shadow:inset 0 1px 0 rgba(255,240,200,.12),0 10px 24px -14px rgba(0,0,0,.6)}
+.hero-lmb::after{content:"";position:absolute;inset:-1px;border-radius:inherit;background:radial-gradient(circle at 50% 40%,rgba(243,218,148,.28),transparent 65%);opacity:0;animation:lmbCahaya 1.6s ease .9s both}
+.hero-lmb svg{width:42px;height:42px;fill:none;stroke:#E8C979;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.hero-lmb svg [pathLength]{stroke-dasharray:1;stroke-dashoffset:1;animation:lmbGambar 1.3s cubic-bezier(.65,0,.35,1) .25s forwards}
+.hero-lmb svg g [pathLength]{animation-delay:.45s}
+@keyframes lmbGambar{to{stroke-dashoffset:0}}
+@keyframes lmbCahaya{0%{opacity:0}40%{opacity:1}100%{opacity:.35}}
+@media (max-width:599px){.hero-lmb{width:50px;height:50px;border-radius:14px}.hero-lmb svg{width:32px;height:32px}.hero-judul{gap:12px}}
+/* gerak pelan sesudah tergambar, sesuai makna menu */
+.hero-lmb svg .lb-batang rect{transform-box:fill-box;transform-origin:50% 100%;animation:lmbGambar 1.3s cubic-bezier(.65,0,.35,1) .25s forwards,lbTumbuh 3.6s ease-in-out 1.8s infinite}
+.hero-lmb svg .lb-batang rect:nth-child(2){animation-delay:.25s,2.1s}.hero-lmb svg .lb-batang rect:nth-child(3){animation-delay:.25s,2.4s}
+@keyframes lbTumbuh{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.72)}}
+.hero-lmb svg .lb-titik{fill:#F3DA94;animation:lmbGambar 1.3s .25s forwards,lbDenyut 2.4s ease-in-out 1.6s infinite}
+.hero-lmb svg .lb-titik.t2{animation-delay:.25s,2.6s}
+@keyframes lbDenyut{0%,100%{opacity:1}50%{opacity:.25}}
+.lb-sapu{fill:rgba(243,218,148,.22);stroke:none;transform-origin:24px 24px;animation:lbPutar 4.5s linear infinite}
+@keyframes lbPutar{to{transform:rotate(360deg)}}
+.hero-lmb svg .lb-panah{animation:lmbGambar 1.3s .25s forwards,lbNaik 3s ease-in-out 1.8s infinite}
+@keyframes lbNaik{0%,100%{transform:none}50%{transform:translate(1.5px,-1.5px)}}
+.hero-lmb svg .lb-bintang{fill:rgba(243,218,148,.35);transform-box:fill-box;transform-origin:center;animation:lmbGambar 1.3s .25s forwards,lbKerlip 2.8s ease-in-out 1.6s infinite}
+@keyframes lbKerlip{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.7) rotate(20deg);opacity:.55}}
+.lb-org{animation:lbOrg 3.6s ease-in-out 1.6s infinite}
+.lb-org.o2{animation-delay:2.2s}.lb-org.o3{animation-delay:2.8s}
+@keyframes lbOrg{0%,100%{transform:none}50%{transform:translateY(-1.5px)}}
+.hero-lmb svg .lb-rute{stroke-dasharray:.05 .035!important;stroke-dashoffset:0!important;animation:lbRute 2.2s linear infinite!important;opacity:.9}
+@keyframes lbRute{to{stroke-dashoffset:-.17}}
+.lb-pin{animation:lbPantul 2s ease-in-out 1.4s infinite}
+@keyframes lbPantul{0%,100%{transform:none}50%{transform:translateY(-2.5px)}}
+.lb-rumbai{transform-origin:41px 19.5px;animation:lbAyun 3s ease-in-out 1.4s infinite}
+@keyframes lbAyun{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(10deg)}}
+.hero-lmb svg .lb-kilap,.hero-lmb svg .lb-kerlip{animation:lmbGambar 1.3s .25s forwards,lbDenyut 1.8s ease-in-out 1.6s infinite}
+.hero-lmb svg .lb-kerlip.k2{animation-delay:.25s,2.3s}
+.hero-lmb svg .lb-hari{fill:rgba(243,218,148,.25);animation:lmbGambar 1.3s .25s forwards,lbDenyut 2.2s ease-in-out 1.6s infinite}
+.lb-bulan{fill:rgba(243,218,148,.35)}
+.lb-stempel{transform-origin:31px 36px;animation:lbStempel 1s cubic-bezier(.3,1.6,.5,1) 1.2s both,lbPutar 24s linear 2.2s infinite}
+@keyframes lbStempel{from{transform:scale(1.8);opacity:0}to{transform:none;opacity:1}}
+.lb-lembar{animation:lbLembar 3.4s ease-in-out 1.6s infinite}
+@keyframes lbLembar{0%,100%{transform:none}50%{transform:translate(-1.5px,-2px)}}
+.lb-neraca{transform-origin:24px 13px;animation:lbNeraca 4s ease-in-out 1.4s infinite}
+@keyframes lbNeraca{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+.lb-roda.r1{transform-origin:19px 21px;animation:lbPutar 9s linear infinite}
+.lb-roda.r2{transform-origin:35px 35px;animation:lbPutar 6s linear infinite reverse}
+/* sinar yang menyapu hero saat halaman dibuka + garis emas bawah */
+.hero-sinar{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:inherit}
+.hero-sinar::before{content:"";position:absolute;top:-40%;bottom:-40%;width:38%;left:-45%;transform:skewX(-18deg);
+  background:linear-gradient(90deg,transparent,rgba(255,236,190,.10),transparent);animation:heroSinar 1.8s cubic-bezier(.4,0,.2,1) .35s both}
+.hero-sinar::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;transform-origin:0 50%;
+  background:linear-gradient(90deg,rgba(217,184,106,0),#E8C979 30%,#E8C979 70%,rgba(217,184,106,0));animation:heroGaris 1.4s cubic-bezier(.65,0,.35,1) .3s both}
+@keyframes heroSinar{to{left:120%}}
+@keyframes heroGaris{from{transform:scaleX(0);opacity:1}to{transform:scaleX(1);opacity:.55}}
+.hero>.ornamen{animation:putar 90s linear infinite}
+.hero-isi,.hero-ayat{position:relative;z-index:1}
+@media (prefers-reduced-motion:reduce){.hero-lmb svg [pathLength]{stroke-dashoffset:0}}
