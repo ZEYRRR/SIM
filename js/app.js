@@ -43,6 +43,7 @@ const App = {
         </div>
       </section>
       <section class="masuk-panel"><div class="masuk-kartu" id="mkartu"></div>
+        <figure class="masuk-ayat"><p class="ar" lang="ar" dir="rtl">${a.ar}</p><figcaption>“${esc(a.id)}”<span>${a.ref}</span></figcaption></figure>
         <p class="masuk-catatan">${ikon('kunci', 'kecil')} Halaman khusus Sekretaris Jenderal. Data pribadi SDM hanya dimuat setelah masuk.</p></section>
     </main>`;
     this.formLogin(mode, h);
