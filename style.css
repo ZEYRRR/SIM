@@ -577,7 +577,7 @@ code{font-family:var(--f-mono);font-size:.88em;background:rgba(69,43,38,.08);pad
 @media (min-width:760px){.hero .hero-ayat p.ha-ar{font-size:20px}}
 
 /* ---------- ornamen mandala ---------- */
-.ornamen{display:block;aspect-ratio:1;background:currentColor;-webkit-mask:url(assets/mandala.png) center/contain no-repeat;mask:url(assets/mandala.png) center/contain no-repeat;pointer-events:none}
+.ornamen{display:block;aspect-ratio:1;background:currentColor;-webkit-mask:url(assets/batik.svg) center/contain no-repeat;mask:url(assets/batik.svg) center/contain no-repeat;pointer-events:none}
 .hero .ornamen{width:190px;right:-55px;top:-55px;opacity:.2;animation:putar 160s linear infinite}
 .sapa .ornamen{width:230px;right:-60px;bottom:auto;top:-70px;opacity:.18;animation:putar 160s linear infinite}
 @media (min-width:760px){.hero .ornamen{width:240px;right:-60px;top:-70px}.sapa .ornamen{width:300px;top:-90px}}
@@ -595,7 +595,7 @@ code{font-family:var(--f-mono);font-size:.88em;background:rgba(69,43,38,.08);pad
   .utama{margin-left:256px}
 }
 .side-mandala{position:absolute;width:300px;aspect-ratio:1;left:-120px;bottom:-110px;background:var(--emas2);opacity:.07;pointer-events:none;
-  -webkit-mask:url(assets/mandala.png) center/contain no-repeat;mask:url(assets/mandala.png) center/contain no-repeat;animation:putar 200s linear infinite}
+  -webkit-mask:url(assets/batik.svg) center/contain no-repeat;mask:url(assets/batik.svg) center/contain no-repeat;animation:putar 200s linear infinite}
 .side>*{position:relative;z-index:1}.side>.side-mandala{position:absolute;z-index:0}
 .brand{padding:4px 8px 18px;margin-bottom:6px;border-bottom:0;position:relative}
 .brand::after{content:"";position:absolute;left:8px;right:8px;bottom:0;height:1px;background:linear-gradient(90deg,rgba(217,184,106,.5),rgba(217,184,106,0))}
@@ -837,7 +837,7 @@ code{font-family:var(--f-mono);font-size:.88em;background:rgba(69,43,38,.08);pad
 .masuk-kartu{position:relative;overflow:hidden}
 .masuk-kartu::before{content:"";position:absolute;left:24px;right:24px;top:0;height:2px;border-radius:0 0 2px 2px;background:linear-gradient(90deg,transparent,var(--emas2),transparent)}
 .masuk-kartu::after{content:"";position:absolute;width:220px;aspect-ratio:1;right:-90px;top:-90px;background:var(--emas);opacity:.07;pointer-events:none;
-  -webkit-mask:url(assets/mandala.png) center/contain no-repeat;mask:url(assets/mandala.png) center/contain no-repeat;animation:putar 160s linear infinite}
+  -webkit-mask:url(assets/batik.svg) center/contain no-repeat;mask:url(assets/batik.svg) center/contain no-repeat;animation:putar 160s linear infinite}
 .masuk-kartu>*{position:relative;z-index:1}
 .m-btn{position:relative;overflow:hidden}
 .m-btn::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.22) 50%,transparent 70%);background-size:250% 100%;background-position:120% 0;transition:background-position .8s var(--lentur)}
@@ -871,7 +871,7 @@ code{font-family:var(--f-mono);font-size:.88em;background:rgba(69,43,38,.08);pad
 .intro{position:fixed;inset:0;z-index:200;display:grid;place-items:center;overflow:hidden;color:var(--emas2)}
 .in-latar{position:absolute;inset:0;background:radial-gradient(80% 60% at 50% 40%,#5B3A31 0%,var(--cocoa) 45%,#2A1915 100%);transition:opacity .6s ease .45s}
 .in-mandala{position:absolute;width:min(130vw,760px);aspect-ratio:1;left:50%;top:50%;translate:-50% -50%;background:var(--emas2);opacity:0;
-  -webkit-mask:url(assets/mandala.png) center/contain no-repeat;mask:url(assets/mandala.png) center/contain no-repeat;
+  -webkit-mask:url(assets/batik.svg) center/contain no-repeat;mask:url(assets/batik.svg) center/contain no-repeat;
   animation:inMandala 2.2s var(--lentur) both,putar 60s linear infinite;transition:opacity .5s}
 .in-cahaya{position:absolute;width:420px;height:420px;left:50%;top:50%;translate:-50% -55%;border-radius:50%;
   background:radial-gradient(circle,rgba(255,215,130,.35),rgba(217,184,106,.08) 45%,transparent 70%);opacity:0;animation:inCahaya 1.6s ease .3s both;transition:opacity .4s}
@@ -919,7 +919,7 @@ code{font-family:var(--f-mono);font-size:.88em;background:rgba(69,43,38,.08);pad
   background:linear-gradient(150deg,rgba(232,201,121,.20),rgba(232,201,121,.05) 55%,rgba(0,0,0,.12));border:1px solid rgba(217,184,106,.28);
   box-shadow:0 14px 30px -18px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,240,200,.12);transition:transform .35s var(--lentur),border-color .3s}
 .sj::before{content:"";position:absolute;right:-46px;top:-46px;width:130px;height:130px;background:var(--emas2);opacity:.16;
-  -webkit-mask:url(assets/mandala.png) center/contain no-repeat;mask:url(assets/mandala.png) center/contain no-repeat;animation:putar 80s linear infinite;pointer-events:none}
+  -webkit-mask:url(assets/batik.svg) center/contain no-repeat;mask:url(assets/batik.svg) center/contain no-repeat;animation:putar 80s linear infinite;pointer-events:none}
 .sj::after{content:"";position:absolute;left:14px;right:14px;top:0;height:2px;border-radius:0 0 3px 3px;background:linear-gradient(90deg,transparent,#E8C979,transparent)}
 .sj:hover{transform:translateY(-2px);border-color:rgba(217,184,106,.5)}
 .sj-ava{position:relative;flex:none;border-radius:50%;padding:2px;background:linear-gradient(140deg,#F3DA94,#B8923A 60%,#7A5A14)}
@@ -1131,7 +1131,7 @@ code{font-family:var(--f-mono);font-size:.88em;background:rgba(69,43,38,.08);pad
 body{background:radial-gradient(70% 45% at 100% 0,rgba(184,146,58,.16),transparent 65%),radial-gradient(60% 40% at 0 100%,rgba(69,43,38,.07),transparent 60%),var(--bg);background-attachment:fixed}
 .utama{position:relative;isolation:isolate}
 .utama::before{content:"";position:fixed;right:-160px;bottom:-160px;width:560px;aspect-ratio:1;z-index:-1;pointer-events:none;background:var(--emas);opacity:.07;
-  -webkit-mask:url(assets/mandala.png) center/contain no-repeat;mask:url(assets/mandala.png) center/contain no-repeat;animation:putar 240s linear infinite}
+  -webkit-mask:url(assets/batik.svg) center/contain no-repeat;mask:url(assets/batik.svg) center/contain no-repeat;animation:putar 240s linear infinite}
 @media (max-width:999px){.utama::before{width:360px;right:-120px;bottom:-60px}}
 [data-tema=gelap] .utama::before{background:var(--emas2);opacity:.05}
 /* judul kartu: garis bawah dengan aksen emas */
@@ -1183,7 +1183,7 @@ body{background:radial-gradient(70% 45% at 100% 0,rgba(184,146,58,.16),transpare
   background:linear-gradient(180deg,var(--kartu),var(--kartu)) padding-box;transition:transform .25s var(--lentur),box-shadow .25s}
 .sk-k::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--sc)}
 .sk-k::after{content:"";position:absolute;right:-60px;bottom:-60px;width:200px;aspect-ratio:1;pointer-events:none;background:var(--emas);opacity:.06;
-  -webkit-mask:url(assets/mandala.png) center/contain no-repeat;mask:url(assets/mandala.png) center/contain no-repeat}
+  -webkit-mask:url(assets/batik.svg) center/contain no-repeat;mask:url(assets/batik.svg) center/contain no-repeat}
 .sk-k:hover{transform:translateY(-2px);box-shadow:0 16px 32px -20px rgba(69,43,38,.6)}
 .sk-k.st-draf{--sc:var(--warn)}.sk-k.st-batal{--sc:var(--bad)}.sk-k.st-arsip{--sc:var(--info)}
 .sk-k.st-batal{opacity:.85}
@@ -1248,3 +1248,43 @@ body{background:radial-gradient(70% 45% at 100% 0,rgba(184,146,58,.16),transpare
 .pita-uji b{text-transform:uppercase;letter-spacing:.08em;font-size:11.5px}
 [data-tema=gelap] .pita-uji{color:#F6DE9C;background:repeating-linear-gradient(135deg,#3A2C12 0 14px,#33270F 14px 28px);border-color:#5A4518}
 .uji-k.nyala{border-color:var(--warn);box-shadow:inset 4px 0 0 var(--warn),var(--bayang)}
+
+/* =====================================================================
+   FOTO DAYAH & ORNAMEN BATIK RQ
+   ===================================================================== */
+/* ornamen batik (dari motif baju batik Ruhul Qur'ani): lebar, simetris, tidak berputar */
+.ornamen{aspect-ratio:1000/660}
+.hero>.ornamen,.hero .ornamen{width:300px;right:-36px;top:-26px;opacity:.15;animation:batikNafas 9s ease-in-out infinite alternate}
+@media (min-width:760px){.hero>.ornamen,.hero .ornamen{width:400px;right:-40px;top:-40px}}
+.kosong .ornamen{width:220px;animation:none}
+@keyframes batikNafas{from{transform:scale(1);opacity:.13}to{transform:scale(1.04);opacity:.19}}
+.side-mandala,.side>.side-mandala{width:330px;aspect-ratio:1000/660;left:-40px;bottom:-30px;opacity:.06;animation:none}
+.masuk-kartu::after{width:260px;aspect-ratio:1000/660;right:-70px;top:-60px;animation:none}
+.in-mandala{aspect-ratio:1000/660;animation:inMandala 2.2s var(--lentur) both}
+.utama::before{width:620px;aspect-ratio:1000/660;right:-120px;bottom:-80px;opacity:.06;animation:none}
+@media (max-width:999px){.utama::before{width:380px;right:-90px;bottom:40px}}
+.sk-k::after{width:240px;aspect-ratio:1000/660;right:-50px;bottom:-40px}
+.masuk-visual>.ornamen{width:460px;right:-110px;top:-60px;animation:batikNafas 9s ease-in-out infinite alternate}
+@media (prefers-reduced-motion:reduce){.hero-foto,.sapa-foto,.mv-foto{animation:none!important}}
+
+/* foto di kotak judul: kanan, memudar ke kiri ke warna kakao */
+.hero-foto,.sapa-foto{position:absolute;top:0;bottom:0;right:0;width:64%;pointer-events:none;background:center 45%/cover no-repeat;
+  opacity:.5;filter:saturate(.8) sepia(.18) brightness(.92);
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.55) 30%,#000 70%);mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.55) 30%,#000 70%);
+  animation:fotoGeser 26s ease-in-out infinite alternate;transform-origin:70% 50%}
+@keyframes fotoGeser{from{transform:scale(1.02)}to{transform:scale(1.1) translateX(-1.5%)}}
+.sapa-foto{background-image:url(assets/foto-masjid.jpg);background-position:center 60%;opacity:.55;width:70%}
+.sapa>.ornamen{display:none}
+.hero-isi,.hero .hero-ayat,.sapa-isi,.sapa .hero-ayat,.sapa>*:not(.sapa-foto){position:relative;z-index:1}
+.hero .hero-sinar{z-index:1}
+@media (max-width:759px){
+  .hero-foto,.sapa-foto{width:100%;opacity:.3;-webkit-mask-image:linear-gradient(180deg,#000 0,rgba(0,0,0,.5) 60%,transparent 100%);mask-image:linear-gradient(180deg,#000 0,rgba(0,0,0,.5) 60%,transparent 100%)}
+}
+[data-tema=gelap] .hero-foto,[data-tema=gelap] .sapa-foto{opacity:.4}
+
+/* halaman masuk: foto senja dayah berwarna asli */
+.mv-foto{background-image:url(assets/foto-senja.jpg);background-position:center 55%;filter:saturate(.95) brightness(.95);opacity:.75;mix-blend-mode:normal}
+.masuk-visual::after{background:linear-gradient(180deg,rgba(42,25,21,.15) 0%,rgba(42,25,21,.45) 45%,rgba(42,25,21,.92) 100%),radial-gradient(80% 60% at 20% 10%,rgba(217,184,106,.18),transparent 70%)}
+.hero-foto[style*="foto-saf"]{background-position:center 95%}
+.hero-foto[style*="foto-kajian"]{background-position:center 90%}
+.hero-foto[style*="foto-santri"]{background-position:center 30%}

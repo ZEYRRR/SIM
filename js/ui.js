@@ -60,6 +60,8 @@ LAMBANG.dashboard = LAMBANG.ringkasan; LAMBANG.profil = LAMBANG.sdm;
 const lambang = k => { const s = LAMBANG[k]; if (!s) return '';
   return `<span class="hero-lmb lmb-${k}" aria-hidden="true"><svg viewBox="0 0 48 48">${s.replace(/<(path|rect|circle)(?![^>]*class="lb-sapu)/g, '<$1 pathLength="1"')}</svg></span>`; };
 
+/** Foto suasana dayah di kotak judul menu; menu lain memakai ornamen batik RQ. */
+const FOTO_HAL = { kesiapan: 'foto-saf.jpg', sdm: 'foto-santri.jpg', pemetaan: 'foto-madrasah.jpg', pendidikan: 'foto-kajian.jpg', kalender: 'foto-masjid.jpg' };
 const UI = {
   toast(pesan, jenis = 'ok') {
     const t = document.createElement('div'); t.className = 'toast ' + jenis; t.textContent = pesan;
@@ -144,8 +146,8 @@ const UI = {
       ${ganti ? '<button class="ayat-ganti" aria-label="Ayat berikutnya" title="Ayat berikutnya">›</button>' : ''}</figure>`;
   },
   hero(judul, sub, { eyebrow = '', aksi = '', ayat = '' } = {}) {
-    const lmb = lambang(App.halKini);
-    return `<section class="hero anim ${lmb ? 'ada-lmb' : ''}">${UI.ornamen()}<i class="hero-sinar" aria-hidden="true"></i><div class="hero-isi"><div class="hero-judul">${lmb}<div>${eyebrow ? `<span class="eyebrow">${eyebrow}</span>` : ''}<h1>${judul}</h1>${sub ? `<p>${sub}</p>` : ''}</div></div>${aksi ? `<div class="hero-aksi">${aksi}</div>` : ''}</div>${ayat ? UI.ayatHero(ayat) : ''}</section>`;
+    const lmb = lambang(App.halKini), foto = FOTO_HAL[App.halKini];
+    return `<section class="hero anim ${lmb ? 'ada-lmb' : ''} ${foto ? 'ada-foto' : ''}">${foto ? `<span class="hero-foto" style="background-image:url(assets/${foto})" aria-hidden="true"></span>` : UI.ornamen()}<i class="hero-sinar" aria-hidden="true"></i><div class="hero-isi"><div class="hero-judul">${lmb}<div>${eyebrow ? `<span class="eyebrow">${eyebrow}</span>` : ''}<h1>${judul}</h1>${sub ? `<p>${sub}</p>` : ''}</div></div>${aksi ? `<div class="hero-aksi">${aksi}</div>` : ''}</div>${ayat ? UI.ayatHero(ayat) : ''}</section>`;
   },
   /** Lentera di pojok kanan atas: menyala = mode gelap, padam = mode terang. */
   tombolTema() {
