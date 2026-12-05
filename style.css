@@ -1346,3 +1346,28 @@ body{background:radial-gradient(70% 45% at 100% 0,rgba(184,146,58,.16),transpare
 .ik-g{display:none}[data-tema=gelap] .ik-g{display:inline-flex}[data-tema=gelap] .ik-t{display:none}
 .ik-t,.ik-g{align-items:center}.ik-t{display:inline-flex}
 .ml-tema::after{content:"Mode gelap"}[data-tema=gelap] .ml-tema::after{content:"Mode terang"}
+
+/* =====================================================================
+   LATAR HALAMAN — pola batik RQ berulang, tekstur kertas, gradasi
+   ===================================================================== */
+body{background:
+  radial-gradient(60% 38% at 100% 0,rgba(184,146,58,.22),transparent 70%),
+  radial-gradient(55% 40% at 0 35%,rgba(255,248,225,.55),transparent 70%),
+  radial-gradient(70% 45% at 100% 100%,rgba(140,96,52,.14),transparent 70%),
+  linear-gradient(180deg,#F5E8BC 0%,#F1E0AA 55%,#EDD9A0 100%);background-attachment:fixed}
+/* pola batik memenuhi halaman, sangat samar, menipis ke tengah agar isi tetap tenang */
+.utama::before{content:"";position:fixed;inset:0;left:0;right:0;top:0;bottom:0;width:auto;aspect-ratio:auto;z-index:-1;pointer-events:none;
+  background:var(--emas);opacity:.11;animation:none;
+  -webkit-mask:url(assets/batik-ubin.svg) 0 0/360px auto repeat,radial-gradient(75% 65% at 50% 45%,rgba(0,0,0,.5),#000 100%);
+  -webkit-mask-composite:source-in;
+  mask:url(assets/batik-ubin.svg) 0 0/360px auto repeat,radial-gradient(75% 65% at 50% 45%,rgba(0,0,0,.5),#000 100%);
+  mask-composite:intersect}
+@media (min-width:1000px){.utama::before{left:248px}}
+@media (max-width:999px){.utama::before{width:auto;right:0;bottom:0;-webkit-mask-size:260px auto,100% 100%;mask-size:260px auto,100% 100%}}
+/* butir halus seperti kertas */
+.utama::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.35;mix-blend-mode:multiply;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .32 0 0 0 0 .2 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+@media (min-width:1000px){.utama::after{left:248px}}
+[data-tema=gelap] body{background:radial-gradient(60% 40% at 100% 0,rgba(217,184,106,.10),transparent 70%),radial-gradient(70% 45% at 0 100%,rgba(217,120,90,.08),transparent 70%),var(--bg);background-attachment:fixed}
+[data-tema=gelap] .utama::before{background:var(--emas2);opacity:.06}
+[data-tema=gelap] .utama::after{mix-blend-mode:screen;opacity:.12}
