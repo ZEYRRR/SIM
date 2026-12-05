@@ -1288,3 +1288,61 @@ body{background:radial-gradient(70% 45% at 100% 0,rgba(184,146,58,.16),transpare
 .hero-foto[style*="foto-saf"]{background-position:center 95%}
 .hero-foto[style*="foto-kajian"]{background-position:center 90%}
 .hero-foto[style*="foto-santri"]{background-position:center 30%}
+
+/* =====================================================================
+   TATA HALAMAN v3 — tanpa bilah atas, bagian bernomor, kolofon, animasi buka
+   ===================================================================== */
+.atas{display:none!important}
+#isi{padding-top:18px;counter-reset:bagian}
+@media (min-width:1000px){#isi{padding-top:28px}}
+
+/* garis emas yang menyapu saat berpindah halaman */
+.utama{position:relative}
+.jalur{position:fixed;top:0;left:0;right:0;height:2px;z-index:40;pointer-events:none;transform-origin:0 50%;transform:scaleX(0);opacity:0;
+  background:linear-gradient(90deg,transparent,var(--emas2) 20%,#F6E3A8 50%,var(--emas2) 80%,transparent)}
+@media (min-width:1000px){.jalur{left:248px}}
+.jalur.jalan{animation:jalur 1s cubic-bezier(.65,0,.25,1) both}
+@keyframes jalur{0%{transform:scaleX(0);opacity:1}70%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1);opacity:0}}
+
+/* kotak judul terbuka seperti tirai; foto & ornamen menyusul */
+#isi.masuk .hero.ms,#isi.masuk .sapa.ms{animation:heroBuka 1s cubic-bezier(.65,0,.25,1) both}
+@keyframes heroBuka{from{clip-path:inset(0 100% 0 0 round 20px);opacity:.4}to{clip-path:inset(0 0 0 0 round 20px);opacity:1}}
+#isi.masuk .hero.ms .hero-foto,#isi.masuk .sapa.ms .sapa-foto{animation:fotoMasuk 1.6s var(--lentur) both,fotoGeser 26s ease-in-out 1.6s infinite alternate}
+@keyframes fotoMasuk{from{transform:scale(1.18) translateX(4%);opacity:0}to{transform:scale(1.02);opacity:.5}}
+#isi.masuk .hero.ms>.ornamen{animation:batikMasuk 1.4s var(--lentur) .3s both,batikNafas 9s ease-in-out 1.7s infinite alternate}
+@keyframes batikMasuk{from{transform:translateY(-14px) scale(.92);opacity:0}to{transform:none;opacity:.15}}
+#isi.masuk .hero.ms .hero-judul>div>*{animation:judulNaik .8s var(--lentur) both}
+#isi.masuk .hero.ms .hero-judul>div>*:nth-child(1){animation-delay:.35s}
+#isi.masuk .hero.ms .hero-judul>div>*:nth-child(2){animation-delay:.45s}
+#isi.masuk .hero.ms .hero-judul>div>*:nth-child(3){animation-delay:.55s}
+#isi.masuk .hero.ms .hero-aksi>*{animation:judulNaik .7s var(--lentur) both;animation-delay:.6s}
+#isi.masuk .hero.ms .hero-ayat{animation:judulNaik .8s var(--lentur) .7s both}
+@keyframes judulNaik{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.jalur{display:none}#isi.masuk .hero.ms,#isi.masuk .sapa.ms{animation:none}}
+
+/* judul tiap bagian diberi nomor urut seperti dokumen resmi */
+#isi .kartu>.kartu-h>h2::before,#isi .kartu>h2:first-child::before{counter-increment:bagian;content:counter(bagian,decimal-leading-zero);
+  display:inline-grid;place-items:center;min-width:28px;height:22px;margin-right:10px;padding:0 5px;border:1px solid color-mix(in srgb,var(--emas) 60%,transparent);
+  border-radius:6px;font:600 11px/1 var(--f-mono);letter-spacing:.04em;color:var(--emas);vertical-align:4px;background:color-mix(in srgb,var(--emas) 8%,transparent)}
+#isi .kartu>h2:first-child{position:relative;padding-bottom:10px;margin-bottom:14px;border-bottom:1px solid var(--garis)}
+#isi .kartu>h2:first-child::after{content:"";position:absolute;left:0;bottom:-1px;width:42px;height:2px;border-radius:2px;background:var(--emas)}
+/* garis aksen judul tergambar saat halaman dibuka */
+#isi.masuk .kartu>.kartu-h::after,#isi.masuk .kartu>h2:first-child::after{animation:garisAksen 1s var(--lentur) .5s both;transform-origin:0 50%}
+@keyframes garisAksen{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+/* kolofon di kaki setiap halaman */
+.hal-kaki{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;margin:40px 0 4px;padding-top:22px;text-align:center;color:var(--muted)}
+.hal-kaki::before{content:"";position:absolute;top:0;left:50%;width:min(460px,80%);height:1px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,var(--emas),transparent)}
+.hk-orn{width:110px;aspect-ratio:1000/660;margin-bottom:6px;background:var(--emas);opacity:.45;
+  -webkit-mask:url(assets/batik.svg) center/contain no-repeat;mask:url(assets/batik.svg) center/contain no-repeat}
+.hal-kaki b{font-family:var(--f-judul);font-weight:400;font-size:18px;color:var(--ink)}
+.hal-kaki>span:last-child{font-family:var(--f-mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase}
+
+/* tombol terang/gelap di kaki sidebar & menu Lainnya */
+.sk-tema{display:grid;place-items:center;width:32px;height:32px;flex:none;border-radius:9px;border:1px solid rgba(217,184,106,.25);background:none;color:var(--emas2);cursor:pointer;margin-left:auto;transition:background .2s,color .2s}
+.sk-tema:hover{background:rgba(217,184,106,.14);color:#FFF3D6}
+.sk-tema .ik{width:16px;height:16px}
+.sk-merek .sk-tema+.sk-keluar{margin-left:6px}
+.ik-g{display:none}[data-tema=gelap] .ik-g{display:inline-flex}[data-tema=gelap] .ik-t{display:none}
+.ik-t,.ik-g{align-items:center}.ik-t{display:inline-flex}
+.ml-tema::after{content:"Mode gelap"}[data-tema=gelap] .ml-tema::after{content:"Mode terang"}

@@ -177,10 +177,11 @@ const App = {
         <span class="side-mandala" aria-hidden="true"></span>
         <div class="side-kaki">
           <div class="sk-merek"><img src="assets/logo-mark-gold.png" alt="Logo RQ"><span><b>SIM-SDM</b><small>Manajemen SDM</small></span>
+            <button class="sk-tema" data-act="gantiTema" aria-label="Ganti mode terang atau gelap" title="Mode terang / gelap"><span class="ik-t">${ikon('bulan')}</span><span class="ik-g">${ikon('matahari')}</span></button>
             <button class="sk-keluar" data-act="keluarAkun" aria-label="Keluar" title="Keluar">${ikon('keluar')}</button></div>
         </div></aside>
       <div class="utama">${Store.mode === 'contoh' ? `<div class="pita">Mode pengembangan lokal (tidak tampil di web resmi).</div>` : ''}${modeUji() ? `<a class="pita-uji" href="#/pengaturan"><b>Mode uji coba</b> · data boleh dihapus · matikan di Pengaturan sebelum dipakai resmi</a>` : ''}
-        <header class="atas"><a class="atas-sj" href="#/pengaturan" title="Identitas Sekjen · buka Pengaturan">${UI.foto({ nama: P.sekjen || 'Sekretaris Jenderal' }, 38)}<span><small>Sekretaris Jenderal</small><b class="${P.sekjen ? '' : 'sj-belum'}">${esc(P.sekjen || 'Nama belum diisi')}</b></span></a><span class="jejak" id="jejak"></span>${UI.tombolTema()}</header><main id="isi" tabindex="-1"></main></div>
+        <i class="jalur" aria-hidden="true"></i><main id="isi" tabindex="-1"></main></div>
       <nav class="bnav">${BAWAH.map(([k, t]) => `<a class="bn" href="#/${k}" data-nav="${k}"><span class="bn-ik">${ikon(k)}</span><span>${t}</span></a>`).join('')}<button class="bn" data-act="menuLain" data-nav="lainnya"><span class="bn-ik">${ikon('lainnya')}</span><span>Lainnya</span></button></nav>`;
   },
   route() {
@@ -192,7 +193,8 @@ const App = {
     let h;
     try { h = fn(...param.map(decodeURIComponent)); }
     catch (e) { console.error(e); h = { html: `<div class="banner bahaya">Terjadi kesalahan: ${esc(e.message)}</div>` }; }
-    const isi = $('#isi'); isi.innerHTML = h.html; isi.dataset.hal = this.halKini; this.animasiMasuk(isi);
+    const isi = $('#isi'); isi.innerHTML = h.html + this.kolofon(); isi.dataset.hal = this.halKini; this.animasiMasuk(isi);
+    const jl = $('.jalur'); if (jl) { jl.classList.remove('jalan'); void jl.offsetWidth; jl.classList.add('jalan'); }
     document.title = `${h.judul || 'SIM-SDM'} · Dayah Ruhul Qur'ani`;
     const aktif = h.menu || nama;
     $$('[data-nav]').forEach(a => a.toggleAttribute('aria-current', a.dataset.nav === aktif || (!BAWAH.some(b => b[0] === aktif) && a.dataset.nav === 'lainnya' && a.classList.contains('bn'))));
@@ -203,11 +205,16 @@ const App = {
     if (!this._lewatGulir) window.scrollTo({ top: 0 });
     this._lewatGulir = false;
   },
+  /** kaki setiap halaman: ornamen batik, nama lembaga, tanggal */
+  kolofon() {
+    const t = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+    return `<footer class="hal-kaki"><span class="hk-orn" aria-hidden="true"></span><b>Dayah Ruhul Qur'ani Meulaboh</b><span>SIM-SDM · Sekretariat Jenderal · ${t}</span></footer>`;
+  },
   /** isi halaman muncul berjenjang (kartu demi kartu), angka menghitung naik */
   animasiMasuk(isi) {
     isi.classList.remove('masuk');
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const SEL = '.hero,.sapa,.kartu,.stat,.banner,.tabs,.saring,.sdm-grid>*,.sk-grid>*,.sdm-gol>*,.skv-kop,.langkah,.pratinjau,.lpp-grid>*,.tkgrid>*,.lap-grid>*,.angka5>*';
+    const SEL = '.hero,.sapa,.kartu,.stat,.banner,.tabs,.saring,.hal-kaki,.sdm-grid>*,.sk-grid>*,.sdm-gol>*,.skv-kop,.langkah,.pratinjau,.lpp-grid>*,.tkgrid>*,.lap-grid>*,.angka5>*';
     const semua = [...isi.querySelectorAll(SEL)];
     const daun = semua.filter(e => e.matches('.hero,.sapa') || !semua.some(x => x !== e && e.contains(x)));
     let n = 0;
@@ -245,6 +252,7 @@ Aksi.keluarAkun = async () => {
 Aksi.menuLain = () => {
   const P = D.meta.pengaturan;
   UI.modal('Menu', `<a href="#/pengaturan" class="ml-sj" data-x>${UI.foto({ nama: P.sekjen || 'Sekretaris Jenderal' }, 44)}<span><small>Sekretaris Jenderal</small><b>${esc(P.sekjen || 'Nama belum diisi')}</b><em>Dayah Ruhul Qur'ani Meulaboh</em></span></a><div class="menu-lain">${MENU.flatMap(([, it]) => it).filter(([k]) => !BAWAH.some(b => b[0] === k)).map(([k, t]) => `<a href="#/${k}" class="ml-it" data-x>${ikon(k)}<span>${t}</span></a>`).join('')}
+    <button class="ml-it" data-act="gantiTema" data-x><span class="ik-t">${ikon('bulan')}</span><span class="ik-g">${ikon('matahari')}</span><span class="ml-tema"></span></button>
     <button class="ml-it" data-act="keluarAkun" data-x>${ikon('keluar')}<span>${Store.mode === 'cloud' ? 'Keluar' : 'Mode contoh'}</span></button></div>`);
 };
 Aksi.ayatBerikut = el => {
