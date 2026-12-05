@@ -12,17 +12,24 @@ Hal.sdm = () => {
       aksi: `<button class="btn emas" data-act="tambahSDM">${ikon('plus', 'kecil')} Tambah SDM</button><button class="btn sek" data-act="imporExcel" data-jenis="sdm">Impor Excel</button><button class="btn sek" data-act="eksporSDM">${ikon('unduh', 'kecil')} Ekspor</button>` })}
   <div class="saring">
     <label class="cari">${ikon('cari', 'kecil')}<input type="search" id="cariSDM" placeholder="Cari nama, ID RQ, tugas…" value="${esc(UISdm.q)}"></label>
-    <select data-ubah="sdmGol"><option value="">Semua golongan</option>${Object.entries(GOLONGAN).map(([k, g]) => `<option value="${k}" ${UISdm.gol === k ? 'selected' : ''}>${g.nama}</option>`).join('')}</select>
     <select data-ubah="sdmStatus"><option value="">Semua status</option>${STATUS_SDM.map(s => `<option ${UISdm.status === s ? 'selected' : ''}>${s}</option>`).join('')}</select>
     <select data-ubah="sdmAktif">${[['aktif', 'Aktif'], ['keluar', 'Keluar/mutasi'], ['semua', 'Semua']].map(([k, t]) => `<option value="${k}" ${UISdm.aktif === k ? 'selected' : ''}>${t}</option>`).join('')}</select>
   </div>
-  <div class="sdm-grid" id="sdmGrid">${list.map(s => { const m = M[s.id];
-    return `<a class="sdm-k anim ${s.aktif === false ? 'keluar' : ''}" href="#/profil/${s.id}">${UI.foto(s, 48)}<div><b>${esc(s.nama)}</b><small class="mono">${esc(s.idrq || '')}</small>
-      <small>${esc(s.tugas_utama || '')}</small><span class="sdm-tag">${UI.pil(GOLONGAN[s.golongan]?.nama || '–')} ${UI.pil(s.status, s.status === 'Tetap' ? 'ok' : s.status === 'Musiman' ? 'peringatan' : 'info')}
-      ${s.aktif === false ? UI.pil('Keluar: ' + (s.keluar?.jenis || ''), 'bahaya') : m ? (m.jamKerjaTetap ? UI.pil('Jam kerja tetap', 'info') : UI.tingkat(m.tingkat)) : ''}</span></div></a>`; }).join('') || UI.kosong('Tidak ada SDM yang cocok.')}</div>`;
+  <div class="sdm-gol">${Object.entries(GOLONGAN).map(([k, g]) => `<button class="sg g-${k}" data-act="sdmGolPilih" data-k="${k}" aria-pressed="${UISdm.gol === k}"><b>${Hitung.aktif().filter(s => s.golongan === k).length}</b><span>${g.nama}<small>${g.ket}</small></span></button>`).join('')}</div>
+  <div class="sdm-info"><span>Menampilkan <b>${list.length}</b> SDM${UISdm.gol ? ` · ${GOLONGAN[UISdm.gol].nama}` : ''} · urut nama</span>${UISdm.gol || UISdm.status || UISdm.q || UISdm.aktif !== 'aktif' ? '<button class="lnk" data-act="sdmReset">Hapus saringan</button>' : ''}</div>
+  <div class="sdm-grid" id="sdmGrid">${list.map(s => { const m = M[s.id], keluar = s.aktif === false;
+    const mandat = keluar ? `<b class="bahaya-t">Keluar</b><em>${esc(s.keluar?.jenis || '')}</em>` : m ? (m.jamKerjaTetap ? '<b>Jam kerja tetap</b><em>tanpa skor mandat</em>' : `${UI.tingkat(m.tingkat)}<em>${Math.round(m.total)} setara jam/bln</em>`) : '<b>–</b>';
+    return `<a class="sdm-k g-${s.golongan} ${keluar ? 'keluar' : ''}" href="#/profil/${s.id}">
+      <div class="sdk-atas"><span>${esc(GOLONGAN[s.golongan]?.nama || '–')}</span><span class="mono">${esc(s.idrq || '')}</span></div>
+      <div class="sdk-badan">${UI.foto(s, 52)}<div><b>${esc(s.nama)}</b><small>${esc(s.tugas_utama || '—')}</small></div></div>
+      <div class="sdk-kaki"><span><small>Status</small><b class="st-${String(s.status).replace(/\s/g, '')}">${esc(s.status || '–')}</b></span>
+        <span><small>Masa khidmat</small><b>${Hitung.teksKhidmat(s)}</b><em>sejak ${esc(s.tahun_masuk || '–')}</em></span>
+        <span><small>Mandat</small>${mandat}</span></div></a>`; }).join('') || UI.kosong('Tidak ada SDM yang cocok.')}</div>`;
   return { judul: 'Data SDM', html, setelah: () => { const c = $('#cariSDM'); c.oninput = () => { UISdm.q = c.value; clearTimeout(c._t); c._t = setTimeout(() => { App.segarkan(); const n = $('#cariSDM'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 300); }; } };
 };
 Aksi.sdmGol = el => { UISdm.gol = el.value; App.segarkan(); };
+Aksi.sdmGolPilih = el => { UISdm.gol = UISdm.gol === el.dataset.k ? '' : el.dataset.k; App.segarkan(); };
+Aksi.sdmReset = () => { Object.assign(UISdm, { q: '', gol: '', status: '', aktif: 'aktif' }); App.segarkan(); };
 Aksi.sdmStatus = el => { UISdm.status = el.value; App.segarkan(); };
 Aksi.sdmAktif = el => { UISdm.aktif = el.value; App.segarkan(); };
 

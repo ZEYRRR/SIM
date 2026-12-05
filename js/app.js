@@ -207,7 +207,7 @@ const App = {
   animasiMasuk(isi) {
     isi.classList.remove('masuk');
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const SEL = '.hero,.sapa,.kartu,.stat,.banner,.tabs,.saring,.sdm-grid>*,.sk-grid>*,.lpp-grid>*,.tkgrid>*,.lap-grid>*,.angka5>*';
+    const SEL = '.hero,.sapa,.kartu,.stat,.banner,.tabs,.saring,.sdm-grid>*,.sk-grid>*,.sdm-gol>*,.skv-kop,.langkah,.pratinjau,.lpp-grid>*,.tkgrid>*,.lap-grid>*,.angka5>*';
     const semua = [...isi.querySelectorAll(SEL)];
     const daun = semua.filter(e => e.matches('.hero,.sapa') || !semua.some(x => x !== e && e.contains(x)));
     let n = 0;

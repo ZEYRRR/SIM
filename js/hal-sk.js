@@ -20,13 +20,15 @@ Hal.sk = (mode, id) => {
   <div class="tabs">${[['', 'Semua'], ['draf', 'Draf'], ['terbit', 'Terbit'], ['arsip', 'Arsip SK lama'], ['batal', 'Dibatalkan']].map(([k, t]) => `<button data-act="skSaring" data-k="${k}" aria-selected="${UISK.saring === k}">${t} <small>${k ? D.sk.filter(x => x.status === k).length : D.sk.length}</small></button>`).join('')}</div>
   <div class="sk-grid">${list.map(k => { const st = STATUS_SK[k.status];
     const ust = new Set((k.susunan || []).flatMap(r => r.sdm || [])).size, san = (k.susunan || []).reduce((a, r) => a + (r.santri || []).length, 0);
-    return `<article class="kartu sk-k anim st-${k.status}"><div class="kartu-h">${UI.pil(st[0], st[1])}<small class="mono">${esc(k.nomor || 'nomor otomatis saat terbit')}</small></div>
-      <h3>${esc(k.nama || '(tanpa nama)')}</h3><small class="muted">Ditetapkan ${fmtTgl(k.tgl_tetap, 1)}${k.tgl_acara ? ' · acara ' + fmtTgl(k.tgl_acara, 1) : ''}</small>
-      <div class="sk-angka"><span><b>${(k.susunan || []).length}</b> jabatan</span><span><b>${ust}</b> ustadz/ah</span><span><b>${san}</b> santri</span></div>
-      ${k.status === 'batal' ? `<p class="small bahaya-t">Alasan batal: ${esc(k.alasan_batal || '')}</p>` : ''}
+    return `<article class="kartu sk-k st-${k.status}">
+      <div class="skd-kop"><span class="skd-ik">${ikon('sk')}</span><div class="skd-no"><small>Surat Keputusan</small><span class="mono">${esc(k.nomor || 'Nomor otomatis saat terbit')}</span></div><span class="skd-cap">${st[0]}</span></div>
+      <h3>${esc(k.nama || '(tanpa nama)')}</h3>
+      <dl class="skd-meta"><div><dt>Ditetapkan</dt><dd>${fmtTgl(k.tgl_tetap, 1)}</dd></div><div><dt>Pelaksanaan</dt><dd>${k.tgl_acara ? fmtTgl(k.tgl_acara, 1) : '–'}</dd></div><div><dt>Tahun ajaran</dt><dd>${esc(k.ta || '–')}</dd></div></dl>
+      <div class="skd-angka"><span><b>${(k.susunan || []).length}</b>Jabatan</span><span><b>${ust}</b>Ustadz/ah</span><span><b>${san}</b>Santri</span></div>
+      ${k.status === 'batal' ? `<p class="skd-batal">Alasan batal: ${esc(k.alasan_batal || '')}</p>` : ''}
       <div class="sk-aksi"><a class="btn kecil" href="#/sk/lihat/${k.id}">Lihat SK</a>${k.status !== 'batal' ? `<a class="btn kecil sek" href="#/sk/edit/${k.id}">Ubah</a>` : ''}
         <button class="btn kecil sek" data-act="skContoh" data-id="${k.id}">Salin susunan</button>
-        ${k.status === 'draf' ? `<button class="btn kecil sek bahaya" data-act="skHapusDraf" data-id="${k.id}">Hapus draf</button>` : k.status !== 'batal' ? `<button class="btn kecil sek bahaya" data-act="skBatal" data-id="${k.id}">Batalkan</button>` : ''}</div></article>`; }).join('') || UI.kosong('Belum ada SK.')}</div>`;
+        ${k.status === 'draf' ? `<button class="btn kecil sek bahaya ujung" data-act="skHapusDraf" data-id="${k.id}">Hapus draf</button>` : k.status !== 'batal' ? `<button class="btn kecil sek bahaya ujung" data-act="skBatal" data-id="${k.id}">Batalkan</button>` : ''}</div></article>`; }).join('') || UI.kosong('Belum ada SK.')}</div>`;
   return { judul: 'SK Kepanitiaan', html };
 };
 Aksi.skSaring = el => { UISK.saring = el.dataset.k; App.segarkan(); };
@@ -45,14 +47,19 @@ Aksi.skBatal = async el => {
   await Store.log('Batalkan SK', `${k.nomor} ${k.nama}: ${alasan}`); UI.toast('SK dibatalkan'); App.segarkan();
 };
 
+function skKop(k, aksi = '') {
+  return `<section class="skv-kop st-${k.status}"><a class="skv-kembali" href="#/sk">${ikon('kiri', 'kecil')} Daftar SK</a>
+    <div class="skv-judul"><span class="skd-ik">${ikon('sk')}</span><div><small class="mono">Surat Keputusan</small><span class="mono skv-no">${esc(k.nomor || 'Nomor otomatis saat terbit')}</span>
+      <h1>${esc(k.nama || 'SK Kepanitiaan baru')}</h1><p>Ditetapkan ${fmtTgl(k.tgl_tetap, 1)}${k.tgl_acara ? ' · pelaksanaan ' + fmtTgl(k.tgl_acara, 1) : ''}${k.ta ? ' · TA ' + esc(k.ta) : ''}</p></div>
+      <span class="skd-cap">${STATUS_SK[k.status][0]}</span></div>${aksi}</section>`;
+}
 function skLihat(id) {
   const k = D.sk.find(x => x.id === id); if (!k) return { html: UI.kosong('SK tidak ditemukan.') };
-  return { judul: 'SK ' + (k.nomor || 'draf'), menu: 'sk', html: `<div class="kartu-h"><a class="lnk" href="#/sk">‹ Daftar SK</a><span>${UI.pil(STATUS_SK[k.status][0], STATUS_SK[k.status][1])}</span></div>
-    <div class="aksi-baris"><button class="btn" data-act="skCetak" data-id="${k.id}">${ikon('cetak', 'kecil')} Cetak / simpan PDF</button><button class="btn sek" data-act="skUnduh" data-id="${k.id}">${ikon('unduh', 'kecil')} Unduh HTML</button>
-      ${k.status !== 'batal' ? `<a class="btn sek" href="#/sk/edit/${k.id}">Ubah</a>` : ''}</div>
+  return { judul: 'SK ' + (k.nomor || 'draf'), menu: 'sk', html: `${skKop(k, `<div class="aksi-baris"><button class="btn emas" data-act="skCetak" data-id="${k.id}">${ikon('cetak', 'kecil')} Cetak / simpan PDF</button><button class="btn sek" data-act="skUnduh" data-id="${k.id}">${ikon('unduh', 'kecil')} Unduh HTML</button>
+      ${k.status !== 'batal' ? `<a class="btn sek" href="#/sk/edit/${k.id}">Ubah</a>` : ''}</div>`)}
     ${k.status === 'batal' ? `<div class="banner bahaya">SK ini dibatalkan pada ${fmtTgl(k.tgl_batal)}. Alasan: ${esc(k.alasan_batal)}</div>` : ''}
     <div class="pratinjau"><iframe id="skFrame" title="Pratinjau SK"></iframe></div>`,
-    setelah: () => { const f = $('#skFrame'); f.srcdoc = Cetak.skHTML(k); f.onload = () => { try { f.style.height = f.contentDocument.documentElement.scrollHeight + 20 + 'px'; } catch (e) { } }; } };
+    setelah: () => { const f = $('#skFrame'); f.srcdoc = Cetak.skHTML(k); f.onload = () => { try { f.contentDocument.documentElement.style.background = 'transparent'; f.style.height = f.contentDocument.documentElement.scrollHeight + 20 + 'px'; } catch (e) { } }; } };
 }
 Aksi.skCetak = el => Cetak.buka(Cetak.skHTML(D.sk.find(x => x.id === el.dataset.id)), true);
 Aksi.skUnduh = el => { const k = D.sk.find(x => x.id === el.dataset.id); UI.unduh(`SK ${(k.nomor || 'draf').replace(/\//g, '-')} ${k.nama}.html`, Cetak.skHTML(k), 'text/html'); };
@@ -96,9 +103,8 @@ function skEditor(id) {
         <button class="btn emas" data-act="skTerbit" data-id="${k.id}" ${cek.every(c => c.ok) ? '' : 'disabled'}>Terbitkan SK</button>`}</section>
       <div class="pratinjau"><iframe id="skFrame" title="Pratinjau"></iframe></div>`;
   }
-  return { judul: 'Ubah SK', menu: 'sk', html: `<div class="kartu-h"><a class="lnk" href="#/sk">‹ Daftar SK</a>${UI.pil(STATUS_SK[k.status][0], STATUS_SK[k.status][1])}</div>
-    <h1 class="judul-hal">${esc(k.nama || 'SK Kepanitiaan baru')}</h1>
-    <ol class="langkah">${langkah.map(([n, t]) => `<li><button data-act="skLangkah" data-n="${n}" aria-current="${L === n}"><b>${n}</b>${t}</button></li>`).join('')}</ol>${isi}
+  return { judul: 'Ubah SK', menu: 'sk', html: `${skKop(k)}
+    <ol class="langkah">${langkah.map(([n, t]) => `<li><button data-act="skLangkah" data-n="${n}" aria-current="${L === n}" class="${n < L ? 'lewat' : ''}"><b>${n}</b><span><small>Langkah ${n}</small>${t}</span></button></li>`).join('')}</ol>${isi}
     <div class="aksi-baris akhir">${L > 1 ? `<button class="btn sek" data-act="skLangkah" data-n="${L - 1}">‹ Sebelumnya</button>` : '<span></span>'}${L < 3 ? `<button class="btn" data-act="skLangkah" data-n="${L + 1}">Berikutnya ›</button>` : ''}</div>`,
     setelah: () => {
       const simpanTunda = () => { clearTimeout(UISK._t); UISK._t = setTimeout(() => Store.put('sk', k).catch(e => UI.toast(e.message, 'bahaya')), 500); };
@@ -107,7 +113,7 @@ function skEditor(id) {
         if (f2 === 'pengarah') r.pengarah = el.checked; else if (f2 === 'jabatan') { const lama = r.jabatan; r.jabatan = el.value; if (SK_JOBDESK[el.value] && (!r.jobdesk.length || (SK_JOBDESK[lama] || []).join() === r.jobdesk.join())) { r.jobdesk = SK_JOBDESK[el.value].slice(); const ta = el.closest('.sus').querySelector('[data-f=jobdesk]'); ta.value = r.jobdesk.join('\n'); } }
         else r[f2] = el.value.split('\n').map(x => x.trim()).filter(Boolean);
         simpanTunda(); });
-      const fr = $('#skFrame'); if (fr) { fr.srcdoc = Cetak.skHTML(k); fr.onload = () => { try { fr.style.height = fr.contentDocument.documentElement.scrollHeight + 20 + 'px'; } catch (e) { } }; }
+      const fr = $('#skFrame'); if (fr) { fr.srcdoc = Cetak.skHTML(k); fr.onload = () => { try { fr.contentDocument.documentElement.style.background = 'transparent'; fr.style.height = fr.contentDocument.documentElement.scrollHeight + 20 + 'px'; } catch (e) { } }; }
     } };
 }
 function skValidasi(k) {
