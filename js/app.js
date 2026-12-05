@@ -180,7 +180,7 @@ const App = {
             <button class="sk-keluar" data-act="keluarAkun" aria-label="Keluar" title="Keluar">${ikon('keluar')}</button></div>
         </div></aside>
       <div class="utama">${Store.mode === 'contoh' ? `<div class="pita">Mode pengembangan lokal (tidak tampil di web resmi).</div>` : ''}
-        <header class="atas"><span class="jejak" id="jejak"></span>${UI.tombolTema()}</header><main id="isi" tabindex="-1"></main></div>
+        <header class="atas"><a class="atas-sj" href="#/pengaturan" title="Identitas Sekjen · buka Pengaturan">${UI.foto({ nama: P.sekjen || 'Sekretaris Jenderal' }, 38)}<span><small>Sekretaris Jenderal</small><b class="${P.sekjen ? '' : 'sj-belum'}">${esc(P.sekjen || 'Nama belum diisi')}</b></span></a><span class="jejak" id="jejak"></span>${UI.tombolTema()}</header><main id="isi" tabindex="-1"></main></div>
       <nav class="bnav">${BAWAH.map(([k, t]) => `<a class="bn" href="#/${k}" data-nav="${k}"><span class="bn-ik">${ikon(k)}</span><span>${t}</span></a>`).join('')}<button class="bn" data-act="menuLain" data-nav="lainnya"><span class="bn-ik">${ikon('lainnya')}</span><span>Lainnya</span></button></nav>`;
   },
   route() {
@@ -243,7 +243,8 @@ Aksi.keluarAkun = async () => {
     { tombol: [{ t: 'Kembalikan data contoh awal', kelas: 'sek', aksi: async () => { if (await UI.konfirmasi('Reset', 'Semua perubahan di perangkat ini dihapus dan diganti data contoh awal.', 'Reset', 1)) { Store.resetContoh(); App.route(); } } }, { t: 'Tutup', nilai: 1 }] });
 };
 Aksi.menuLain = () => {
-  UI.modal('Menu', `<div class="menu-lain">${MENU.flatMap(([, it]) => it).filter(([k]) => !BAWAH.some(b => b[0] === k)).map(([k, t]) => `<a href="#/${k}" class="ml-it" data-x>${ikon(k)}<span>${t}</span></a>`).join('')}
+  const P = D.meta.pengaturan;
+  UI.modal('Menu', `<a href="#/pengaturan" class="ml-sj" data-x>${UI.foto({ nama: P.sekjen || 'Sekretaris Jenderal' }, 44)}<span><small>Sekretaris Jenderal</small><b>${esc(P.sekjen || 'Nama belum diisi')}</b><em>Dayah Ruhul Qur'ani Meulaboh</em></span></a><div class="menu-lain">${MENU.flatMap(([, it]) => it).filter(([k]) => !BAWAH.some(b => b[0] === k)).map(([k, t]) => `<a href="#/${k}" class="ml-it" data-x>${ikon(k)}<span>${t}</span></a>`).join('')}
     <button class="ml-it" data-act="keluarAkun" data-x>${ikon('keluar')}<span>${Store.mode === 'cloud' ? 'Keluar' : 'Mode contoh'}</span></button></div>`);
 };
 Aksi.ayatBerikut = el => {

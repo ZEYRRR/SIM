@@ -22,24 +22,30 @@ Web resmi selalu memakai Supabase (tanpa mode uji coba). Saat pertama kali masuk
 1. **GitHub Pages**: repo → Settings → Pages → Source: *Deploy from a branch* → `main` / `(root)` → Save.
 2. **Supabase**: SQL Editor → tempel isi `supabase/schema.sql` → Run.
 3. **Auth**: Authentication → URL Configuration → *Site URL* dan *Redirect URLs* isi `https://zeyrrr.github.io/SIM/`.
-4. **Pendaftaran umum**: boleh dimatikan (Authentication → Sign In / Providers → *Allow new users to sign up*). Bila masuk dengan Google lalu muncul pesan "Signups not allowed", nyalakan kembali: data tetap aman karena hanya akun di daftar akses yang bisa membukanya.
+4. **Pendaftaran umum**: matikan (Authentication → Sign In / Providers → *Allow new users to sign up* → off). Akun dibuat oleh Sekjen dari web, bukan oleh pendaftar.
 5. **Anti-tidur**: GitHub repo → Settings → Secrets and variables → Actions → tambah `SUPABASE_URL` dan `SUPABASE_ANON_KEY`.
 
-## Akun untuk akses web (Gmail)
+Hanya kunci *publishable/anon* yang boleh ada di web. Kunci `service_role` tidak boleh ditaruh di repo ini.
 
-**Sekali saja — aktifkan masuk dengan Google:**
-1. Google Cloud Console (console.cloud.google.com) → buat proyek → *APIs & Services → OAuth consent screen* (External, isi nama aplikasi "SIM-SDM RQ") → *Credentials → Create credentials → OAuth client ID* → jenis **Web application**.
-2. *Authorized redirect URIs* isi: `https://tbilendtnjrfwhvgruxi.supabase.co/auth/v1/callback` → Create → salin **Client ID** dan **Client secret**.
-3. Supabase → **Authentication → Sign In / Providers → Google** → aktifkan, tempel Client ID & secret → Save.
+## Akun untuk akses web
 
-**Akun pertama** (sekali, di SQL Editor):
+Masuk ke SIM-SDM cukup dengan **email + kata sandi** (tanpa tombol Google).
+
+**Akun pertama** (sekali, di SQL Editor Supabase):
 ```sql
-select public.rq_buat_akun('modeemalamm01@gmail.com', 'kata-sandi-minimal-8');
+select public.rq_buat_akun('email-anda@gmail.com', 'kata-sandi-minimal-8');
 ```
 
-**Akun berikutnya** (misalnya Gmail Sekjen) cukup dari web: **Pengaturan → Akun & akses web → Tambah akun Gmail**. Kata sandi boleh dikosongkan; pemilik Gmail masuk dengan tombol **Masuk dengan akun Google**. Akses juga bisa dicabut dari kartu yang sama.
+**Akun berikutnya** cukup dari web: **Pengaturan → Akun & akses web → Tambah akun**, isi email dan kata sandi (minimal 8 karakter), lalu berikan kata sandi itu kepada pemilik akun. Kata sandi bisa diganti lewat tombol *Atur sandi*, dan akses bisa dicabut dari kartu yang sama.
 
-Hanya akun yang terdaftar di daftar akses (tabel `rq_admin`) yang dapat membuka data. Akun Google lain memang bisa melewati layar Google, tetapi SIM-SDM menolaknya dan tidak memuat data apa pun.
+Hanya akun yang terdaftar di daftar akses (tabel `rq_admin`) yang dapat membuka data.
+
+## Tampilan
+
+- Saat web pertama kali dibuka dalam satu sesi, tampil animasi logo RQ yang berlanjut ke halaman masuk.
+- Laptop/tablet mendatar: sidebar berisi identitas Sekjen, menu, dan merek. HP/tablet tegak: identitas Sekjen di bilah atas dan menu di bawah.
+- Tiap menu memiliki lambang beranimasi; isi halaman muncul berjenjang. Animasi mati otomatis bila perangkat memakai pengaturan *kurangi gerakan*.
+- Mode terang/gelap lewat tombol lentera di kanan atas.
 
 ## Data asli
 
