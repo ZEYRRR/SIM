@@ -181,5 +181,30 @@ const Store = {
   resetContoh() {
     localStorage.removeItem(LS_KEY);
     this.muatLokal();
+  },
+  /** Mode uji coba: hapus walau SK sudah terbit / arsip terkunci (dibuka dulu agar lolos pengaman basis data). */
+  async hapusPaksa(kol, o) {
+    if (!o) return;
+    if (kol === 'sk' && o.status !== 'draf') o = await this.put('sk', { ...o, status: 'draf' });
+    if (kol === 'arsip' && o.terkunci) o = await this.put('arsip', { ...o, terkunci: false, alasan_buka: 'Hapus (mode uji coba)' });
+    await this.del(kol, o.id);
+  },
+  /** Mode uji coba: kosongkan seluruh isi koleksi yang dipilih sekaligus. */
+  async kosongkan(kols) {
+    if (this.mode === 'cloud') {
+      const buka = [];
+      if (kols.includes('arsip')) D.arsip.filter(a => a.terkunci).forEach(a => buka.push({ koleksi: 'arsip', id: a.id, data: { ...a, terkunci: false, alasan_buka: 'Kosongkan data (mode uji coba)' } }));
+      if (kols.includes('sk')) D.sk.filter(k => k.status !== 'draf').forEach(k => buka.push({ koleksi: 'sk', id: k.id, data: { ...k, status: 'draf' } }));
+      for (let i = 0; i < buka.length; i += 400) {
+        const { error } = await this.sb.from('rq_data').upsert(buka.slice(i, i + 400), { onConflict: 'koleksi,id' });
+        if (error) throw error;
+      }
+      const { error } = await this.sb.from('rq_data').delete().in('koleksi', kols);
+      if (error) throw error;
+    }
+    kols.forEach(k => D[k] = []);
+    if (this.mode !== 'cloud') { this.jadwalSimpanLokal(); }
   }
 };
+/** Selama uji coba bersama Sekjen, data boleh dihapus permanen. Dimatikan dari Pengaturan sebelum dipakai resmi. */
+const modeUji = () => D.meta.pengaturan.mode_uji !== false;

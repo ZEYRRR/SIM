@@ -97,7 +97,8 @@ Hal.profil = (id) => {
       <button class="btn kecil sek" data-act="cetakProfil" data-id="${s.id}">${ikon('cetak', 'kecil')} Cetak profil</button>
       ${s.aktif !== false ? `<button class="btn kecil sek" data-act="usulkan" data-id="${s.id}">Usulkan amanah</button>
       <button class="btn kecil sek" data-act="tandaiKeluar" data-id="${s.id}">Tandai keluar/mutasi</button>` : `<button class="btn kecil" data-act="aktifkanKembali" data-id="${s.id}">Aktifkan kembali</button>`}
-      ${s.foto ? `<button class="btn kecil sek" data-act="hapusFoto" data-id="${s.id}">Hapus foto</button>` : ''}</div>${UI.ayatHero('sdm')}</section>
+      ${s.foto ? `<button class="btn kecil sek" data-act="hapusFoto" data-id="${s.id}">Hapus foto</button>` : ''}
+      ${modeUji() ? `<button class="btn kecil sek bahaya" data-act="hapusSDM" data-id="${s.id}">${ikon('tutup', 'kecil')} Hapus SDM</button>` : ''}</div>${UI.ayatHero('sdm')}</section>
 
   <div class="angka5">
     <div><span>Masa khidmat</span><b>${Hitung.teksKhidmat(s)}</b><small>sejak ${fmtTgl(Hitung.tglMasuk(s), 1)}</small></div>
@@ -286,6 +287,27 @@ Aksi.ubahRiwayat = async el => {
 };
 
 /* ---------- keluar / aktif kembali ---------- */
+/* Mode uji coba: hapus SDM permanen beserta data miliknya; namanya dicabut dari pemetaan, panitia, dan lomba. */
+const MILIK_SDM = { pendidikan: 'sdm', tugas: 'sdm', piket: 'sdm', riwayat: 'sdm', prestasi: 'sdm', usulan: 'sdm', musyrif: 'sdm', roster: 'guru' };
+Aksi.hapusSDM = async el => {
+  const s = Hitung.sdm(el.dataset.id); if (!s || !modeUji()) return;
+  if (!await UI.konfirmasi('Hapus SDM', `<b>${esc(s.nama)}</b> akan dihapus permanen beserta riwayat, pendidikan, prestasi, tugas, dan jadwalnya. Namanya juga dicabut dari halaqah, cabang LPP, Badan Usaha, lomba, dan susunan panitia SK.<br><br>Hanya untuk masa uji coba. Lanjutkan?`, 'Hapus permanen', 1)) return;
+  const id = s.id;
+  const bersih = v => Array.isArray(v) ? v.filter(x => x !== id).map(bersih) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, x === id ? '' : bersih(x)])) : v;
+  try {
+    for (const k of KOLEKSI) {
+      if (k === 'sdm' || k === 'arsip' || k === 'log') continue;
+      for (const o of D[k].slice()) {
+        if (MILIK_SDM[k] && o[MILIK_SDM[k]] === id) { await Store.del(k, o.id); continue; }
+        const j = JSON.stringify(o); if (!j.includes(`"${id}"`)) continue;
+        await Store.put(k, bersih(o));
+      }
+    }
+    await Store.del('sdm', id);
+  } catch (e) { return UI.toast('Gagal menghapus: ' + (e.message || e), 'bahaya'); }
+  await Store.log('Hapus SDM (uji coba)', s.nama);
+  UI.toast(s.nama + ' dihapus'); location.hash = '#/sdm';
+};
 Aksi.tandaiKeluar = async el => {
   const s = Hitung.sdm(el.dataset.id);
   const v = await UI.form(`Tandai keluar/mutasi · ${esc(s.nama)}`, [{ k: 'jenis', t: 'Jenis', tipe: 'pilih', opsi: JENIS_KELUAR, wajib: 1 }, { k: 'tanggal', t: 'Tanggal', tipe: 'tanggal', wajib: 1, nilai: iso(hariIni()) },

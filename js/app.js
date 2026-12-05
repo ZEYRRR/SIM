@@ -179,7 +179,7 @@ const App = {
           <div class="sk-merek"><img src="assets/logo-mark-gold.png" alt="Logo RQ"><span><b>SIM-SDM</b><small>Manajemen SDM</small></span>
             <button class="sk-keluar" data-act="keluarAkun" aria-label="Keluar" title="Keluar">${ikon('keluar')}</button></div>
         </div></aside>
-      <div class="utama">${Store.mode === 'contoh' ? `<div class="pita">Mode pengembangan lokal (tidak tampil di web resmi).</div>` : ''}
+      <div class="utama">${Store.mode === 'contoh' ? `<div class="pita">Mode pengembangan lokal (tidak tampil di web resmi).</div>` : ''}${modeUji() ? `<a class="pita-uji" href="#/pengaturan"><b>Mode uji coba</b> · data boleh dihapus · matikan di Pengaturan sebelum dipakai resmi</a>` : ''}
         <header class="atas"><a class="atas-sj" href="#/pengaturan" title="Identitas Sekjen · buka Pengaturan">${UI.foto({ nama: P.sekjen || 'Sekretaris Jenderal' }, 38)}<span><small>Sekretaris Jenderal</small><b class="${P.sekjen ? '' : 'sj-belum'}">${esc(P.sekjen || 'Nama belum diisi')}</b></span></a><span class="jejak" id="jejak"></span>${UI.tombolTema()}</header><main id="isi" tabindex="-1"></main></div>
       <nav class="bnav">${BAWAH.map(([k, t]) => `<a class="bn" href="#/${k}" data-nav="${k}"><span class="bn-ik">${ikon(k)}</span><span>${t}</span></a>`).join('')}<button class="bn" data-act="menuLain" data-nav="lainnya"><span class="bn-ik">${ikon('lainnya')}</span><span>Lainnya</span></button></nav>`;
   },

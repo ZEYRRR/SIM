@@ -1241,3 +1241,10 @@ body{background:radial-gradient(70% 45% at 100% 0,rgba(184,146,58,.16),transpare
 .lpp-ind{display:block;margin-top:5px}
 .skv-judul small{display:block}
 .skv-no{display:block;font-size:13px;font-weight:600;color:var(--ink);margin-top:1px}
+
+/* pita & kartu mode uji coba */
+.pita-uji{display:block;padding:6px 16px;text-align:center;font-size:12.5px;text-decoration:none;color:#5A3B00;
+  background:repeating-linear-gradient(135deg,#F2CF73 0 14px,#EDC461 14px 28px);border-bottom:1px solid #D9AE45}
+.pita-uji b{text-transform:uppercase;letter-spacing:.08em;font-size:11.5px}
+[data-tema=gelap] .pita-uji{color:#F6DE9C;background:repeating-linear-gradient(135deg,#3A2C12 0 14px,#33270F 14px 28px);border-color:#5A4518}
+.uji-k.nyala{border-color:var(--warn);box-shadow:inset 4px 0 0 var(--warn),var(--bayang)}

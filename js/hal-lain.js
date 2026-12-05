@@ -54,7 +54,13 @@ Hal.pengaturan = () => {
   const P = D.meta.pengaturan, A = Hitung.A;
   const log = D.log.slice().sort((a, b) => String(b.waktu).localeCompare(a.waktu)).slice(0, 80);
   const contoh = KOLEKSI.reduce((n, k) => n + D[k].filter(x => x.contoh).length, 0);
+  const uji = modeUji(), jml = KOLEKSI.filter(k => k !== 'unit' && k !== 'keputusan').reduce((n, k) => n + D[k].length, 0);
   const html = `${UI.hero('Pengaturan', 'Identitas & kop dokumen, aturan mandat, cadangan data, impor Excel, dan catatan aktivitas.', { eyebrow: 'Lainnya' })}
+  <section class="kartu uji-k ${uji ? 'nyala' : ''}"><div class="kartu-h"><h2>Mode uji coba</h2><span class="pil ${uji ? 'peringatan' : 'ok'}">${uji ? 'Aktif' : 'Mati · mode resmi'}</span></div>
+    ${uji ? `<p class="small">Selama uji coba bersama Sekjen, data <b>boleh dihapus permanen</b>: SDM (tombol <b>Hapus SDM</b> di profil), SK yang sudah terbit, kegiatan, dan seluruh isi basis data. Saat ini tersimpan <b>${jml}</b> catatan.</p>
+    <div class="aksi-baris"><button class="btn sek bahaya" data-act="ujiKosongkan">${ikon('tutup', 'kecil')} Kosongkan semua data</button><button class="btn sek" data-act="ujiIsiContoh">Isi data contoh untuk latihan</button><button class="btn" data-act="ujiAlih">Selesai uji coba · matikan</button></div>
+    <p class="small muted">Kosongkan tidak menghapus pengaturan, unit, daftar keputusan, dan akun masuk.</p>`
+    : `<p class="small">Data berjalan dalam mode resmi: SDM yang keluar ditandai keluar/mutasi (riwayat tersimpan) dan SK terbit hanya bisa dibatalkan.</p><div class="aksi-baris"><button class="btn sek" data-act="ujiAlih">Nyalakan lagi mode uji coba</button></div>`}</section>
   <div class="grid2">
   <section class="kartu"><div class="kartu-h"><h2>Identitas & kop</h2><button class="btn kecil" data-act="ubahIdentitasLembaga">Ubah</button></div>
     <dl class="dl"><dt>Lembaga</dt><dd>${esc(P.nama)}</dd><dt>Yayasan</dt><dd>${esc(P.yayasan)}</dd><dt>Pimpinan</dt><dd>${esc(P.pimpinan)}<small class="blok muted">${esc(P.jabatan_pimpinan)} · TTD SK: ${esc(P.ttd_sk)}</small></dd>
@@ -133,6 +139,29 @@ Aksi.ubahIdentitasLembaga = async () => {
     { k: 'npsn_ma', t: 'NPSN MA' }, { k: 'npsn_mts', t: 'NPSN MTs' }, { k: 'alamat', t: 'Alamat', tipe: 'area', baris: 2 }, { k: 'telepon', t: 'Telepon' }, { k: 'email', t: 'Email lembaga' },
     { k: 'izin', t: 'Nomor izin operasional' }, { k: 'kota', t: 'Kota penetapan' }], P, { lebar: 'lebar' });
   if (!v) return; await Store.putMeta('pengaturan', { ...P, ...v }); await Store.log('Ubah identitas lembaga', ''); UI.toast('Identitas disimpan'); App.bangunShell(); App.route();
+};
+Aksi.ujiAlih = async () => {
+  const nyala = !modeUji();
+  if (!nyala && !await UI.konfirmasi('Selesai uji coba', 'Mode resmi akan aktif: SDM tidak bisa dihapus (hanya ditandai keluar/mutasi) dan SK terbit hanya bisa dibatalkan. Bila masih ada data latihan, kosongkan dulu sebelum mematikan.', 'Matikan mode uji coba')) return;
+  await Store.putMeta('pengaturan', { ...D.meta.pengaturan, mode_uji: nyala });
+  await Store.log(nyala ? 'Nyalakan mode uji coba' : 'Matikan mode uji coba', '');
+  UI.toast(nyala ? 'Mode uji coba aktif' : 'Mode resmi aktif'); App.bangunShell(); App.route();
+};
+Aksi.ujiKosongkan = async () => {
+  const v = await UI.form('Kosongkan semua data', [
+    { t: 'Semua SDM, riwayat, pendidikan, pemetaan tugas, kegiatan, SK, lomba, prestasi, usulan, arsip semester, dan catatan aktivitas akan <b>dihapus permanen</b>. Pengaturan, unit, daftar keputusan, dan akun masuk tetap ada.', tipe: 'info' },
+    { k: 'kata', t: 'Ketik HAPUS untuk melanjutkan', wajib: 1, lebar: 'penuh' }]);
+  if (!v) return;
+  if (String(v.kata).trim().toUpperCase() !== 'HAPUS') return UI.toast('Belum dikosongkan: ketik HAPUS', 'peringatan');
+  try { await Store.kosongkan(KOLEKSI.filter(k => k !== 'unit' && k !== 'keputusan')); }
+  catch (e) { UI.toast('Gagal mengosongkan: ' + (e.message || e), 'bahaya'); if (Store.mode === 'cloud') await Store.muatCloud(); return App.segarkan(); }
+  await Store.log('Kosongkan data (uji coba)', ''); UI.toast('Semua data dikosongkan'); App.segarkan(); App.lencana();
+};
+Aksi.ujiIsiContoh = async () => {
+  if (!await UI.konfirmasi('Isi data contoh', 'Sekitar 25 SDM contoh beserta riwayat, roster, SK, dan lomba akan ditambahkan untuk latihan. Pengaturan & nama Sekjen tidak berubah. Data contoh bisa dihapus lagi kapan saja.', 'Isi data contoh')) return;
+  const isi = DataContoh.buat(); delete isi.meta;
+  try { await Store.pulihkan(isi); } catch (e) { return UI.toast('Gagal: ' + (e.message || e), 'bahaya'); }
+  await Store.log('Isi data contoh (uji coba)', ''); UI.toast('Data contoh ditambahkan'); App.segarkan(); App.lencana();
 };
 Aksi.hapusContoh = async () => {
   if (!await UI.konfirmasi('Hapus data contoh', 'Semua catatan bertanda <b>data contoh</b> (SDM, riwayat, arsip, SK, lomba, dll.) akan dihapus permanen. Data yang Anda masukkan sendiri tidak terhapus. Sebaiknya cadangkan dulu.', 'Hapus data contoh', 1)) return;

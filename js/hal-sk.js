@@ -28,7 +28,7 @@ Hal.sk = (mode, id) => {
       ${k.status === 'batal' ? `<p class="skd-batal">Alasan batal: ${esc(k.alasan_batal || '')}</p>` : ''}
       <div class="sk-aksi"><a class="btn kecil" href="#/sk/lihat/${k.id}">Lihat SK</a>${k.status !== 'batal' ? `<a class="btn kecil sek" href="#/sk/edit/${k.id}">Ubah</a>` : ''}
         <button class="btn kecil sek" data-act="skContoh" data-id="${k.id}">Salin susunan</button>
-        ${k.status === 'draf' ? `<button class="btn kecil sek bahaya ujung" data-act="skHapusDraf" data-id="${k.id}">Hapus draf</button>` : k.status !== 'batal' ? `<button class="btn kecil sek bahaya ujung" data-act="skBatal" data-id="${k.id}">Batalkan</button>` : ''}</div></article>`; }).join('') || UI.kosong('Belum ada SK.')}</div>`;
+        ${k.status === 'draf' ? `<button class="btn kecil sek bahaya ujung" data-act="skHapusDraf" data-id="${k.id}">Hapus draf</button>` : `${k.status !== 'batal' ? `<button class="btn kecil sek bahaya ujung" data-act="skBatal" data-id="${k.id}">Batalkan</button>` : ''}${modeUji() ? `<button class="btn kecil sek bahaya ${k.status === 'batal' ? 'ujung' : ''}" data-act="skHapusUji" data-id="${k.id}">Hapus</button>` : ''}`}</div></article>`; }).join('') || UI.kosong('Belum ada SK.')}</div>`;
   return { judul: 'SK Kepanitiaan', html };
 };
 Aksi.skSaring = el => { UISK.saring = el.dataset.k; App.segarkan(); };
@@ -39,6 +39,13 @@ Aksi.skContoh = async el => {
   UISK.langkah = 1; UI.toast('Susunan & jobdesk disalin, nama dikosongkan'); location.hash = '#/sk/edit/' + k.id;
 };
 Aksi.skHapusDraf = async el => { if (await UI.konfirmasi('Hapus draf', 'Hapus draf SK ini?', 'Hapus', 1)) { const k = D.sk.find(x => x.id === el.dataset.id); await Store.del('sk', k.id); const kg = D.kegiatan.find(g => g.sk_id === k.id); if (kg) await Store.put('kegiatan', { ...kg, sk_id: '' }); App.segarkan(); } };
+Aksi.skHapusUji = async el => {
+  const k = D.sk.find(x => x.id === el.dataset.id); if (!k || !modeUji()) return;
+  if (!await UI.konfirmasi('Hapus SK', `SK <b>${esc(k.nomor || k.nama)}</b> akan dihapus permanen (mode uji coba). Kegiatan di Kalender tetap ada tanpa panitia.`, 'Hapus permanen', 1)) return;
+  try { await Store.hapusPaksa('sk', k); const kg = D.kegiatan.find(g => g.sk_id === k.id); if (kg) await Store.put('kegiatan', { ...kg, sk_id: '' }); }
+  catch (e) { return UI.toast('Gagal menghapus: ' + (e.message || e), 'bahaya'); }
+  await Store.log('Hapus SK (uji coba)', `${k.nomor || ''} ${k.nama}`); UI.toast('SK dihapus'); App.segarkan(); App.lencana();
+};
 Aksi.skBatal = async el => {
   const k = D.sk.find(x => x.id === el.dataset.id);
   const alasan = await UI.tanya('Batalkan SK ' + esc(k.nomor), 'SK yang dibatalkan tetap di arsip & riwayat (bertanda "dibatalkan"), tidak dihitung ke mandat/kepanitiaan, dan tidak bisa diterbitkan ulang.<br><br>Alasan pembatalan (wajib):');
