@@ -252,6 +252,7 @@ Aksi.keluarAkun = async () => {
 Aksi.menuLain = () => {
   const P = D.meta.pengaturan;
   UI.modal('Menu', `<a href="#/pengaturan" class="ml-sj" data-x>${UI.foto({ nama: P.sekjen || 'Sekretaris Jenderal' }, 44)}<span><small>Sekretaris Jenderal</small><b>${esc(P.sekjen || 'Nama belum diisi')}</b><em>Dayah Ruhul Qur'ani Meulaboh</em></span></a><div class="menu-lain">${MENU.flatMap(([, it]) => it).filter(([k]) => !BAWAH.some(b => b[0] === k)).map(([k, t]) => `<a href="#/${k}" class="ml-it" data-x>${ikon(k)}<span>${t}</span></a>`).join('')}
+    <button class="ml-it ml-pasang" data-act="pasangApp" data-x>${ikon('unduh')}<span>Pasang aplikasi</span></button>
     <button class="ml-it" data-act="gantiTema" data-x><span class="ik-t">${ikon('bulan')}</span><span class="ik-g">${ikon('matahari')}</span><span class="ml-tema"></span></button>
     <button class="ml-it" data-act="keluarAkun" data-x>${ikon('keluar')}<span>${Store.mode === 'cloud' ? 'Keluar' : 'Mode contoh'}</span></button></div>`);
 };
@@ -260,6 +261,14 @@ Aksi.ayatBerikut = el => {
   const box = el.closest('.hero-ayat'); if (!box) return;
   box.classList.add('keluar');
   setTimeout(() => { const t = document.createElement('div'); t.innerHTML = UI.ayatHero(AYAT_DASH[UIState.ayatIdx], { ganti: true }); box.replaceWith(t.firstElementChild); }, 220);
+};
+Aksi.pasangApp = async () => {
+  if (Pasang.terpasang) return UI.toast('SIM-SDM sudah terpasang sebagai aplikasi');
+  if (Pasang.ev) { Pasang.ev.prompt(); const r = await Pasang.ev.userChoice; Pasang.ev = null; document.documentElement.classList.remove('bisa-pasang'); if (r.outcome === 'accepted') UI.toast('Aplikasi SIM-SDM dipasang'); return; }
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  UI.modal('Pasang aplikasi SIM-SDM', ios
+    ? '<p>Di Safari: ketuk tombol <b>Bagikan</b> (kotak dengan panah ke atas), lalu pilih <b>Tambah ke Layar Utama</b>.</p>'
+    : '<p>Di Chrome: ketuk menu <b>⋮</b> di kanan atas, lalu pilih <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>.</p><p class="small muted">Bila pilihan itu belum muncul, muat ulang halaman sekali lalu coba lagi.</p>');
 };
 Aksi.go = el => { location.hash = el.dataset.href; };
 Aksi.gantiTema = el => {

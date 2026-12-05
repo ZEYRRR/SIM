@@ -35,30 +35,42 @@
 <meta property="og:locale" content="id_ID">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://zeyrrr.github.io/SIM/og-image.jpg">
-<link rel="icon" href="assets/icon.png">
-<link rel="apple-touch-icon" href="assets/icon.png">
+<link rel="icon" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SIM-SDM">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>
+/* Aplikasi terpasang (PWA): simpan undangan pasang dari Chrome, daftarkan service worker. */
+window.Pasang = { ev: null, terpasang: matchMedia('(display-mode: standalone)').matches || navigator.standalone === true };
+addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); Pasang.ev = e; document.documentElement.classList.add('bisa-pasang'); });
+addEventListener('appinstalled', function () { Pasang.ev = null; Pasang.terpasang = true; document.documentElement.classList.remove('bisa-pasang'); });
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261205g">
+<link rel="stylesheet" href="style.css?v=20261205h">
 </head>
 <body>
 <div id="app"></div>
 <div id="toasts" aria-live="polite"></div>
 <noscript>SIM-SDM memerlukan JavaScript.</noscript>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
-<script src="js/config.js?v=20261205g"></script>
-<script src="js/hitung.js?v=20261205g"></script>
-<script src="js/store.js?v=20261205g"></script>
-<script src="js/ui.js?v=20261205g"></script>
-<script src="js/data-contoh.js?v=20261205g"></script>
-<script src="js/app.js?v=20261205g"></script>
-<script src="js/hal-dashboard.js?v=20261205g"></script>
-<script src="js/hal-sdm.js?v=20261205g"></script>
-<script src="js/hal-tugas.js?v=20261205g"></script>
-<script src="js/hal-sk.js?v=20261205g"></script>
-<script src="js/hal-lain.js?v=20261205g"></script>
-<script src="js/excel.js?v=20261205g"></script>
-<script src="js/cetak.js?v=20261205g"></script>
+<script src="js/config.js?v=20261205h"></script>
+<script src="js/hitung.js?v=20261205h"></script>
+<script src="js/store.js?v=20261205h"></script>
+<script src="js/ui.js?v=20261205h"></script>
+<script src="js/data-contoh.js?v=20261205h"></script>
+<script src="js/app.js?v=20261205h"></script>
+<script src="js/hal-dashboard.js?v=20261205h"></script>
+<script src="js/hal-sdm.js?v=20261205h"></script>
+<script src="js/hal-tugas.js?v=20261205h"></script>
+<script src="js/hal-sk.js?v=20261205h"></script>
+<script src="js/hal-lain.js?v=20261205h"></script>
+<script src="js/excel.js?v=20261205h"></script>
+<script src="js/cetak.js?v=20261205h"></script>
 </body>
 </html>
