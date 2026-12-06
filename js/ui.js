@@ -60,7 +60,7 @@ LAMBANG.dashboard = LAMBANG.ringkasan; LAMBANG.profil = LAMBANG.sdm;
 const lambang = k => { const s = LAMBANG[k]; if (!s) return '';
   return `<span class="hero-lmb lmb-${k}" aria-hidden="true"><svg viewBox="0 0 48 48">${s.replace(/<(path|rect|circle)(?![^>]*class="lb-sapu)/g, '<$1 pathLength="1"')}</svg></span>`; };
 
-/** Foto suasana dayah di kotak judul menu; menu lain memakai ornamen batik RQ. */
+/** Foto suasana dayah di kotak judul menu; menu lain memakai ornamen geometri. */
 const FOTO_HAL = { kesiapan: 'foto-saf.jpg', sdm: 'foto-santri.jpg', pemetaan: 'foto-madrasah.jpg', pendidikan: 'foto-kajian.jpg', kalender: 'foto-masjid.jpg' };
 const UI = {
   toast(pesan, jenis = 'ok') {

@@ -205,7 +205,7 @@ const App = {
     if (!this._lewatGulir) window.scrollTo({ top: 0 });
     this._lewatGulir = false;
   },
-  /** kaki setiap halaman: ornamen batik, nama lembaga, tanggal */
+  /** kaki setiap halaman: ornamen geometri, nama lembaga, tanggal */
   kolofon() {
     const t = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
     return `<footer class="hal-kaki"><span class="hk-orn" aria-hidden="true"></span><b>Dayah Ruhul Qur'ani Meulaboh</b><span>SIM-SDM · Sekretariat Jenderal · ${t}</span></footer>`;

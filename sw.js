@@ -1,8 +1,8 @@
 /* SIM-SDM — service worker.
    Berkas web: ambil dari jaringan dulu (pembaruan langsung terasa), simpan salinan untuk cadangan bila sinyal lemah.
    Data Supabase TIDAK pernah disimpan di sini. */
-const CACHE = 'simsdm-v1';
-const INTI = ['./', 'index.html', 'manifest.webmanifest', 'assets/icon-192.png', 'assets/icon-512.png', 'assets/logo-mark-gold.png', 'assets/batik.svg', 'assets/batik-ubin.svg'];
+const CACHE = 'simsdm-v2';
+const INTI = ['./', 'index.html', 'manifest.webmanifest', 'assets/icon-192.png', 'assets/icon-512.png', 'assets/logo-mark-gold.png', 'assets/ornamen.svg', 'assets/pola.svg'];
 const LUAR_BOLEH = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net'];
 
 self.addEventListener('install', e => {

@@ -577,7 +577,7 @@ code{font-family:var(--f-mono);font-size:.88em;background:rgba(69,43,38,.08);pad
 @media (min-width:760px){.hero .hero-ayat p.ha-ar{font-size:20px}}
 
 /* ---------- ornamen mandala ---------- */
-.ornamen{display:block;aspect-ratio:1;background:currentColor;-webkit-mask:url(assets/batik.svg) center/contain no-repeat;mask:url(assets/batik.svg) center/contain no-repeat;pointer-events:none}
+.ornamen{display:block;aspect-ratio:1;background:currentColor;-webkit-mask:url(assets/ornamen.svg) center/contain no-repeat;mask:url(assets/ornamen.svg) center/contain no-repeat;pointer-events:none}
 .hero .ornamen{width:190px;right:-55px;top:-55px;opacity:.2;animation:putar 160s linear infinite}
 .sapa .ornamen{width:230px;right:-60px;bottom:auto;top:-70px;opacity:.18;animation:putar 160s linear infinite}
 @media (min-width:760px){.hero .ornamen{width:240px;right:-60px;top:-70px}.sapa .ornamen{width:300px;top:-90px}}
@@ -595,7 +595,7 @@ code{font-family:var(--f-mono);font-size:.88em;background:rgba(69,43,38,.08);pad
   .utama{margin-left:256px}
 }
 .side-mandala{position:absolute;width:300px;aspect-ratio:1;left:-120px;bottom:-110px;background:var(--emas2);opacity:.07;pointer-events:none;
-  -webkit-mask:url(assets/batik.svg) center/contain no-repeat;mask:url(assets/batik.svg) center/contain no-repeat;animation:putar 200s linear infinite}
+  -webkit-mask:url(assets/ornamen.svg) center/contain no-repeat;mask:url(assets/ornamen.svg) center/contain no-repeat;animation:putar 200s linear infinite}
 .side>*{position:relative;z-index:1}.side>.side-mandala{position:absolute;z-index:0}
 .brand{padding:4px 8px 18px;margin-bottom:6px;border-bottom:0;position:relative}
 .brand::after{content:"";position:absolute;left:8px;right:8px;bottom:0;height:1px;background:linear-gradient(90deg,rgba(217,184,106,.5),rgba(217,184,106,0))}
@@ -837,7 +837,7 @@ code{font-family:var(--f-mono);font-size:.88em;background:rgba(69,43,38,.08);pad
 .masuk-kartu{position:relative;overflow:hidden}
 .masuk-kartu::before{content:"";position:absolute;left:24px;right:24px;top:0;height:2px;border-radius:0 0 2px 2px;background:linear-gradient(90deg,transparent,var(--emas2),transparent)}
 .masuk-kartu::after{content:"";position:absolute;width:220px;aspect-ratio:1;right:-90px;top:-90px;background:var(--emas);opacity:.07;pointer-events:none;
-  -webkit-mask:url(assets/batik.svg) center/contain no-repeat;mask:url(assets/batik.svg) center/contain no-repeat;animation:putar 160s linear infinite}
+  -webkit-mask:url(assets/ornamen.svg) center/contain no-repeat;mask:url(assets/ornamen.svg) center/contain no-repeat;animation:putar 160s linear infinite}
 .masuk-kartu>*{position:relative;z-index:1}
 .m-btn{position:relative;overflow:hidden}
 .m-btn::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.22) 50%,transparent 70%);background-size:250% 100%;background-position:120% 0;transition:background-position .8s var(--lentur)}
@@ -871,7 +871,7 @@ code{font-family:var(--f-mono);font-size:.88em;background:rgba(69,43,38,.08);pad
 .intro{position:fixed;inset:0;z-index:200;display:grid;place-items:center;overflow:hidden;color:var(--emas2)}
 .in-latar{position:absolute;inset:0;background:radial-gradient(80% 60% at 50% 40%,#5B3A31 0%,var(--cocoa) 45%,#2A1915 100%);transition:opacity .6s ease .45s}
 .in-mandala{position:absolute;width:min(130vw,760px);aspect-ratio:1;left:50%;top:50%;translate:-50% -50%;background:var(--emas2);opacity:0;
-  -webkit-mask:url(assets/batik.svg) center/contain no-repeat;mask:url(assets/batik.svg) center/contain no-repeat;
+  -webkit-mask:url(assets/ornamen.svg) center/contain no-repeat;mask:url(assets/ornamen.svg) center/contain no-repeat;
   animation:inMandala 2.2s var(--lentur) both,putar 60s linear infinite;transition:opacity .5s}
 .in-cahaya{position:absolute;width:420px;height:420px;left:50%;top:50%;translate:-50% -55%;border-radius:50%;
   background:radial-gradient(circle,rgba(255,215,130,.35),rgba(217,184,106,.08) 45%,transparent 70%);opacity:0;animation:inCahaya 1.6s ease .3s both;transition:opacity .4s}
@@ -919,7 +919,7 @@ code{font-family:var(--f-mono);font-size:.88em;background:rgba(69,43,38,.08);pad
   background:linear-gradient(150deg,rgba(232,201,121,.20),rgba(232,201,121,.05) 55%,rgba(0,0,0,.12));border:1px solid rgba(217,184,106,.28);
   box-shadow:0 14px 30px -18px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,240,200,.12);transition:transform .35s var(--lentur),border-color .3s}
 .sj::before{content:"";position:absolute;right:-46px;top:-46px;width:130px;height:130px;background:var(--emas2);opacity:.16;
-  -webkit-mask:url(assets/batik.svg) center/contain no-repeat;mask:url(assets/batik.svg) center/contain no-repeat;animation:putar 80s linear infinite;pointer-events:none}
+  -webkit-mask:url(assets/ornamen.svg) center/contain no-repeat;mask:url(assets/ornamen.svg) center/contain no-repeat;animation:putar 80s linear infinite;pointer-events:none}
 .sj::after{content:"";position:absolute;left:14px;right:14px;top:0;height:2px;border-radius:0 0 3px 3px;background:linear-gradient(90deg,transparent,#E8C979,transparent)}
 .sj:hover{transform:translateY(-2px);border-color:rgba(217,184,106,.5)}
 .sj-ava{position:relative;flex:none;border-radius:50%;padding:2px;background:linear-gradient(140deg,#F3DA94,#B8923A 60%,#7A5A14)}
@@ -1131,7 +1131,7 @@ code{font-family:var(--f-mono);font-size:.88em;background:rgba(69,43,38,.08);pad
 body{background:radial-gradient(70% 45% at 100% 0,rgba(184,146,58,.16),transparent 65%),radial-gradient(60% 40% at 0 100%,rgba(69,43,38,.07),transparent 60%),var(--bg);background-attachment:fixed}
 .utama{position:relative;isolation:isolate}
 .utama::before{content:"";position:fixed;right:-160px;bottom:-160px;width:560px;aspect-ratio:1;z-index:-1;pointer-events:none;background:var(--emas);opacity:.07;
-  -webkit-mask:url(assets/batik.svg) center/contain no-repeat;mask:url(assets/batik.svg) center/contain no-repeat;animation:putar 240s linear infinite}
+  -webkit-mask:url(assets/ornamen.svg) center/contain no-repeat;mask:url(assets/ornamen.svg) center/contain no-repeat;animation:putar 240s linear infinite}
 @media (max-width:999px){.utama::before{width:360px;right:-120px;bottom:-60px}}
 [data-tema=gelap] .utama::before{background:var(--emas2);opacity:.05}
 /* judul kartu: garis bawah dengan aksen emas */
@@ -1183,7 +1183,7 @@ body{background:radial-gradient(70% 45% at 100% 0,rgba(184,146,58,.16),transpare
   background:linear-gradient(180deg,var(--kartu),var(--kartu)) padding-box;transition:transform .25s var(--lentur),box-shadow .25s}
 .sk-k::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--sc)}
 .sk-k::after{content:"";position:absolute;right:-60px;bottom:-60px;width:200px;aspect-ratio:1;pointer-events:none;background:var(--emas);opacity:.06;
-  -webkit-mask:url(assets/batik.svg) center/contain no-repeat;mask:url(assets/batik.svg) center/contain no-repeat}
+  -webkit-mask:url(assets/ornamen.svg) center/contain no-repeat;mask:url(assets/ornamen.svg) center/contain no-repeat}
 .sk-k:hover{transform:translateY(-2px);box-shadow:0 16px 32px -20px rgba(69,43,38,.6)}
 .sk-k.st-draf{--sc:var(--warn)}.sk-k.st-batal{--sc:var(--bad)}.sk-k.st-arsip{--sc:var(--info)}
 .sk-k.st-batal{opacity:.85}
@@ -1252,7 +1252,7 @@ body{background:radial-gradient(70% 45% at 100% 0,rgba(184,146,58,.16),transpare
 /* =====================================================================
    FOTO DAYAH & ORNAMEN BATIK RQ
    ===================================================================== */
-/* ornamen batik (dari motif baju batik Ruhul Qur'ani): lebar, simetris, tidak berputar */
+/* ornamen geometri Islam (bintang Rub el Hizb) */
 .ornamen{aspect-ratio:1000/660}
 .hero>.ornamen,.hero .ornamen{width:300px;right:-36px;top:-26px;opacity:.15;animation:batikNafas 9s ease-in-out infinite alternate}
 @media (min-width:760px){.hero>.ornamen,.hero .ornamen{width:400px;right:-40px;top:-40px}}
@@ -1334,7 +1334,7 @@ body{background:radial-gradient(70% 45% at 100% 0,rgba(184,146,58,.16),transpare
 .hal-kaki{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;margin:40px 0 4px;padding-top:22px;text-align:center;color:var(--muted)}
 .hal-kaki::before{content:"";position:absolute;top:0;left:50%;width:min(460px,80%);height:1px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,var(--emas),transparent)}
 .hk-orn{width:110px;aspect-ratio:1000/660;margin-bottom:6px;background:var(--emas);opacity:.45;
-  -webkit-mask:url(assets/batik.svg) center/contain no-repeat;mask:url(assets/batik.svg) center/contain no-repeat}
+  -webkit-mask:url(assets/ornamen.svg) center/contain no-repeat;mask:url(assets/ornamen.svg) center/contain no-repeat}
 .hal-kaki b{font-family:var(--f-judul);font-weight:400;font-size:18px;color:var(--ink)}
 .hal-kaki>span:last-child{font-family:var(--f-mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase}
 
@@ -1348,22 +1348,22 @@ body{background:radial-gradient(70% 45% at 100% 0,rgba(184,146,58,.16),transpare
 .ml-tema::after{content:"Mode gelap"}[data-tema=gelap] .ml-tema::after{content:"Mode terang"}
 
 /* =====================================================================
-   LATAR HALAMAN — pola batik RQ berulang, tekstur kertas, gradasi
+   LATAR HALAMAN — pola bintang & salib geometri Islam, tekstur kertas, gradasi
    ===================================================================== */
 body{background:
   radial-gradient(60% 38% at 100% 0,rgba(184,146,58,.22),transparent 70%),
   radial-gradient(55% 40% at 0 35%,rgba(255,248,225,.55),transparent 70%),
   radial-gradient(70% 45% at 100% 100%,rgba(140,96,52,.14),transparent 70%),
   linear-gradient(180deg,#F5E8BC 0%,#F1E0AA 55%,#EDD9A0 100%);background-attachment:fixed}
-/* pola batik memenuhi halaman, sangat samar, menipis ke tengah agar isi tetap tenang */
+/* pola geometri memenuhi halaman, sangat samar, menipis ke tengah agar isi tetap tenang */
 .utama::before{content:"";position:fixed;inset:0;left:0;right:0;top:0;bottom:0;width:auto;aspect-ratio:auto;z-index:-1;pointer-events:none;
   background:var(--emas);opacity:.11;animation:none;
-  -webkit-mask:url(assets/batik-ubin.svg) 0 0/360px auto repeat,radial-gradient(75% 65% at 50% 45%,rgba(0,0,0,.5),#000 100%);
+  -webkit-mask:url(assets/pola.svg) 0 0/92px repeat,radial-gradient(75% 65% at 50% 45%,rgba(0,0,0,.5),#000 100%);
   -webkit-mask-composite:source-in;
-  mask:url(assets/batik-ubin.svg) 0 0/360px auto repeat,radial-gradient(75% 65% at 50% 45%,rgba(0,0,0,.5),#000 100%);
+  mask:url(assets/pola.svg) 0 0/92px repeat,radial-gradient(75% 65% at 50% 45%,rgba(0,0,0,.5),#000 100%);
   mask-composite:intersect}
 @media (min-width:1000px){.utama::before{left:248px}}
-@media (max-width:999px){.utama::before{width:auto;right:0;bottom:0;-webkit-mask-size:260px auto,100% 100%;mask-size:260px auto,100% 100%}}
+@media (max-width:999px){.utama::before{width:auto;right:0;bottom:0;-webkit-mask-size:78px,100% 100%;mask-size:78px,100% 100%}}
 /* butir halus seperti kertas */
 .utama::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.35;mix-blend-mode:multiply;
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .32 0 0 0 0 .2 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
@@ -1378,3 +1378,20 @@ body{background:
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
 .vt-tema::view-transition-new(root){z-index:2}
 .vt-tema::view-transition-old(root){z-index:1}
+
+/* =====================================================================
+   ORNAMEN GEOMETRI (pengganti batik): rosette bundar berputar pelan
+   ===================================================================== */
+.ornamen,.side-mandala,.side>.side-mandala,.masuk-kartu::after,.in-mandala,.sk-k::after,.hk-orn{aspect-ratio:1}
+.hero>.ornamen,.hero .ornamen{width:230px;right:-60px;top:-70px;opacity:.16;animation:putar 140s linear infinite}
+@media (min-width:760px){.hero>.ornamen,.hero .ornamen{width:300px;right:-70px;top:-100px}}
+#isi.masuk .hero.ms>.ornamen{animation:ornMasuk 1.4s var(--lentur) .3s both,putar 140s linear 1.7s infinite}
+@keyframes ornMasuk{from{transform:rotate(-40deg) scale(.85);opacity:0}to{transform:none;opacity:.16}}
+.masuk-visual>.ornamen{width:440px;right:-150px;top:-130px;animation:putar 160s linear infinite}
+.side-mandala,.side>.side-mandala{width:280px;left:-110px;bottom:-100px;opacity:.06;animation:putar 200s linear infinite}
+.masuk-kartu::after{width:220px;right:-90px;top:-90px;animation:putar 160s linear infinite}
+.in-mandala{animation:inMandala 2.2s var(--lentur) both,putar 60s linear infinite}
+.sk-k::after{width:180px;right:-60px;bottom:-60px}
+.hk-orn{width:54px;opacity:.55}
+.utama::before{opacity:.09}
+[data-tema=gelap] .utama::before{opacity:.05}
