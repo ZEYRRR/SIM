@@ -1373,3 +1373,8 @@ body{background:
 [data-tema=gelap] .utama::after{mix-blend-mode:screen;opacity:.12}
 /* aplikasi terpasang: sembunyikan tombol pasang bila sudah jadi aplikasi */
 @media (display-mode: standalone){.ml-pasang{display:none!important}}
+
+/* ganti terang/gelap: lingkaran warna baru memancar dari tombol */
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+.vt-tema::view-transition-new(root){z-index:2}
+.vt-tema::view-transition-old(root){z-index:1}

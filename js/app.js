@@ -271,13 +271,30 @@ Aksi.pasangApp = async () => {
     : '<p>Di Chrome: ketuk menu <b>⋮</b> di kanan atas, lalu pilih <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>.</p><p class="small muted">Bila pilihan itu belum muncul, muat ulang halaman sekali lalu coba lagi.</p>');
 };
 Aksi.go = el => { location.hash = el.dataset.href; };
+/** Ganti terang/gelap: warna baru memancar melingkar dari tombol yang diketuk hingga memenuhi layar. */
 Aksi.gantiTema = el => {
   const p = el.dataset.tema !== undefined ? el.dataset.tema : (Tema.aktif() === 'gelap' ? 'terang' : 'gelap');
-  document.documentElement.classList.add('ganti-tema');
-  Tema.atur(p);
-  setTimeout(() => document.documentElement.classList.remove('ganti-tema'), 450);
-  $$('.lentera').forEach(t => { t.outerHTML = UI.tombolTema(); });
-  $$('[data-tema-pilih]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tema === Tema.pilihan())));
+  const ubah = () => {
+    Tema.atur(p);
+    $$('.lentera').forEach(t => { t.outerHTML = UI.tombolTema(); });
+    $$('[data-tema-pilih]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tema === Tema.pilihan())));
+  };
+  const html = document.documentElement;
+  const sebelum = html.getAttribute('data-tema');
+  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    html.classList.add('ganti-tema'); ubah(); setTimeout(() => html.classList.remove('ganti-tema'), 450); return;
+  }
+  const r = el.getBoundingClientRect();
+  const x = r.width ? r.left + r.width / 2 : innerWidth / 2, y = r.height ? r.top + r.height / 2 : innerHeight / 2;
+  const jari = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  html.classList.add('vt-tema');
+  const vt = document.startViewTransition(ubah);
+  vt.ready.then(() => {
+    if (html.getAttribute('data-tema') === sebelum) return; // pilihan sama: tidak ada yang berubah
+    html.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${jari}px at ${x}px ${y}px)`] },
+      { duration: 900, easing: 'cubic-bezier(.65,0,.25,1)', pseudoElement: '::view-transition-new(root)' });
+  }).catch(() => { });
+  vt.finished.finally(() => html.classList.remove('vt-tema'));
 };
 
 document.addEventListener('click', e => {
