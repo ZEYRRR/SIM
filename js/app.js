@@ -271,7 +271,33 @@ Aksi.pasangApp = async () => {
     : '<p>Di Chrome: ketuk menu <b>⋮</b> di kanan atas, lalu pilih <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>.</p><p class="small muted">Bila pilihan itu belum muncul, muat ulang halaman sekali lalu coba lagi.</p>');
 };
 Aksi.go = el => { location.hash = el.dataset.href; };
-/** Ganti terang/gelap: warna baru memancar melingkar dari tombol yang diketuk hingga memenuhi layar. */
+/** Bentuk genangan air yang menjalar: tepi bergelombang tidak beraturan, makin lama makin tenang. */
+function bentukAir(x, y, jari, n = 15) {
+  const N = 30, f = [], acak = [Math.random() * 6.3, Math.random() * 6.3, Math.random() * 6.3, Math.random() * 6.3];
+  const arah = Math.random() * 6.3; // air lebih cepat mengalir ke satu arah
+  for (let k = 0; k <= n; k++) {
+    const t = k / n, e = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; // pelan-cepat-pelan
+    const R = jari * 1.45 * e + 2, gel = (1 - t) * .9 + .06;
+    const P = [];
+    for (let i = 0; i < N; i++) {
+      const a = i / N * Math.PI * 2;
+      const w = .22 * Math.sin(2 * a + acak[0] + t * 2.2) + .16 * Math.sin(3 * a + acak[1] - t * 3.1)
+        + .10 * Math.sin(5 * a + acak[2] + t * 4.4) + .06 * Math.sin(8 * a + acak[3] - t * 6) + .18 * Math.cos(a - arah);
+      const r = Math.max(0, R * (1 + gel * w));
+      P.push([x + Math.cos(a) * r, y + Math.sin(a) * r]);
+    }
+    // kurva halus (Catmull-Rom → Bézier) agar tepinya mengalir, bukan bersudut
+    const p = i => P[(i + N) % N], r1 = v => v.toFixed(1);
+    let d = `M${r1(P[0][0])} ${r1(P[0][1])}`;
+    for (let i = 0; i < N; i++) {
+      const a0 = p(i - 1), a1 = p(i), a2 = p(i + 1), a3 = p(i + 2);
+      d += `C${r1(a1[0] + (a2[0] - a0[0]) / 6)} ${r1(a1[1] + (a2[1] - a0[1]) / 6)} ${r1(a2[0] - (a3[0] - a1[0]) / 6)} ${r1(a2[1] - (a3[1] - a1[1]) / 6)} ${r1(a2[0])} ${r1(a2[1])}`;
+    }
+    f.push({ clipPath: `path('${d}Z')` });
+  }
+  return f;
+}
+/** Ganti terang/gelap: warna baru menjalar seperti air dari tombol yang diketuk hingga memenuhi layar. */
 Aksi.gantiTema = el => {
   const p = el.dataset.tema !== undefined ? el.dataset.tema : (Tema.aktif() === 'gelap' ? 'terang' : 'gelap');
   const ubah = () => {
@@ -291,8 +317,7 @@ Aksi.gantiTema = el => {
   const vt = document.startViewTransition(ubah);
   vt.ready.then(() => {
     if (html.getAttribute('data-tema') === sebelum) return; // pilihan sama: tidak ada yang berubah
-    html.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${jari}px at ${x}px ${y}px)`] },
-      { duration: 900, easing: 'cubic-bezier(.65,0,.25,1)', pseudoElement: '::view-transition-new(root)' });
+    html.animate(bentukAir(x, y, jari), { duration: 1300, easing: 'linear', pseudoElement: '::view-transition-new(root)' });
   }).catch(() => { });
   vt.finished.finally(() => html.classList.remove('vt-tema'));
 };
