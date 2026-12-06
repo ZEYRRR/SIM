@@ -1395,3 +1395,43 @@ body{background:
 .hk-orn{width:54px;opacity:.55}
 .utama::before{opacity:.09}
 [data-tema=gelap] .utama::before{opacity:.05}
+
+/* =====================================================================
+   ELEMEN HIAS v4 — medali, roset 12, hiasan sudut, lentera, pita, lengkung mihrab
+   (semua digambar sendiri sebagai SVG satu warna; warnanya mengikuti tema lewat mask)
+   ===================================================================== */
+.ornamen{-webkit-mask-image:url(assets/medali.svg);mask-image:url(assets/medali.svg)}
+.hero>.ornamen,.hero .ornamen{opacity:.2}
+@keyframes ornMasuk{from{transform:rotate(-40deg) scale(.85);opacity:0}to{transform:none;opacity:.2}}
+.in-mandala{-webkit-mask-image:url(assets/medali-cincin.svg);mask-image:url(assets/medali-cincin.svg)}
+.side-mandala,.side>.side-mandala,.sk-k::after,.hk-orn{-webkit-mask-image:url(assets/roset.svg);mask-image:url(assets/roset.svg)}
+.hk-orn{width:46px;opacity:.6}
+
+/* halaman kosong: lentera kecil di atas tulisan */
+.kosong .ornamen{position:relative;left:auto;top:auto;transform:none;display:block;margin:0 auto 10px;width:46px;aspect-ratio:100/162;opacity:.45;color:var(--emas);
+  -webkit-mask-image:url(assets/lentera.svg);mask-image:url(assets/lentera.svg);animation:lenteraAyun 4s ease-in-out infinite alternate;transform-origin:50% 0}
+@keyframes lenteraAyun{from{rotate:-4deg}to{rotate:4deg}}
+
+/* pita hias di kaki halaman */
+.hal-kaki::before{top:-9px;height:18px;opacity:.7;background:var(--emas);
+  -webkit-mask:url(assets/pita.svg) 0 0/45px 18px repeat-x,linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);-webkit-mask-composite:source-in;
+  mask:url(assets/pita.svg) 0 0/45px 18px repeat-x,linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask-composite:intersect}
+
+/* hiasan sudut: kartu masuk & kop SK */
+.masuk-kartu::after{width:96px;right:8px;top:8px;opacity:.5;animation:none;transform:scaleX(-1);
+  -webkit-mask-image:url(assets/sudut.svg);mask-image:url(assets/sudut.svg)}
+.skv-kop::after{content:"";position:absolute;right:6px;bottom:6px;width:84px;aspect-ratio:1;background:var(--emas);opacity:.45;pointer-events:none;transform:rotate(180deg);
+  -webkit-mask:url(assets/sudut.svg) center/contain no-repeat;mask:url(assets/sudut.svg) center/contain no-repeat}
+.skv-kop>*{position:relative;z-index:1}
+
+/* foto di kotak judul: tampil lewat tiga jendela lengkung mihrab (laptop/tablet) */
+@media (min-width:760px){
+  .hero-foto{width:min(46%,380px);right:22px;opacity:.85;filter:saturate(.85) sepia(.15) brightness(.95);
+    -webkit-mask:url(assets/mihrab.svg) right bottom/contain no-repeat;mask:url(assets/mihrab.svg) right bottom/contain no-repeat;animation:none}
+  .hero-foto::after{content:"";position:absolute;inset:0;background:var(--emas2);
+    -webkit-mask:url(assets/mihrab-garis.svg) right bottom/contain no-repeat;mask:url(assets/mihrab-garis.svg) right bottom/contain no-repeat}
+  .hero.ada-foto .hero-isi{padding-right:min(46%,380px)}
+  .hero.ada-foto .hero-aksi{position:relative;z-index:2}
+  [data-tema=gelap] .hero-foto{opacity:.7}
+  .hero.ada-foto .hero-ayat{position:relative;z-index:2;background:rgba(42,26,22,.82);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+}
