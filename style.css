@@ -1435,3 +1435,48 @@ body{background:
   [data-tema=gelap] .hero-foto{opacity:.7}
   .hero.ada-foto .hero-ayat{position:relative;z-index:2;background:rgba(42,26,22,.82);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 }
+
+/* =====================================================================
+   LAPTOP: MENU "REVEAL" — halaman mundur, menu di belakangnya tampil
+   ===================================================================== */
+.tirai-btn,.tirai-bayang{display:none}
+@media (min-width:1000px){
+  #app>.side,.side{z-index:1}
+  #app::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(70% 60% at 30% 40%,#5A3A31,transparent 70%),linear-gradient(185deg,#3E2621,#24160F)}
+  [data-tema=gelap] #app::before{background:radial-gradient(70% 60% at 30% 40%,#3A241F,transparent 70%),linear-gradient(185deg,#1E1310,#110A08)}
+  #app>.side,.side{background:transparent!important;box-shadow:none}
+  .utama{margin-left:0!important;position:relative;z-index:3;background:inherit;background-attachment:fixed;background-color:var(--bg);min-height:100vh;
+    transition:transform .7s cubic-bezier(.76,0,.24,1),clip-path .7s cubic-bezier(.76,0,.24,1)}
+  .utama::before,.utama::after{left:0!important}
+  .jalur{left:0}
+  #toasts{left:50%}
+  .menu-buka .utama{transform:translateX(304px) scale(.86);cursor:pointer;user-select:none}
+  .menu-buka .utama *{pointer-events:none}
+
+  /* bayangan kartu (di luar potongan, jadi elemen terpisah) */
+  .tirai-bayang{display:block;position:fixed;inset:0;z-index:2;border-radius:26px;pointer-events:none;transform-origin:0 50%;opacity:0;
+    box-shadow:0 40px 90px -20px rgba(20,10,8,.65),0 0 0 1px rgba(217,184,106,.35);
+    transition:transform .7s cubic-bezier(.76,0,.24,1),opacity .5s}
+  .menu-buka .tirai-bayang{transform:translateX(304px) scale(.86);opacity:1}
+
+  /* isi menu masuk berurutan dari kiri */
+  .side .sj,.side .nav-g,.side .nav,.side .side-kaki{opacity:0;transform:translateX(-22px);transition:opacity .3s,transform .3s}
+  .menu-buka .side .sj,.menu-buka .side .nav-g,.menu-buka .side .nav,.menu-buka .side .side-kaki{opacity:1;transform:none;
+    transition:opacity .45s ease calc(var(--i,0) * 28ms + 180ms),transform .55s cubic-bezier(.2,.8,.2,1) calc(var(--i,0) * 28ms + 180ms)}
+  .side .nav[aria-current]::before{transition:none}
+
+  /* tombol Menu (kiri atas) */
+  .tirai-btn{display:inline-flex;align-items:center;gap:8px;position:fixed;top:14px;left:16px;z-index:45;height:40px;padding:0 15px 0 12px;border-radius:999px;
+    border:1px solid rgba(217,184,106,.45);background:linear-gradient(180deg,#5A3A31,var(--cocoa));color:#F3E4B2;cursor:pointer;
+    font:600 13px/1 var(--f-isi);letter-spacing:.02em;box-shadow:0 10px 24px -10px rgba(40,22,18,.7);transition:transform .25s,box-shadow .25s}
+  .tirai-btn svg{width:18px;height:18px;fill:none;stroke:var(--emas2);stroke-width:2;stroke-linecap:round;transition:transform .3s}
+  .tirai-btn:hover{transform:translateY(-1px);box-shadow:0 14px 28px -10px rgba(40,22,18,.8)}
+  .tirai-btn:hover svg path{stroke-dasharray:16;animation:garisMenu .6s ease}
+  @keyframes garisMenu{from{stroke-dashoffset:16}to{stroke-dashoffset:0}}
+  .utama>.pita,.utama>.pita-uji{padding-left:110px;padding-right:110px}
+  #isi{padding-top:70px}
+  .utama>.pita~#isi,.utama>.pita-uji~#isi{padding-top:28px}
+}
+@media (min-width:1000px) and (prefers-reduced-motion:reduce){
+  .utama,.tirai-bayang{transition-duration:.01s}
+}
