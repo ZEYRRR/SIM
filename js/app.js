@@ -181,8 +181,7 @@ const App = {
             <button class="sk-keluar" data-act="keluarAkun" aria-label="Keluar" title="Keluar">${ikon('keluar')}</button></div>
         </div></aside>
       <div class="utama">${Store.mode === 'contoh' ? `<div class="pita">Mode pengembangan lokal (tidak tampil di web resmi).</div>` : ''}${modeUji() ? `<a class="pita-uji" href="#/pengaturan"><b>Mode uji coba</b> · data boleh dihapus · matikan di Pengaturan sebelum dipakai resmi</a>` : ''}
-        <i class="jalur" aria-hidden="true"></i><button class="tirai-btn" data-act="alihMenu" aria-label="Buka menu" title="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h16"/></svg><span>Menu</span></button><main id="isi" tabindex="-1"></main></div>
-      <i class="tirai-bayang" aria-hidden="true"></i>
+        <i class="jalur" aria-hidden="true"></i><main id="isi" tabindex="-1"></main></div>
       <nav class="bnav"><svg class="bn-gel" aria-hidden="true"><defs><linearGradient id="gelGaris" x1="0" x2="1"><stop offset="0" stop-color="#D9B86A" stop-opacity="0"/><stop offset=".08" stop-color="#E8C979"/><stop offset=".92" stop-color="#E8C979"/><stop offset="1" stop-color="#D9B86A" stop-opacity="0"/></linearGradient><linearGradient id="gelIsi" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#E8C979" stop-opacity=".26"/><stop offset="1" stop-color="#E8C979" stop-opacity="0"/></linearGradient></defs><path class="gel-isi" fill="url(#gelIsi)"/><path class="gel-garis" fill="none" stroke="url(#gelGaris)"/></svg>${BAWAH.map(([k, t]) => `<a class="bn" href="#/${k}" data-nav="${k}"><span class="bn-ik">${ikon(k)}</span><span>${t}</span></a>`).join('')}<button class="bn" data-act="menuLain" data-nav="lainnya"><span class="bn-ik">${ikon('lainnya')}</span><span>Lainnya</span></button></nav>`;
   },
   route() {
@@ -335,13 +334,10 @@ document.addEventListener('change', e => {
   const f = Aksi[el.dataset.ubah]; if (f) Promise.resolve(f(el, e)).catch(err => UI.toast(err.message || String(err), 'bahaya'));
 });
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { const m = $$('.modal-bg').pop(); if (m) m.click(); else if (Tirai.terbuka) Tirai.tutup(); }
+  if (e.key === 'Escape') { const m = $$('.modal-bg').pop(); if (m) m.click(); }
   if (e.key === 'Enter' && e.target.matches('[data-act][role="button"], tr[data-act]')) e.target.click();
 });
-window.addEventListener('hashchange', () => {
-  App.route();
-  if (Tirai.terbuka) { window.scrollTo({ top: 0, behavior: 'instant' }); Tirai.segar(); setTimeout(() => Tirai.tutup(), 320); } // halaman baru terlihat dulu di kartu, lalu maju
-});
+window.addEventListener('hashchange', () => App.route());
 
 /** HP/tablet: garis emas bercahaya di bilah bawah yang naik membentuk gundukan di tab aktif dan meluncur saat pindah. */
 const Gelombang = {
@@ -383,41 +379,6 @@ document.addEventListener('pointerdown', e => {
   $$('.bnav .bn').forEach(x => x.toggleAttribute('aria-current', x === b)); Gelombang.ke();
 });
 
-/** Laptop: menu "reveal" — halaman mundur ke kanan seperti kartu, menu di belakangnya tampil. */
-const Tirai = {
-  terbuka: false,
-  lebar: () => matchMedia('(min-width:1000px)').matches,
-  segar() {
-    const u = $('.utama'); if (!u) return;
-    const y = scrollY, h = innerHeight; // bawah memakai % agar tetap benar walau tinggi halaman berubah
-    u.style.transformOrigin = `0px ${y + h / 2}px`;
-    u.style.clipPath = `inset(${y}px 0 calc(100% - ${y + h}px) 0 round ${this.terbuka ? 26 : 0}px)`;
-  },
-  buka() {
-    const u = $('.utama'); if (!u || !this.lebar() || this.terbuka) return;
-    clearTimeout(this._t);
-    $$('.side .sj, .side .nav-g, .side .nav, .side .side-kaki').forEach((el, i) => el.style.setProperty('--i', i));
-    this.segar(); void u.offsetWidth;
-    this.terbuka = true; this.segar();
-    document.documentElement.classList.add('menu-buka');
-    const b = $('.tirai-btn'); if (b) b.setAttribute('aria-expanded', 'true');
-    setTimeout(() => { const a = $('.side .nav[aria-current]') || $('.side .nav'); if (a) a.focus({ preventScroll: true }); }, 450);
-  },
-  tutup() {
-    const u = $('.utama'); if (!u || !this.terbuka) return;
-    this.terbuka = false; this.segar();
-    document.documentElement.classList.remove('menu-buka');
-    const b = $('.tirai-btn'); if (b) b.setAttribute('aria-expanded', 'false');
-    this._t = setTimeout(() => { if (!this.terbuka) { u.style.clipPath = ''; u.style.transformOrigin = ''; } }, 700);
-  },
-};
-Aksi.alihMenu = () => Tirai.terbuka ? Tirai.tutup() : Tirai.buka();
-// saat terbuka: ketuk halaman = tutup; gulir dikunci
-document.addEventListener('click', e => {
-  if (Tirai.terbuka && e.target.closest('.utama')) { e.preventDefault(); e.stopPropagation(); Tirai.tutup(); }
-}, true);
-['wheel', 'touchmove'].forEach(t => document.addEventListener(t, e => { if (Tirai.terbuka && !e.target.closest('.side')) e.preventDefault(); }, { passive: false }));
-addEventListener('resize', () => { if (Tirai.terbuka && !Tirai.lebar()) Tirai.tutup(); });
 window.addEventListener('DOMContentLoaded', () => App.mulai());
 
 /** simpan + segarkan + toast; dipakai banyak halaman */
