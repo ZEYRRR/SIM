@@ -200,7 +200,7 @@ const DataContoh = {
         const f = Math.max(0.35, (1 / arah[s.id]) * (1 - Math.min(mundur, 14) * 0.03) + (r() - .5) * 0.08);
         const total = n.total * (mundur <= 2 ? f : f) , jp = n.jp * f;
         data[s.id] = { total: bulat(total, 1), jp: Math.round(jp), tingkat: null }; });
-      Object.values(data).forEach(v => { v.tingkat = v.total >= A.batas.paripurna ? 'Paripurna' : v.total >= A.batas.utama ? 'Utama' : v.total >= A.batas.madya ? 'Madya' : 'Pratama'; });
+      Object.values(data).forEach(v => { const b = A.batas; v.tingkat = v.total >= b.a ? 'A' : v.total >= b.b ? 'B' : v.total >= b.c ? 'C' : v.total >= b.d ? 'D' : 'E'; });
       arsip.push({ id: k, sem: sm.nama, terkunci: true, tanggal: sm.selesai, data, contoh: true });
     });
 
@@ -233,9 +233,9 @@ const Keputusan = {
       k('Sudah diputuskan', 'Tanpa penilaian bulanan & rapor nilai', 'Tidak ada nilai bulanan, rapor nilai, indikator nilai, daftar panggil, dan evaluasi semester.', 'setuju'),
       k('Sudah diputuskan', 'Tanpa absensi kehadiran', 'Tidak ada absensi mingguan, absensi kegiatan, maupun petugas absensi.', 'setuju'),
       k('Sudah diputuskan', 'Akses hanya Sekjen', 'Tidak ada peran Pimpinan, Kepala Unit, atau Petugas. Pimpinan menerima dokumen cetak.', 'setuju'),
-      k('Sudah diputuskan', 'Istilah mandat/amanah', 'Tingkat Pratama · Madya · Utama · Paripurna.', 'setuju'),
+      k('Sudah diputuskan', 'Istilah mandat/amanah', 'Predikat mandat A · B · C · D · E (A tertinggi).', 'setuju'),
       k('Mandat & amanah', 'Rumus mandat final', 'Bobot jabatan vs jam mengajar; apakah dipisah JP & Amanah (opsi a/b/c di Peta Mandat).'),
-      k('Mandat & amanah', 'Batas tingkat & bobot piket', 'Batas Pratama/Madya/Utama/Paripurna dan bobot piket (usulan 8).'),
+      k('Mandat & amanah', 'Batas predikat & bobot piket', 'Batas predikat A/B/C/D/E dan bobot piket (usulan 8).'),
       k('Mandat & amanah', 'Mandat tenaga jam kerja tetap', 'Cara mengukur mandat tenaga kepengasuhan, kependidikan, dan Badan Usaha (jam kerja/shift).'),
       k('Mandat & amanah', 'Catatan disiplin sebagai syarat amanah', 'Apakah catatan disiplin menjadi syarat kesiapan amanah.'),
       k('Struktur SDM', 'Jenjang pangkat resmi dayah', 'Apakah dayah punya jenjang pangkat resmi beserta syarat tiap jenjang.'),

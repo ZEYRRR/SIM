@@ -174,18 +174,18 @@ const UI = {
   },
   namaLink(id) { const s = Hitung.sdm(id); return s ? `<a class="nmlink" href="#/profil/${s.id}">${esc(s.nama)}</a>` : '–'; },
   pil(t, k = '') { return `<span class="pil ${k}">${esc(t)}</span>`; },
-  tingkat(t) { return `<span class="tk tk-${String(t).toLowerCase()}">${t}</span>`; },
+  tingkat(t) { return `<span class="tk tk-${String(t).toLowerCase()}" title="Predikat mandat ${t}${KET_PREDIKAT[t] ? ' · ' + KET_PREDIKAT[t] : ''}">${t}</span>`; },
   kosong(t, aksi = '') { return `<div class="kosong">${UI.ornamen()}<p>${t}</p>${aksi}</div>`; },
   waLink(hp) { if (!hp) return '–'; let n = String(hp).replace(/\D/g, ''); if (n.startsWith('0')) n = '62' + n.slice(1); return `<a href="https://wa.me/${n}" target="_blank" rel="noopener">${ikon('wa', 'kecil')} ${esc(hp)}</a>`; },
 
   /* ---------- grafik ---------- */
   batang(m, maks, { tipis } = {}) {
-    const B = Hitung.A.batas; maks = Math.max(maks, B.paripurna * 1.1);
+    const B = Hitung.A.batas; maks = Math.max(maks, B.a * 1.1);
     const seg = Object.keys(KAT).map(k => m.per[k] > 0 ? `<i style="width:${m.per[k] / maks * 100}%;background:${KAT[k].warna}" title="${KAT[k].nama}: ${bulat(m.per[k], 1)}"></i>` : '').join('');
-    const garis = ['madya', 'utama', 'paripurna'].map(k => `<b class="gb" style="left:${B[k] / maks * 100}%" title="${k}"></b>`).join('');
+    const garis = ['d', 'c', 'b', 'a'].map(k => `<b class="gb" style="left:${B[k] / maks * 100}%" title="Predikat ${k.toUpperCase()} mulai ${B[k]}"></b>`).join('');
     return `<div class="batang ${tipis ? 'tipis' : ''}"><div class="isi">${seg}</div>${garis}</div>`;
   },
-  legenda() { return `<div class="legenda">${Object.values(KAT).map(k => `<span><i style="background:${k.warna}"></i>${k.nama}</span>`).join('')}<span><b class="gb-l"></b>Batas tingkat</span></div>`; },
+  legenda() { return `<div class="legenda">${Object.values(KAT).map(k => `<span><i style="background:${k.warna}"></i>${k.nama}</span>`).join('')}<span><b class="gb-l"></b>Batas predikat</span></div>`; },
   spark(nilai, { w = 90, h = 26, warna = 'var(--biru)' } = {}) {
     const v = nilai.filter(x => x != null); if (v.length < 2) return `<svg class="spark" width="${w}" height="${h}"></svg>`;
     const mx = Math.max(...v), mn = Math.min(...v), rg = mx - mn || 1;

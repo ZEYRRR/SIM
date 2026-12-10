@@ -10,7 +10,9 @@ const GOLONGAN = {
   kependidikan: { nama: 'Tenaga Kependidikan', ket: 'Staf TU, operator, bendahara' }
 };
 const STATUS_SDM = ['Tetap', 'Tidak Tetap', 'Musiman'];
-const TINGKAT = ['Pratama', 'Madya', 'Utama', 'Paripurna'];
+const TINGKAT = ['E', 'D', 'C', 'B', 'A']; // predikat mandat, dari terendah ke tertinggi
+const KET_PREDIKAT = { A: 'Sangat tinggi', B: 'Tinggi', C: 'Sedang', D: 'Cukup', E: 'Rendah' };
+const PREDIKAT_LAMA = { Pratama: 'E', Madya: 'D', Utama: 'B', Paripurna: 'A' }; // istilah lama -> predikat baru
 const KAT = {
   jadwal: { nama: 'Jadwal rutin', warna: 'var(--k-jadwal,#13306E)' },
   jabatan: { nama: 'Jabatan & tugas tambahan', warna: 'var(--k-jabatan,#B8923A)' },
@@ -34,9 +36,9 @@ const Hitung = {
     return {
       bobot: { kepala: 20, tambahan: 12, binaan: 3, pj_bu: 15, petugas_bu: 8, piket: 8, ketua: 24, koord: 15, anggota: 8 },
       bagi_panitia: 6,
-      batas: { madya: 50, utama: 90, paripurna: 115 },
+      batas: { d: 50, c: 70, b: 90, a: 115 }, // batas bawah tiap predikat (setara jam/bulan); di bawah D = E
       rumus: 'a', faktor_c: 1.5,
-      syarat: { khidmat: 2, pendidikan: 'S1', tingkat: 'Madya' }
+      syarat: { khidmat: 2, pendidikan: 'S1', tingkat: 'D' }
     };
   },
   pengaturanBawaan() {
@@ -51,6 +53,12 @@ const Hitung = {
   },
   lengkapiMeta() {
     const a = this.aturanBawaan(), A = D.meta.aturan || {};
+    // aturan lama (Pratama/Madya/Utama/Paripurna) -> predikat A–E, batas lama tetap dipakai
+    if (A.batas && A.batas.a == null && A.batas.paripurna != null) {
+      const L = A.batas;
+      A.batas = { d: +L.madya, c: Math.round((+L.madya + +L.utama) / 2), b: +L.utama, a: +L.paripurna };
+    }
+    if (A.syarat && PREDIKAT_LAMA[A.syarat.tingkat]) A.syarat.tingkat = PREDIKAT_LAMA[A.syarat.tingkat];
     D.meta.aturan = { ...a, ...A, bobot: { ...a.bobot, ...(A.bobot || {}) }, batas: { ...a.batas, ...(A.batas || {}) }, syarat: { ...a.syarat, ...(A.syarat || {}) } };
     D.meta.pengaturan = { ...this.pengaturanBawaan(), ...(D.meta.pengaturan || {}) };
     // nama Sekjen tidak lagi disamarkan: hapus nama samaran lama agar diisi nama asli
@@ -174,7 +182,9 @@ const Hitung = {
     return { rows, per, total, jadwal: per.jadwal, amanah, jamKerjaTetap, tingkat: this.tingkat(total),
       jpBulan: rows.filter(r => r.kat === 'jadwal').reduce((a, r) => a + (r.jp || 0), 0) };
   },
-  tingkat(n) { const b = this.A.batas; return n >= b.paripurna ? 'Paripurna' : n >= b.utama ? 'Utama' : n >= b.madya ? 'Madya' : 'Pratama'; },
+  tingkat(n) { const b = this.A.batas; return n >= b.a ? 'A' : n >= b.b ? 'B' : n >= b.c ? 'C' : n >= b.d ? 'D' : 'E'; },
+  /** rentang setara jam/bulan untuk satu predikat, mis. "70–90" */
+  rentang(t) { const b = this.A.batas; return { A: `≥ ${b.a}`, B: `${b.b}–${b.a}`, C: `${b.c}–${b.b}`, D: `${b.d}–${b.c}`, E: `< ${b.d}` }[t] || ''; },
   _cache: null,
   semuaMandat() {
     if (this._cache) return this._cache;
@@ -190,7 +200,7 @@ const Hitung = {
     if (key === kini) { const m = this.semuaMandat()[id] || this.mandat(id); return { total: m.total, jp: m.jpBulan * 6, tingkat: m.tingkat, dariArsip: false }; }
     const a = this.arsip(key); const r = a && a.data && a.data[id];
     if (!r) return null;
-    return { total: r.total, jp: r.jp, tingkat: r.tingkat || this.tingkat(r.total), dariArsip: true };
+    return { total: r.total, jp: r.jp, tingkat: r.total != null ? this.tingkat(r.total) : (PREDIKAT_LAMA[r.tingkat] || r.tingkat), dariArsip: true };
   },
   seriSemester(id, n = 6) {
     const s = this.sdm(id); const semua = this.daftarSemester(this.tglMasuk(s));
@@ -235,7 +245,7 @@ const Hitung = {
     const syarat = [
       { k: 'khidmat', t: `Masa khidmat ≥ ${A.syarat.khidmat} tahun`, ok: this.masaKhidmat(s) >= A.syarat.khidmat, ket: this.teksKhidmat(s) },
       { k: 'pendidikan', t: `Pendidikan minimal ${A.syarat.pendidikan}`, ok: !!pend && JENJANG.indexOf(pend.jenjang) >= JENJANG.indexOf(A.syarat.pendidikan), ket: pend ? `${pend.jenjang} ${pend.jurusan || ''}` : 'Belum diisi' },
-      { k: 'mandat', t: `Mandat minimal ${A.syarat.tingkat}`, ok: m.jamKerjaTetap || TINGKAT.indexOf(m.tingkat) >= TINGKAT.indexOf(A.syarat.tingkat), ket: m.jamKerjaTetap ? 'Jam kerja tetap' : `${m.tingkat} · ${bulat(m.total)} setara jam` },
+      { k: 'mandat', t: `Predikat mandat minimal ${A.syarat.tingkat}`, ok: m.jamKerjaTetap || TINGKAT.indexOf(m.tingkat) >= TINGKAT.indexOf(A.syarat.tingkat), ket: m.jamKerjaTetap ? 'Jam kerja tetap' : `${m.tingkat} · ${bulat(m.total)} setara jam` },
       { k: 'amanah', t: 'Pernah memegang amanah', ok: this.pernahAmanah(id).length > 0, ket: this.pernahAmanah(id).slice(0, 2).join('; ') || 'Belum ada' },
       { k: 'prestasi', t: 'Berprestasi / membina santri berprestasi', ok: this.prestasiSDM(id).length > 0, ket: `${this.prestasiSDM(id).length} prestasi` }
     ];
@@ -245,8 +255,8 @@ const Hitung = {
     const kepala = D.unit.some(u => u.kepala === id);
     if (s.status === 'Tidak Tetap' && skor >= 4) saran.push('Dapat diusulkan menjadi SDM Tetap');
     if (s.status === 'Tetap' && skor >= 4 && !kepala) saran.push('Layak tugas tambahan/jabatan');
-    if (!m.jamKerjaTetap && m.tingkat === 'Pratama') saran.push('Mandat masih Pratama: dapat diberi kesempatan amanah tambahan');
-    if (m.tingkat === 'Paripurna') saran.push('Mandat sudah Paripurna: amanah baru sebaiknya disertai pelimpahan sebagian tugas');
+    if (!m.jamKerjaTetap && m.tingkat === 'E') saran.push('Predikat mandat masih E: dapat diberi kesempatan amanah tambahan');
+    if (m.tingkat === 'A') saran.push('Predikat mandat sudah A: amanah baru sebaiknya disertai pelimpahan sebagian tugas');
     const tr = this.tren(id);
     if (tr.arah === 'naik') saran.push(`Mandat terus meningkat (+${tr.persen}%)`);
     if (tr.arah === 'turun') saran.push('Mandat menurun, perlu dilihat sebabnya');
@@ -309,10 +319,10 @@ const Hitung = {
     D.pendidikan.filter(p => p.sdm === id && +p.tahun_lulus >= +(s.tahun_masuk || 9999)).forEach(p =>
       add(`${p.tahun_lulus}-08-01`, 'pendidikan', `Menyelesaikan ${p.jenjang} ${p.jurusan || ''}`.trim(), `${p.kampus || ''} · sambil berkhidmat`, { bukti: true, contoh: p.contoh }));
     D.usulan.filter(u => u.sdm === id).forEach(u => add(u.tanggal, 'usulan', `Diusulkan: ${u.amanah}`, `${u.jenis} · ${u.status}`, { bukti: !!u.nomor, no_sk: u.nomor }));
-    // naik tingkat mandat dari arsip
+    // naik predikat mandat dari arsip
     let sebelum = null;
     this.daftarSemester(this.tglMasuk(s)).forEach(k => { const v = this.nilaiSemester(id, k); if (!v) return;
-      if (sebelum && TINGKAT.indexOf(v.tingkat) > TINGKAT.indexOf(sebelum)) add(this.semKey(k).mulai, 'naik', `Mandat naik ke tingkat ${v.tingkat}`, this.semKey(k).nama, { bukti: v.dariArsip });
+      if (sebelum && TINGKAT.indexOf(v.tingkat) > TINGKAT.indexOf(sebelum)) add(this.semKey(k).mulai, 'naik', `Predikat mandat naik ke ${v.tingkat}`, this.semKey(k).nama, { bukti: v.dariArsip });
       sebelum = v.tingkat; });
     if (s.aktif === false && s.keluar) add(s.keluar.tanggal, 'keluar', `Keluar: ${s.keluar.jenis}`, s.keluar.ket || '', { bukti: !!s.keluar.no_sk, no_sk: s.keluar.no_sk });
     return ev.sort((a, b) => String(b.tanggal).localeCompare(String(a.tanggal)));

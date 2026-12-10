@@ -45,8 +45,8 @@ function ringkasan() {
   const kes = {}; aktif.forEach(s => kes[s.id] = Hitung.kesiapan(s.id));
   const nonMusim = aktif.filter(s => s.status !== 'Musiman');
   const siap = nonMusim.filter(s => kes[s.id].skor >= 5);
-  const pari = aktif.filter(s => M[s.id].tingkat === 'Paripurna');
-  const prat = aktif.filter(s => M[s.id].tingkat === 'Pratama' && !M[s.id].jamKerjaTetap);
+  const pari = aktif.filter(s => M[s.id].tingkat === 'A');
+  const prat = aktif.filter(s => M[s.id].tingkat === 'E' && !M[s.id].jamKerjaTetap);
   const top = aktif.slice().sort((a, b) => M[b.id].total - M[a.id].total).slice(0, 7);
   const maks = Math.max(...top.map(s => M[s.id].total), 1);
   const kandidat = nonMusim.filter(s => kes[s.id].skor >= 4).sort((a, b) => kes[b.id].skor - kes[a.id].skor || M[b.id].total - M[a.id].total).slice(0, 6);
@@ -62,8 +62,8 @@ function ringkasan() {
   <div class="statgrid">
     <a class="stat anim" href="#/sdm"><span>SDM aktif</span><b>${aktif.length}</b><small>${D.sdm.length - aktif.length} keluar/mutasi tersimpan</small></a>
     <a class="stat anim ok" href="#/dashboard/kesiapan"><span>Siap diamanahkan</span><b>${siap.length}</b><small>skor kesiapan 5/5</small></a>
-    <a class="stat anim emas" href="#/dashboard/peta"><span>Mandat Paripurna</span><b>${pari.length}</b><small>≥ ${Hitung.A.batas.paripurna} setara jam/bulan</small></a>
-    <a class="stat anim info" href="#/dashboard/peta"><span>Mandat Pratama</span><b>${prat.length}</b><small>&lt; ${Hitung.A.batas.madya} setara jam/bulan</small></a>
+    <a class="stat anim emas" href="#/dashboard/peta"><span>Predikat mandat A</span><b>${pari.length}</b><small>≥ ${Hitung.A.batas.a} setara jam/bulan</small></a>
+    <a class="stat anim info" href="#/dashboard/peta"><span>Predikat mandat E</span><b>${prat.length}</b><small>&lt; ${Hitung.A.batas.d} setara jam/bulan</small></a>
   </div>
   <div class="grid2">
     <section class="kartu anim"><div class="kartu-h"><h2>Mandat tertinggi</h2><a class="lnk" href="#/dashboard/peta">Peta Mandat ›</a></div>
@@ -106,7 +106,7 @@ function petaMandat() {
   const rumusNama = { a: '(a) Total: jadwal + amanah', b: '(b) Dua angka terpisah: JP & Amanah', c: `(c) Bobot jabatan diperbesar ×${A.faktor_c}` };
   const html = `${UI.hero('Peta Mandat', `Seberapa besar mandat yang dipegang setiap SDM per bulan (setara jam). ${kini.nama}.`, { eyebrow: 'Dashboard', ayat: 'peta',
       aksi: `<button class="btn emas" data-act="arsipSemester">${ikon('kunci', 'kecil')} ${ars && ars.terkunci ? 'Semester terkunci' : 'Arsipkan & kunci semester'}</button><button class="btn sek" data-act="unduhRekap">${ikon('unduh', 'kecil')} Unduh rekap</button>` })}
-  <div class="tkgrid">${TINGKAT.map(t => `<button class="tkk tkk-${t.toLowerCase()} ${UIPeta.tingkat === t ? 'on' : ''}" data-act="petaTingkat" data-t="${t}"><span>${t}</span><b>${hitungTk[t]}</b><small>${t === 'Pratama' ? '< ' + A.batas.madya : t === 'Madya' ? A.batas.madya + '–' + A.batas.utama : t === 'Utama' ? A.batas.utama + '–' + A.batas.paripurna : '≥ ' + A.batas.paripurna}</small></button>`).join('')}
+  <div class="tkgrid">${TINGKAT.slice().reverse().map(t => `<button class="tkk tkk-${t.toLowerCase()} ${UIPeta.tingkat === t ? 'on' : ''}" data-act="petaTingkat" data-t="${t}"><span>Predikat ${t}</span><b>${hitungTk[t]}</b><small>${KET_PREDIKAT[t]} · ${Hitung.rentang(t)}</small></button>`).join('')}
     <button class="tkk tkk-jkt ${UIPeta.tingkat === 'jkt' ? 'on' : ''}" data-act="petaTingkat" data-t="jkt"><span>Jam kerja tetap</span><b>${jkt.length}</b><small>dibandingkan terpisah</small></button></div>
   <div class="saring">
     <select data-ubah="petaGol" aria-label="Golongan"><option value="">Semua golongan</option>${Object.entries(GOLONGAN).map(([k, g]) => `<option value="${k}" ${UIPeta.gol === k ? 'selected' : ''}>${g.nama}</option>`).join('')}</select>
@@ -146,8 +146,8 @@ Aksi.aturMandat = async () => {
     { k: 'pj_bu', t: 'PJ Badan Usaha', tipe: 'angka' }, { k: 'petugas_bu', t: 'Petugas Badan Usaha', tipe: 'angka' }, { k: 'piket', t: 'Tiap hari piket/pekan', tipe: 'angka' },
     { k: 'ketua', t: 'Ketua panitia (per kegiatan)', tipe: 'angka' }, { k: 'koord', t: 'Koordinator/PJ/sekretaris/bendahara', tipe: 'angka' }, { k: 'anggota', t: 'Anggota panitia', tipe: 'angka' },
     { k: 'bagi_panitia', t: 'Panitia dibagi (bulan)', tipe: 'angka' },
-    { t: '<b>Batas tingkat</b> (Pratama di bawah Madya)', tipe: 'info' },
-    { k: 'madya', t: 'Madya mulai', tipe: 'angka' }, { k: 'utama', t: 'Utama mulai', tipe: 'angka' }, { k: 'paripurna', t: 'Paripurna mulai', tipe: 'angka' },
+    { t: '<b>Batas predikat mandat</b> (setara jam/bulan; di bawah D = predikat E)', tipe: 'info' },
+    { k: 'a', t: 'Predikat A mulai', tipe: 'angka' }, { k: 'b', t: 'Predikat B mulai', tipe: 'angka' }, { k: 'c', t: 'Predikat C mulai', tipe: 'angka' }, { k: 'd', t: 'Predikat D mulai', tipe: 'angka' },
     { t: '<b>Rumus</b> <span class="tunda">[Belum diputuskan]</span>', tipe: 'info' },
     { k: 'rumus', t: 'Opsi rumus', tipe: 'pilih', opsi: [['a', '(a) Total jadwal + amanah'], ['b', '(b) Dua angka: JP & Amanah'], ['c', '(c) Bobot jabatan diperbesar']], lebar: 'penuh' },
     { k: 'faktor_c', t: 'Faktor pengali opsi (c)', tipe: 'angka' }
@@ -155,9 +155,10 @@ Aksi.aturMandat = async () => {
   const v = await UI.form('Aturan mandat', f, { ...B, bagi_panitia: A.bagi_panitia, ...A.batas, rumus: A.rumus, faktor_c: A.faktor_c }, { lebar: 'lebar' });
   if (!v) return;
   Object.keys(B).forEach(k => A.bobot[k] = +v[k] || 0);
-  ['madya', 'utama', 'paripurna'].forEach(k => A.batas[k] = +v[k] || 0);
+  ['a', 'b', 'c', 'd'].forEach(k => A.batas[k] = +v[k] || 0);
+  if (!(A.batas.a > A.batas.b && A.batas.b > A.batas.c && A.batas.c > A.batas.d)) return UI.toast('Batas harus berurutan: A > B > C > D', 'peringatan');
   A.bagi_panitia = +v.bagi_panitia || 6; A.rumus = v.rumus; A.faktor_c = +v.faktor_c || 1.5;
-  await Store.putMeta('aturan', A); await Store.log('Ubah aturan mandat', `rumus ${A.rumus}, batas ${A.batas.madya}/${A.batas.utama}/${A.batas.paripurna}`);
+  await Store.putMeta('aturan', A); await Store.log('Ubah aturan mandat', `rumus ${A.rumus}, batas A ${A.batas.a} / B ${A.batas.b} / C ${A.batas.c} / D ${A.batas.d}`);
   UI.toast('Aturan mandat disimpan'); App.segarkan();
 };
 
@@ -191,7 +192,7 @@ function kesiapanAmanah() {
       aksi: `<button class="btn sek" data-act="aturSyarat">Atur syarat</button>` })}
   <div class="tkgrid">${lab.map((l, i) => `<button class="tkk ks${i} ${UIKes.label === l ? 'on' : ''}" data-act="kesLabel" data-t="${l}"><span>${l}</span><b>${n[l]}</b><small>${['skor 5/5', 'skor 4', 'skor 3', 'skor ≤ 2'][i]}</small></button>`).join('')}</div>
   <div class="saring"><select data-ubah="kesGol"><option value="">Semua golongan</option>${Object.entries(GOLONGAN).map(([k, g]) => `<option value="${k}" ${UIKes.gol === k ? 'selected' : ''}>${g.nama}</option>`).join('')}</select>
-    <span class="small muted">Syarat: khidmat ≥ ${A.syarat.khidmat} th · min. ${A.syarat.pendidikan} · mandat ≥ ${A.syarat.tingkat} · pernah amanah · prestasi. <span class="tunda">[Jenjang pangkat resmi belum diputuskan]</span></span></div>
+    <span class="small muted">Syarat: khidmat ≥ ${A.syarat.khidmat} th · min. ${A.syarat.pendidikan} · predikat mandat ≥ ${A.syarat.tingkat} · pernah amanah · prestasi. <span class="tunda">[Jenjang pangkat resmi belum diputuskan]</span></span></div>
   <div class="kes-list">${list.map(s => { const k = K[s.id];
     return `<article class="kes anim">${UI.cincin(k.skor, 58)}<div class="kes-i"><div class="kes-t"><a class="nmlink" href="#/profil/${s.id}">${esc(s.nama)}</a> ${UI.pil(k.label, k.kelas)}</div>
       <small class="muted">${esc(s.tugas_utama || '')} · ${s.status} · ${M[s.id].jamKerjaTetap ? 'Jam kerja tetap' : M[s.id].tingkat}</small>
@@ -206,7 +207,7 @@ Aksi.aturSyarat = async () => {
   const A = JSON.parse(JSON.stringify(Hitung.A));
   const v = await UI.form('Syarat kesiapan amanah', [
     { k: 'khidmat', t: 'Masa khidmat minimal (tahun)', tipe: 'angka' }, { k: 'pendidikan', t: 'Pendidikan minimal', tipe: 'pilih', opsi: JENJANG },
-    { k: 'tingkat', t: 'Mandat minimal', tipe: 'pilih', opsi: TINGKAT }], A.syarat);
+    { k: 'tingkat', t: 'Predikat mandat minimal', tipe: 'pilih', opsi: TINGKAT.slice().reverse().map(t => [t, `${t} · ${KET_PREDIKAT[t]}`]) }], A.syarat);
   if (!v) return; A.syarat = { khidmat: +v.khidmat || 0, pendidikan: v.pendidikan, tingkat: v.tingkat };
   await Store.putMeta('aturan', A); await Store.log('Ubah syarat kesiapan', JSON.stringify(A.syarat)); UI.toast('Syarat disimpan'); App.segarkan();
 };

@@ -168,7 +168,7 @@ function medali(c) {
 
 const JENIS_PERISTIWA = {
   mulai: ['Mulai khidmat', '#13306E', '◆'], status: ['Status', '#3E6B2F', '★'], jabatan: ['Jabatan & amanah', '#B8923A', '▲'], 'jabatan-selesai': ['Selesai amanah', '#8A7A5A', '▽'],
-  naik: ['Naik tingkat mandat', '#6B4C8A', '↑'], panitia: ['Kepanitiaan', '#3E6B2F', '●'], prestasi: ['Prestasi', '#D94137', '✦'], pendidikan: ['Pendidikan', '#3F5E6B', '▣'],
+  naik: ['Naik predikat mandat', '#6B4C8A', '↑'], panitia: ['Kepanitiaan', '#3E6B2F', '●'], prestasi: ['Prestasi', '#D94137', '✦'], pendidikan: ['Pendidikan', '#3F5E6B', '▣'],
   usulan: ['Usulan amanah', '#C98A00', '✉'], keluar: ['Keluar/mutasi', '#B42F26', '■'], lain: ['Lainnya', '#7D6253', '•']
 };
 const SARING_RIWAYAT = { semua: null, jabatan: ['jabatan', 'jabatan-selesai', 'naik', 'usulan'], panitia: ['panitia'], prestasi: ['prestasi'], pendidikan: ['pendidikan'], status: ['mulai', 'status', 'keluar'] };

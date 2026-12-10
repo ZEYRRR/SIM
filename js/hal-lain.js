@@ -67,7 +67,7 @@ Hal.pengaturan = () => {
       <dt>Sekjen</dt><dd>${P.sekjen ? esc(P.sekjen) : '<span class="pil peringatan">belum diisi</span> <button class="lnk" data-act="ubahIdentitasLembaga">Isi sekarang</button>'}</dd><dt>NPSN</dt><dd>MA ${esc(P.npsn_ma)} · MTs ${esc(P.npsn_mts)}</dd><dt>Alamat</dt><dd>${esc(P.alamat || '–')}</dd>
       <dt>Kontak</dt><dd>${esc(P.telepon || '–')} · ${esc(P.email || '–')}</dd><dt>Izin operasional</dt><dd>${esc(P.izin || '–')}</dd></dl></section>
   <section class="kartu"><h2>Aturan mandat & amanah</h2>
-    <p class="small">Rumus ${A.rumus} · batas Madya ${A.batas.madya}, Utama ${A.batas.utama}, Paripurna ${A.batas.paripurna} · piket ${A.bobot.piket}/hari · syarat khidmat ${A.syarat.khidmat} th, ${A.syarat.pendidikan}, ${A.syarat.tingkat}.</p>
+    <p class="small">Rumus ${A.rumus} · predikat A ≥ ${A.batas.a}, B ≥ ${A.batas.b}, C ≥ ${A.batas.c}, D ≥ ${A.batas.d}, E &lt; ${A.batas.d} · piket ${A.bobot.piket}/hari · syarat khidmat ${A.syarat.khidmat} th, ${A.syarat.pendidikan}, predikat min. ${A.syarat.tingkat}.</p>
     <div class="aksi-baris"><button class="btn sek" data-act="aturMandat">Bobot & batas mandat</button><button class="btn sek" data-act="aturSyarat">Syarat kesiapan</button></div>
     <h3 class="sub">Status sistem</h3>
     <p class="small">${Store.mode === 'cloud' ? `Tersambung ke Supabase sebagai <b>${esc(Store.user?.email || '')}</b>.` : 'Mode pengembangan lokal.'}</p>
