@@ -53,7 +53,8 @@ const App = {
     if (h.status === 'siap') {
       Store.siap = true;
       if (location.search) history.replaceState(null, '', location.pathname + location.hash);
-      this.bangunShell(); this.route(); if (Store.mode === 'cloud' && Store.kosong) this.tawarkanAwal(); return;
+      this.bangunShell(); this.route(); if (Store.mode === 'cloud' && Store.kosong) this.tawarkanAwal();
+      Migrasi.predikat().catch(e => console.warn('migrasi predikat', e)); return;
     }
     this.halamanLogin(h.status === 'pulih' ? 'baru' : 'sandi', h);
   },
@@ -338,6 +339,33 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && e.target.matches('[data-act][role="button"], tr[data-act]')) e.target.click();
 });
 window.addEventListener('hashchange', () => App.route());
+
+/** Sekali jalan: ubah semua istilah lama (Pratama/Madya/Utama/Paripurna) yang tersimpan menjadi predikat A–E. */
+const Migrasi = {
+  teks(s) {
+    if (!/Pratama|Madya|Paripurna/.test(s || '')) return s;
+    return String(s)
+      .replace(/Tingkat Pratama\s*·\s*Madya\s*·\s*Utama\s*·\s*Paripurna\.?/g, 'Predikat mandat A · B · C · D · E (A tertinggi).')
+      .replace(/Pratama\/Madya\/Utama\/Paripurna/g, 'predikat A/B/C/D/E')
+      .replace(/\bBatas tingkat\b/g, 'Batas predikat').replace(/\btingkat\b/g, 'predikat').replace(/\bTingkat\b/g, 'Predikat')
+      .replace(/\bParipurna\b/g, 'A').replace(/\bUtama\b/g, 'B').replace(/\bMadya\b/g, 'D').replace(/\bPratama\b/g, 'E');
+  },
+  async predikat() {
+    const ubah = [];
+    if (Hitung.aturanLama) { await Store.putMeta('aturan', D.meta.aturan); Hitung.aturanLama = false; ubah.push('aturan mandat'); }
+    const kp = D.keputusan.filter(k => ['judul', 'isi', 'komentar'].some(f => this.teks(k[f]) !== k[f]))
+      .map(k => ({ ...k, judul: this.teks(k.judul), isi: this.teks(k.isi), komentar: this.teks(k.komentar) }));
+    if (kp.length) { await Store.putMany('keputusan', kp); ubah.push(`${kp.length} keputusan`); }
+    // arsip semester yang tidak terkunci: tulis ulang predikat; yang terkunci tetap utuh (tampil A–E dari total)
+    const ar = D.arsip.filter(a => !a.terkunci && a.data && Object.values(a.data).some(v => PREDIKAT_LAMA[v.tingkat]))
+      .map(a => { const data = {}; Object.entries(a.data).forEach(([id, v]) => { data[id] = { ...v, tingkat: v.total != null ? Hitung.tingkat(v.total) : (PREDIKAT_LAMA[v.tingkat] || v.tingkat) }; }); return { ...a, data }; });
+    if (ar.length) { await Store.putMany('arsip', ar); ubah.push(`${ar.length} arsip semester`); }
+    if (!ubah.length) return;
+    await Store.log('Predikat mandat diubah ke A–E', ubah.join(', '));
+    UI.toast(`Predikat mandat diperbarui ke A–E: ${ubah.join(', ')}`);
+    App.segarkan();
+  },
+};
 
 /** HP/tablet: garis emas bercahaya di bilah bawah yang naik membentuk gundukan di tab aktif dan meluncur saat pindah. */
 const Gelombang = {

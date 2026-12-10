@@ -57,8 +57,9 @@ const Hitung = {
     if (A.batas && A.batas.a == null && A.batas.paripurna != null) {
       const L = A.batas;
       A.batas = { d: +L.madya, c: Math.round((+L.madya + +L.utama) / 2), b: +L.utama, a: +L.paripurna };
+      this.aturanLama = true;
     }
-    if (A.syarat && PREDIKAT_LAMA[A.syarat.tingkat]) A.syarat.tingkat = PREDIKAT_LAMA[A.syarat.tingkat];
+    if (A.syarat && PREDIKAT_LAMA[A.syarat.tingkat]) { A.syarat.tingkat = PREDIKAT_LAMA[A.syarat.tingkat]; this.aturanLama = true; }
     D.meta.aturan = { ...a, ...A, bobot: { ...a.bobot, ...(A.bobot || {}) }, batas: { ...a.batas, ...(A.batas || {}) }, syarat: { ...a.syarat, ...(A.syarat || {}) } };
     D.meta.pengaturan = { ...this.pengaturanBawaan(), ...(D.meta.pengaturan || {}) };
     // nama Sekjen tidak lagi disamarkan: hapus nama samaran lama agar diisi nama asli
