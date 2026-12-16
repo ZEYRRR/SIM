@@ -16,10 +16,10 @@ create table if not exists public.rq_admin (
 alter table public.rq_admin enable row level security;
 -- tidak ada policy: tabel ini tidak bisa dibaca/diubah dari web sama sekali.
 
-insert into public.rq_admin (email) values
-  ('modeemalamm01@gmail.com')          -- akun pengelola sementara
-  -- , ('email.sekjen@gmail.com')     -- ← tambahkan email Sekjen di sini
-on conflict do nothing;
+-- Isi email pengelola pertama: hapus tanda "--" di dua baris bawah dan ganti emailnya.
+-- (Email sengaja tidak ditulis di repo agar tidak terbuka untuk umum.)
+-- insert into public.rq_admin (email) values ('email.pengelola@contoh.com')
+-- on conflict do nothing;
 
 -- Fungsi pemeriksa: apakah pengguna yang login adalah Sekjen?
 create or replace function public.is_sekjen()
@@ -219,4 +219,4 @@ grant execute on function public.rq_akses_cabut(text) to authenticated;
 -- Setelah itu akun berikutnya cukup ditambahkan dari web
 -- (Pengaturan → Akun & akses web).
 -- ---------------------------------------------------------------------
--- select public.rq_buat_akun('modeemalamm01@gmail.com', 'GANTI-kata-sandi-anda');
+-- select public.rq_buat_akun('email.pengelola@contoh.com', 'GANTI-kata-sandi-anda');

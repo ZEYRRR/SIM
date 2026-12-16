@@ -75,17 +75,68 @@ const Store = {
     });
     Hitung.lengkapiMeta();
   },
-  async muatCloud() {
+  /** Catatan aktivitas yang dimuat ke web: 365 hari terakhir saja (yang lebih lama tetap tersimpan di Supabase). */
+  HARI_LOG: 365,
+  batasLog() { const d = new Date(); d.setDate(d.getDate() - this.HARI_LOG); return d.toISOString().slice(0, 10); },
+  /** ambil semua baris (bertahap 1000) — log lama dilewati */
+  async _ambil(kolom) {
     let semua = [], dari = 0; const per = 1000;
     for (;;) {
-      const { data, error } = await this.sb.from('rq_data').select('koleksi,id,data').range(dari, dari + per - 1);
+      const { data, error } = await this.sb.from('rq_data').select(kolom)
+        .or(`koleksi.neq.log,updated_at.gte.${this.batasLog()}`)
+        .order('koleksi').order('id').range(dari, dari + per - 1);
       if (error) throw error;
       semua = semua.concat(data);
       if (data.length < per) break;
       dari += per;
     }
+    return semua;
+  },
+  async muatCloud() {
+    const semua = await this._ambil('koleksi,id,data,updated_at');
     this.kosong = semua.length === 0;
+    this.jejak = new Map(semua.map(r => [r.koleksi + '|' + r.id, r.updated_at]));
     this.terapkan(semua);
+  },
+
+  /* ---------- sinkron antarperangkat ----------
+     Tiap 60 detik (dan saat aplikasi dibuka kembali) web memeriksa cap waktu baris di Supabase.
+     Bila ada yang diubah/dihapus dari perangkat lain, data dimuat ulang dan halaman disegarkan,
+     sehingga perangkat ini tidak menimpa data baru dengan salinan lama. */
+  jejak: new Map(), milikSendiri: new Set(), _versiTulis: 0, _menulis: 0,
+  _tandai(kunci) { this._versiTulis++; kunci.forEach(k => this.milikSendiri.add(k)); },
+  mulaiSinkron() {
+    if (this.mode !== 'cloud' || this._sinkron) return;
+    this._sinkron = setInterval(() => this.cekPerubahan(), 60000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) this.cekPerubahan(); });
+    addEventListener('online', () => this.cekPerubahan());
+  },
+  /** true bila Sekjen sedang mengisi formulir/jendela — jangan diganggu */
+  _sibuk() {
+    if (document.querySelector('.modal-bg')) return true;
+    const a = document.activeElement;
+    return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.closest('.utama'));
+  },
+  async cekPerubahan() {
+    if (this.mode !== 'cloud' || !this.siap || this._cek || document.hidden || !navigator.onLine) return;
+    if (this._menulis || this._sibuk()) return;
+    this._cek = true;
+    const versi = this._versiTulis, sendiri = new Set(this.milikSendiri);
+    try {
+      const baris = await this._ambil('koleksi,id,updated_at');
+      if (versi !== this._versiTulis || this._menulis) return; // ada penyimpanan baru — periksa lagi nanti
+      const baru = new Map(baris.map(r => [r.koleksi + '|' + r.id, r.updated_at]));
+      let asing = 0;
+      baru.forEach((t, k) => { if (this.jejak.get(k) !== t && !sendiri.has(k)) asing++; });
+      this.jejak.forEach((t, k) => { if (!baru.has(k) && !sendiri.has(k)) asing++; });
+      if (!asing) { this.jejak = baru; sendiri.forEach(k => this.milikSendiri.delete(k)); return; }
+      if (this._sibuk()) return;
+      await this.muatCloud();
+      sendiri.forEach(k => this.milikSendiri.delete(k));
+      if (typeof App !== 'undefined') { App.segarkan(); App.lencana && App.lencana(); }
+      UI.toast(`Data diperbarui dari perangkat lain (${asing} perubahan)`);
+    } catch (e) { console.warn('sinkron', e); }
+    finally { this._cek = false; }
   },
   muatLokal() {
     let isi = null;
@@ -141,14 +192,22 @@ const Store = {
     const lama = D[kol][i];
     D[kol].splice(i, 1);
     if (this.mode === 'cloud') {
-      const { error } = await this.sb.from('rq_data').delete().eq('koleksi', kol).eq('id', id);
-      if (error) { D[kol].splice(i, 0, lama); throw error; }
+      this._menulis++;
+      try {
+        const { error } = await this.sb.from('rq_data').delete().eq('koleksi', kol).eq('id', id);
+        if (error) { D[kol].splice(i, 0, lama); throw error; }
+        this._tandai([kol + '|' + id]);
+      } finally { this._menulis--; }
     } else this.jadwalSimpanLokal();
   },
   async _tulis(rows) {
     if (this.mode === 'cloud') {
-      const { error } = await this.sb.from('rq_data').upsert(rows, { onConflict: 'koleksi,id' });
-      if (error) throw error;
+      this._menulis++;
+      try {
+        const { error } = await this.sb.from('rq_data').upsert(rows, { onConflict: 'koleksi,id' });
+        if (error) throw error;
+        this._tandai(rows.map(r => r.koleksi + '|' + r.id));
+      } finally { this._menulis--; }
     } else this.jadwalSimpanLokal();
   },
 
@@ -198,9 +257,12 @@ const Store = {
       for (let i = 0; i < buka.length; i += 400) {
         const { error } = await this.sb.from('rq_data').upsert(buka.slice(i, i + 400), { onConflict: 'koleksi,id' });
         if (error) throw error;
+        this._tandai(buka.slice(i, i + 400).map(r => r.koleksi + '|' + r.id));
       }
       const { error } = await this.sb.from('rq_data').delete().in('koleksi', kols);
       if (error) throw error;
+      const kunci = []; this.jejak.forEach((t, k) => { if (kols.includes(k.split('|')[0])) kunci.push(k); });
+      this._tandai(kunci);
     }
     kols.forEach(k => D[k] = []);
     if (this.mode !== 'cloud') { this.jadwalSimpanLokal(); }

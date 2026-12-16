@@ -87,7 +87,7 @@ Hal.pengaturan = () => {
   <section class="kartu" id="kartuAkses"><div class="kartu-h"><h2>Akun & akses web</h2>${Store.mode === 'cloud' ? `<button class="btn kecil emas" data-act="tambahAkses">${ikon('plus', 'kecil')} Tambah akun</button>` : ''}</div>
     <p class="small muted">Hanya akun di daftar ini yang dapat membuka data SIM-SDM. Setiap akun masuk dengan <b>email + kata sandi</b>.</p>
     <div id="daftarAkses">${Store.mode === 'cloud' ? '<p class="small muted">Memuat daftar akun…</p>' : '<p class="small">Mode contoh tidak memakai akun. Sambungkan Supabase lebih dulu.</p>'}</div></section>
-  <section class="kartu"><div class="kartu-h"><h2>Catatan aktivitas Sekjen</h2><small class="muted">${D.log.length} catatan</small></div>
+  <section class="kartu"><div class="kartu-h"><h2>Catatan aktivitas Sekjen</h2><small class="muted">${D.log.length} catatan${Store.mode === 'cloud' ? ` · ${Store.HARI_LOG} hari terakhir` : ''}</small></div>
     <div class="tabel-wrap"><table class="tabel"><thead><tr><th>Waktu</th><th>Aktivitas</th><th>Keterangan</th></tr></thead><tbody>
     ${log.map(l => `<tr><td class="small mono">${new Date(l.waktu).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' })}</td><td>${esc(l.aksi)}</td><td class="small">${esc(l.ket)}</td></tr>`).join('') || '<tr><td colspan="3" class="muted">Belum ada aktivitas.</td></tr>'}
     </tbody></table></div></section>`;

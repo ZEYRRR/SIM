@@ -54,7 +54,7 @@ const App = {
       Store.siap = true;
       if (location.search) history.replaceState(null, '', location.pathname + location.hash);
       this.bangunShell(); this.route(); if (Store.mode === 'cloud' && Store.kosong) this.tawarkanAwal();
-      Migrasi.predikat().catch(e => console.warn('migrasi predikat', e)); return;
+      Migrasi.predikat().catch(e => console.warn('migrasi predikat', e)); Store.mulaiSinkron(); return;
     }
     this.halamanLogin(h.status === 'pulih' ? 'baru' : 'sandi', h);
   },

@@ -9,18 +9,21 @@ Alamat web: **https://zeyrrr.github.io/SIM/**
 | Berkas | Fungsi |
 |---|---|
 | `index.html`, `style.css` | Halaman & tampilan |
-| `js/config.js` | **Satu-satunya file yang perlu diisi** (alamat Supabase & email Sekjen) |
+| `js/config.js` | **Satu-satunya file yang perlu diisi** (alamat & kunci publik Supabase). Email tidak ditulis di sini |
 | `js/*.js` | Program (hitung mandat, halaman, cetak, Excel) |
+| `js/vendor/` | Pustaka Supabase & SheetJS disimpan di repo (tidak bergantung CDN), lengkap dengan lisensinya |
+| `tests/uji-asap.js` | Uji otomatis: membuka semua halaman di laptop, HP, tablet dan melapor bila ada galat |
+| `sw.js`, `manifest.webmanifest` | Aplikasi terpasang (PWA/APK) & cadangan berkas saat sinyal lemah |
 | `supabase/schema.sql` | Skema basis data + keamanan RLS, dijalankan sekali di Supabase |
 | `.github/workflows/jaga-supabase.yml` | Ping tiap 3 hari agar Supabase tidak tertidur |
-| `assets/`, `og-image.jpg` | Logo, gedung, gambar pratinjau WhatsApp |
+| `assets/`, `og-image.jpg` | Logo, foto, ornamen SVG, gambar pratinjau WhatsApp. `logo-full.png` & `logo-mark.png` disimpan sebagai logo induk (resolusi tinggi) |
 
-Web resmi selalu memakai Supabase (tanpa mode uji coba). Saat pertama kali masuk dan basis data masih kosong, unit & pengaturan dasar dibuat otomatis; data SDM diisi lewat template Excel atau menu Data SDM.
+Web resmi selalu memakai Supabase. Saat pertama kali masuk dan basis data masih kosong, unit & pengaturan dasar dibuat otomatis; data SDM diisi lewat template Excel atau menu Data SDM.
 
 ## Pemasangan (bisa dari tablet/HP)
 
 1. **GitHub Pages**: repo → Settings → Pages → Source: *Deploy from a branch* → `main` / `(root)` → Save.
-2. **Supabase**: SQL Editor → tempel isi `supabase/schema.sql` → Run.
+2. **Supabase**: SQL Editor → tempel isi `supabase/schema.sql` → Run. (Untuk basis data baru: isi dulu email pengelola pertama di bagian `rq_admin` atau pakai `rq_buat_akun` di bagian bawah.)
 3. **Auth**: Authentication → URL Configuration → *Site URL* dan *Redirect URLs* isi `https://zeyrrr.github.io/SIM/`.
 4. **Pendaftaran umum**: matikan (Authentication → Sign In / Providers → *Allow new users to sign up* → off). Akun dibuat oleh Sekjen dari web, bukan oleh pendaftar.
 5. **Anti-tidur**: GitHub repo → Settings → Secrets and variables → Actions → tambah `SUPABASE_URL` dan `SUPABASE_ANON_KEY`.
@@ -43,9 +46,38 @@ Hanya akun yang terdaftar di daftar akses (tabel `rq_admin`) yang dapat membuka 
 ## Tampilan
 
 - Saat web pertama kali dibuka dalam satu sesi, tampil animasi logo RQ yang berlanjut ke halaman masuk.
-- Laptop/tablet mendatar: sidebar berisi identitas Sekjen, menu, dan merek. HP/tablet tegak: identitas Sekjen di bilah atas dan menu di bawah.
+- Laptop/tablet mendatar: sidebar berisi identitas Sekjen, menu, dan merek. HP/tablet tegak: menu kaca di bawah dengan garis emas bergelombang yang meluncur ke menu aktif.
 - Tiap menu memiliki lambang beranimasi; isi halaman muncul berjenjang. Animasi mati otomatis bila perangkat memakai pengaturan *kurangi gerakan*.
-- Mode terang/gelap lewat tombol lentera di kanan atas.
+- Mode terang/gelap lewat tombol bulan/matahari; warna baru menjalar dari tombol ke seluruh layar.
+
+## Predikat mandat
+
+Mandat (jam per bulan) dinilai dengan predikat **A–E** (batas bawaan D ≥ 50, C ≥ 70, B ≥ 90, A ≥ 115 jam; di bawah 50 = E). Batas dapat diubah di Peta Mandat → *Atur bobot & batas*. Data lama yang masih memakai Pratama/Madya/Utama/Paripurna diubah otomatis saat Sekjen masuk; arsip yang sudah terkunci tidak diubah.
+
+## Dipakai di beberapa perangkat
+
+Data tersimpan di Supabase. Tiap 60 detik (dan setiap kali aplikasi dibuka kembali) web memeriksa apakah ada perubahan dari perangkat lain; bila ada, data dimuat ulang dan muncul pemberitahuan *Data diperbarui dari perangkat lain*. Pemeriksaan ditunda selama jendela/formulir sedang diisi. Tetap hindari dua orang mengubah **data yang sama** pada saat bersamaan — yang terakhir disimpan yang berlaku.
+
+Catatan aktivitas yang ditampilkan di web hanya **365 hari terakhir** agar web tetap ringan; catatan lebih lama tetap tersimpan di Supabase.
+
+## Mode uji coba
+
+Selama masa uji bersama Sekjen, data (termasuk SK terbit & arsip terkunci) boleh dihapus permanen dan ada tombol *Kosongkan data*. **Matikan mode uji coba di Pengaturan sebelum dipakai resmi**, lalu hapus data contoh.
+
+## Cadangan
+
+Pengaturan → *Cadangkan data* (JSON/Excel). Disarankan mengunduh cadangan JSON **minimal sekali sebulan** dan menyimpannya di Google Drive dayah. Cadangan berisi catatan aktivitas 365 hari terakhir. Uji pemulihan sesekali memakai web lokal (lihat *Uji otomatis*), bukan web resmi.
+
+## Uji otomatis
+
+Sebelum mengubah program, jalankan dari folder repo (perlu Node 18+ dan Playwright):
+
+```
+npm i -D playwright && npx playwright install chromium   # sekali saja
+node tests/uji-asap.js
+```
+
+Uji ini menjalankan web dalam mode contoh (tanpa menyentuh Supabase), membuka semua menu di ukuran laptop, HP, dan tablet, lalu gagal bila ada galat skrip, berkas hilang, halaman kosong, atau halaman melebar ke samping. Setiap kali berkas JS/CSS diubah, naikkan juga angka `?v=` di `index.html`.
 
 ## Data asli
 
@@ -53,6 +85,6 @@ Pengaturan → *Impor data asli (Excel)*: unduh template (SDM, pendidikan, jadwa
 
 ## Yang masih menunggu keputusan Sekjen
 
-Rumus mandat final (opsi a/b/c sudah bisa dipilih di Peta Mandat → Atur bobot & batas), batas tingkat, bobot piket, jenjang pangkat resmi, ukuran mandat tenaga jam kerja tetap, tenaga musiman, PJ Badan Usaha, nama golongan, alur SK usulan. Lihat menu **Keputusan Sekjen**.
+Rumus mandat final (opsi a/b/c sudah bisa dipilih di Peta Mandat → Atur bobot & batas), batas predikat A–E, bobot piket, jenjang pangkat resmi, ukuran mandat tenaga jam kerja tetap, tenaga musiman, PJ Badan Usaha, nama golongan, alur SK usulan. Lihat menu **Keputusan Sekjen**.
 
 Teks ayat & terjemahan wajib diperiksa ustadz sebelum dipakai resmi (`js/ui.js`, bagian `AYAT`).

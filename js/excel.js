@@ -1,5 +1,5 @@
 /* Template, impor Excel, cadangan & pemulihan. Pustaka SheetJS dimuat saat dibutuhkan. */
-const XLSX_URL = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+const XLSX_URL = 'js/vendor/xlsx.full.min.js?v=0.18.5'; // disimpan di repo (lihat js/vendor/README.txt)
 const muatXLSX = () => UI.muatSkrip(XLSX_URL);
 
 const TEMPLATE = {
