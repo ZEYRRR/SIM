@@ -1544,3 +1544,7 @@ a.bg-o:hover{background:var(--kartu2)}
 }
 .ph-ringkas span{border-radius:14px}
 .bg-o.kosong::before{content:"";flex:0 0 30px;height:30px;border-radius:50%;border:1.5px dashed var(--garis)}
+/* identitas sidebar: nama lembaga & nama Sekjen boleh dua baris, tidak terpotong */
+.sj-n{min-width:0;flex:1 1 auto}
+.sj-lembaga{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35;overflow-wrap:anywhere}
+.side .sj-n b{white-space:normal;overflow-wrap:anywhere;line-height:1.15}
