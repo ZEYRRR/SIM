@@ -196,11 +196,11 @@ const DataContoh = {
     semua.forEach((k, si) => {
       const sm = Hitung.semKey(k); const data = {}; const mundur = semua.length - si;
       sdm.forEach(s => { if (sm.selesai < (s.tgl_masuk || '')) return; if (s.aktif === false && sm.mulai > s.keluar.tanggal) return;
-        const n = s.aktif === false ? { total: 70, jp: 1300 } : now[s.id];
+        const n = s.aktif === false ? { total: 60, jp: 360 } : now[s.id];
         const f = Math.max(0.35, (1 / arah[s.id]) * (1 - Math.min(mundur, 14) * 0.03) + (r() - .5) * 0.08);
         const total = n.total * (mundur <= 2 ? f : f) , jp = n.jp * f;
-        data[s.id] = { total: bulat(total, 1), jp: Math.round(jp), tingkat: null }; });
-      Object.values(data).forEach(v => { const b = A.batas; v.tingkat = v.total >= b.a ? 'A' : v.total >= b.b ? 'B' : v.total >= b.c ? 'C' : v.total >= b.d ? 'D' : 'E'; });
+        data[s.id] = { skala: 'jp', total: bulat(total, 1), jp: Math.round(jp), tingkat: null }; });
+      Object.values(data).forEach(v => { const b = A.batas_jp; v.tingkat = v.total >= b.a ? 'A' : v.total >= b.b ? 'B' : v.total >= b.c ? 'C' : v.total >= b.d ? 'D' : 'E'; });
       arsip.push({ id: k, sem: sm.nama, terkunci: true, tanggal: sm.selesai, data, contoh: true });
     });
 

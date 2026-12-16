@@ -126,7 +126,7 @@ ${css}
       <p style="text-align:justify">Dengan memohon taufik Allah ﷻ, bersama ini Sekretaris Jenderal mengusulkan amanah berikut untuk mendapat pertimbangan dan persetujuan Pimpinan:</p>
       <table class="kv"><tr><td>Nama</td><td>: <b>${esc(s.nama)}</b></td></tr><tr><td>ID RQ</td><td>: ${esc(s.idrq || '')}</td></tr><tr><td>Golongan / status</td><td>: ${GOLONGAN[s.golongan]?.nama || ''} / ${s.status}</td></tr>
         <tr><td>Tugas utama</td><td>: ${esc(s.tugas_utama || '')}</td></tr><tr><td>Masa khidmat</td><td>: ${Hitung.teksKhidmat(s)} (sejak ${fmtTgl(Hitung.tglMasuk(s))})</td></tr>
-        <tr><td>Mandat sekarang</td><td>: ${bulat(m.total)} setara jam/bulan (${m.jamKerjaTetap ? 'jam kerja tetap' : 'predikat ' + m.tingkat})</td></tr>
+        <tr><td>JP & kepanitiaan</td><td>: ${m.tanpaJP ? 'tidak mengajar (tanpa JP)' : `${bulat(m.jpBulan)} JP/bulan (predikat ${m.tingkat})`}; kepanitiaan semester ini ${Hitung.panitiaPoin(s.id).n} kali</td></tr>
         <tr><td>Jenis usulan</td><td>: ${esc(u.jenis)}</td></tr><tr><td>Amanah diusulkan</td><td>: <b>${esc(u.amanah)}</b></td></tr></table>
       <div class="sub">Kesiapan amanah (${syarat.filter(x => x.ok).length}/5)</div>
       <table class="tb"><thead><tr><th style="width:6%">No</th><th>Syarat</th><th style="width:12%">Terpenuhi</th><th>Keterangan</th></tr></thead><tbody>
@@ -157,16 +157,17 @@ ${css}
         <tr><td>Tempat, tanggal lahir</td><td>: ${esc(s.tempat_lahir || '')}, ${fmtTgl(s.tgl_lahir)}</td></tr><tr><td>Golongan / status</td><td>: ${GOLONGAN[s.golongan]?.nama || ''} / ${s.status}${s.aktif === false ? ' (keluar: ' + esc(s.keluar?.jenis || '') + ')' : ''}</td></tr>
         <tr><td>Tugas utama</td><td>: ${esc(s.tugas_utama || '')}</td></tr><tr><td>Mulai khidmat</td><td>: ${fmtTgl(Hitung.tglMasuk(s))} (${Hitung.teksKhidmat(s)})</td></tr>
         <tr><td>Pendidikan tertinggi</td><td>: ${pend[0] ? `${pend[0].jenjang} ${esc(pend[0].jurusan || '')}, ${esc(pend[0].kampus || '')}` : '–'}</td></tr></table></div>
-      <div class="sub">Mandat sekarang · ${bulat(m.total, 1)} setara jam/bulan · ${m.jamKerjaTetap ? 'Jam kerja tetap' : 'Predikat ' + m.tingkat}</div>
-      <table class="tb"><thead><tr><th>Tugas</th><th>Keterangan</th><th style="width:16%">Setara jam</th></tr></thead><tbody>${m.rows.map(r => `<tr><td>${esc(r.tugas)}</td><td>${esc(r.ket)}</td><td class="ka">${bulat(r.jam, 1)}</td></tr>`).join('') || '<tr><td colspan="3">–</td></tr>'}</tbody></table>
+      <div class="sub">JP sekarang · ${bulat(m.jpBulan)} JP/bulan · ${m.tanpaJP ? 'Tidak mengajar' : 'Predikat ' + m.tingkat}</div>
+      <table class="tb"><thead><tr><th>Mengajar</th><th>Keterangan</th><th style="width:16%">JP/bulan</th></tr></thead><tbody>${m.rows.map(r => `<tr><td>${esc(r.tugas)}</td><td>${esc(r.ket)}</td><td class="ka">${bulat(r.jp)}</td></tr>`).join('') || '<tr><td colspan="3">–</td></tr>'}</tbody></table>
+      <p class="kecil">Amanah: ${m.amanah.map(esc).join('; ') || 'tidak ada'}.</p>
       <div class="sub">Kesiapan amanah · ${k.skor}/5 · ${k.label}</div>
       <table class="tb"><tbody>${k.syarat.map(x => `<tr><td style="width:6%" class="tengah">${x.ok ? '✓' : '–'}</td><td>${esc(x.t)}</td><td>${esc(x.ket)}</td></tr>`).join('')}</tbody></table>
       ${k.saran.length ? `<p class="kecil">Catatan: ${k.saran.map(esc).join('; ')}.</p>` : ''}`;
     if (!ringkas) {
       isi += `<div class="sub">JP & kepanitiaan per semester</div>
-      <table class="tb"><thead><tr><th>Semester</th><th style="width:16%">JP</th><th style="width:16%">Mandat</th><th style="width:16%">Panitia (pimpinan)</th></tr></thead><tbody>
+      <table class="tb"><thead><tr><th>Semester</th><th style="width:16%">JP</th><th style="width:16%">JP/bulan · predikat</th><th style="width:16%">Panitia (pimpinan)</th></tr></thead><tbody>
         ${seri.slice().reverse().map(x => `<tr><td>${x.sem.nama}</td><td class="ka">${x.v ? bulat(x.v.jp) : '–'}</td><td class="ka">${x.v ? bulat(x.v.total) + ' · ' + x.v.tingkat : '–'}</td><td class="ka">${x.panitia.n} (${x.panitia.pimpinan})</td></tr>`).join('')}</tbody></table>
-      <p class="kecil">Catatan piket: ${D.piket.filter(p => p.sdm === id).map(p => `${(p.hari || []).join(', ')} di ${esc(p.unit || '')} sejak ${fmtTgl(p.sejak, 1)}`).join('; ') || 'tidak ada'} (dihitung ke mandat, tidak ke JP).</p>
+      <p class="kecil">Catatan piket: ${D.piket.filter(p => p.sdm === id).map(p => `${(p.hari || []).join(', ')} di ${esc(p.unit || '')} sejak ${fmtTgl(p.sejak, 1)}`).join('; ') || 'tidak ada'} (tidak dihitung ke JP).</p>
       <div class="sub">Jabatan & amanah yang pernah dipegang</div>
       <table class="tb"><thead><tr><th>Jabatan/amanah</th><th style="width:30%">Mulai – sampai</th><th style="width:26%">No. SK</th></tr></thead><tbody>${jabatan.map(j => `<tr><td>${esc(j.n)}</td><td>${j.a ? fmtTgl(j.a, 1) : '–'} – ${j.b ? fmtTgl(j.b, 1) : 'sekarang'}</td><td>${esc(j.sk || '–')}</td></tr>`).join('') || '<tr><td colspan="3">–</td></tr>'}</tbody></table>
       <div class="sub">Kepanitiaan (${panitia.filter(p => !p.batal).length} kali, ${panitia.filter(p => !p.batal && p.pimpinan).length} sebagai pimpinan)</div>
@@ -185,13 +186,13 @@ ${css}
   /* ---------------- Rekap mandat ---------------- */
   rekapMandat() {
     const M = Hitung.semuaMandat(), A = Hitung.A;
-    const list = Hitung.aktif().sort((a, b) => M[b.id].total - M[a.id].total);
-    const isi = `<section class="hal">${this.kop()}<div class="tengah tebal" style="font-size:13pt">REKAP MANDAT SDM</div><div class="tengah kecil">${Hitung.semester().nama} · per ${fmtTgl(iso(hariIni()))} · setara jam per bulan</div>
-      <table class="tb" style="margin-top:10px"><thead><tr><th>No</th><th>Nama</th><th>Golongan / status</th><th>Jadwal</th><th>Jabatan</th><th>Asrama & BU</th><th>Panitia</th><th>Piket</th><th>Total</th><th>Tingkat</th></tr></thead><tbody>
-      ${list.map((s, i) => { const m = M[s.id]; return `<tr><td class="tengah">${i + 1}</td><td>${esc(s.nama)}</td><td class="kecil">${GOLONGAN[s.golongan]?.nama || ''} / ${s.status}</td>${['jadwal', 'jabatan', 'asrama', 'panitia', 'piket'].map(k => `<td class="ka">${m.per[k] ? bulat(m.per[k], 1) : '–'}</td>`).join('')}<td class="ka tebal">${bulat(m.total, 1)}</td><td>${m.jamKerjaTetap ? 'Jam kerja tetap' : m.tingkat}</td></tr>`; }).join('')}
-      </tbody></table><p class="kecil">Predikat mandat (setara jam/bulan): ${TINGKAT.slice().reverse().map(t => `${t} ${Hitung.rentang(t).replace('<', '&lt;')}`).join(' · ')}. Rumus (${A.rumus}) masih menunggu keputusan final Sekjen.</p>
+    const list = Hitung.aktif().sort((a, b) => M[b.id].jpBulan - M[a.id].jpBulan || a.nama.localeCompare(b.nama));
+    const isi = `<section class="hal">${this.kop()}<div class="tengah tebal" style="font-size:13pt">REKAP JP & KEPANITIAAN SDM</div><div class="tengah kecil">${Hitung.semester().nama} · per ${fmtTgl(iso(hariIni()))} · JP per bulan (1 JP = ${A.jp.menit} menit)</div>
+      <table class="tb" style="margin-top:10px"><thead><tr><th>No</th><th>Nama</th><th>Golongan / status</th><th>Madrasah</th><th>Tahfidz</th><th>LPP</th><th>JP/bulan</th><th>Predikat</th><th>Panitia</th><th>Poin</th><th>Masa kerja</th></tr></thead><tbody>
+      ${list.map((s, i) => { const m = M[s.id], pp = Hitung.panitiaPoin(s.id); return `<tr><td class="tengah">${i + 1}</td><td>${esc(s.nama)}</td><td class="kecil">${GOLONGAN[s.golongan]?.nama || ''} / ${s.status}</td>${Object.keys(KAT).map(k => `<td class="ka">${m.per[k] ? bulat(m.per[k]) : '–'}</td>`).join('')}<td class="ka tebal">${m.tanpaJP ? '–' : bulat(m.jpBulan)}</td><td class="tengah">${m.tanpaJP ? 'Tanpa JP' : m.tingkat}</td><td class="tengah">${pp.n || '–'}</td><td class="ka">${pp.poin || '–'}</td><td class="kecil">${Hitung.teksKhidmat(s)}</td></tr>`; }).join('')}
+      </tbody></table><p class="kecil">Predikat JP (JP/bulan): ${TINGKAT.slice().reverse().map(t => `${t} ${Hitung.rentang(t).replace('<', '&lt;')}`).join(' · ')}. Sekali masuk: madrasah ${A.jp.madrasah} JP, tahfidz ${A.jp.tahfiz} JP, LPP ${A.jp.lpp} JP. Poin panitia: ketua ${A.poin.ketua}, koordinator/sekretaris/bendahara/PJ ${A.poin.koord}, anggota ${A.poin.anggota}.</p>
       ${this.ttdSekjen()}</section>`;
-    this.buka(this.dok('Rekap Mandat ' + Hitung.semester().nama, isi, { css: '.tb td,.tb th{font-size:9.5pt}' }));
+    this.buka(this.dok('Rekap JP ' + Hitung.semester().nama, isi, { css: '.tb td,.tb th{font-size:9pt}' }));
   },
   daftarUsulan() {
     const isi = `<section class="hal">${this.kop()}<div class="tengah tebal" style="font-size:13pt">DAFTAR SURAT USULAN AMANAH</div>

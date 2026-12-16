@@ -18,13 +18,13 @@ Hal.sdm = () => {
   <div class="sdm-gol">${Object.entries(GOLONGAN).map(([k, g]) => `<button class="sg g-${k}" data-act="sdmGolPilih" data-k="${k}" aria-pressed="${UISdm.gol === k}"><b>${Hitung.aktif().filter(s => s.golongan === k).length}</b><span>${g.nama}<small>${g.ket}</small></span></button>`).join('')}</div>
   <div class="sdm-info"><span>Menampilkan <b>${list.length}</b> SDM${UISdm.gol ? ` · ${GOLONGAN[UISdm.gol].nama}` : ''} · urut nama</span>${UISdm.gol || UISdm.status || UISdm.q || UISdm.aktif !== 'aktif' ? '<button class="lnk" data-act="sdmReset">Hapus saringan</button>' : ''}</div>
   <div class="sdm-grid" id="sdmGrid">${list.map(s => { const m = M[s.id], keluar = s.aktif === false;
-    const mandat = keluar ? `<b class="bahaya-t">Keluar</b><em>${esc(s.keluar?.jenis || '')}</em>` : m ? (m.jamKerjaTetap ? '<b>Jam kerja tetap</b><em>tanpa skor mandat</em>' : `${UI.tingkat(m.tingkat)}<em>${Math.round(m.total)} setara jam/bln</em>`) : '<b>–</b>';
+    const mandat = keluar ? `<b class="bahaya-t">Keluar</b><em>${esc(s.keluar?.jenis || '')}</em>` : m ? (m.tanpaJP ? '<b>Tanpa JP</b><em>tidak mengajar</em>' : `${UI.tingkat(m.tingkat)}<em>${Math.round(m.jpBulan)} JP/bln</em>`) : '<b>–</b>';
     return `<a class="sdm-k g-${s.golongan} ${keluar ? 'keluar' : ''}" href="#/profil/${s.id}">
       <div class="sdk-atas"><span>${esc(GOLONGAN[s.golongan]?.nama || '–')}</span><span class="mono">${esc(s.idrq || '')}</span></div>
       <div class="sdk-badan">${UI.foto(s, 52)}<div><b>${esc(s.nama)}</b><small>${esc(s.tugas_utama || '—')}</small></div></div>
       <div class="sdk-kaki"><span><small>Status</small><b class="st-${String(s.status).replace(/\s/g, '')}">${esc(s.status || '–')}</b></span>
         <span><small>Masa khidmat</small><b>${Hitung.teksKhidmat(s)}</b><em>sejak ${esc(s.tahun_masuk || '–')}</em></span>
-        <span><small>Mandat</small>${mandat}</span></div></a>`; }).join('') || UI.kosong('Tidak ada SDM yang cocok.')}</div>`;
+        <span><small>JP</small>${mandat}</span></div></a>`; }).join('') || UI.kosong('Tidak ada SDM yang cocok.')}</div>`;
   return { judul: 'Data SDM', html, setelah: () => { const c = $('#cariSDM'); c.oninput = () => { UISdm.q = c.value; clearTimeout(c._t); c._t = setTimeout(() => { App.segarkan(); const n = $('#cariSDM'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 300); }; } };
 };
 Aksi.sdmGol = el => { UISdm.gol = el.value; App.segarkan(); };
@@ -69,6 +69,7 @@ Hal.profil = (id) => {
   if (!s) return { html: UI.kosong('SDM tidak ditemukan.', '<a class="btn" href="#/sdm">Kembali ke Data SDM</a>') };
   const m = Hitung.mandat(s.id), k = Hitung.kesiapan(s.id), pend = Hitung.pendidikanTertinggi(s.id);
   const panitia = Hitung.panitiaSDM(s.id).filter(p => !p.batal);
+  const ppSem = Hitung.panitiaPoin(s.id), smKini = Hitung.semester();
   const pres = Hitung.prestasiSDM(s.id);
   const urut = D.sdm.filter(x => x.aktif !== false || x.id === s.id).sort((a, b) => a.nama.localeCompare(b.nama));
   const i = urut.findIndex(x => x.id === s.id), prev = urut[(i - 1 + urut.length) % urut.length], next = urut[(i + 1) % urut.length];
@@ -90,6 +91,8 @@ Hal.profil = (id) => {
     <div class="ph-i"><span class="eyebrow mono">${esc(s.idrq || '')}</span><h1>${esc(s.nama)}</h1>
       <p>${GOLONGAN[s.golongan]?.nama || ''} · ${UI.pil(s.status, s.status === 'Tetap' ? 'ok' : 'info')} ${s.aktif === false ? UI.pil(`Keluar · ${s.keluar?.jenis || ''} · ${fmtTgl(s.keluar?.tanggal, 1)}`, 'bahaya') : ''}</p>
       <p class="ph-tugas">${esc(s.tugas_utama || 'Tugas utama belum diisi')}</p>
+      ${s.aktif === false ? '' : `<p class="ph-ringkas"><span><b>${m.tanpaJP ? 'Tanpa JP' : bulat(m.jpBulan) + ' JP'}</b>${m.tanpaJP ? 'tidak mengajar' : 'per bulan'} · ${smKini.nama}</span>
+        <span><b>${ppSem.n === 1 ? 'Panitia' : ppSem.n + '×'}</b>${ppSem.n === 1 ? esc(Hitung.teksPanitia(ppSem)) : ppSem.n ? 'kepanitiaan semester ini' : 'belum ada kepanitiaan semester ini'}</span></p>`}
       <div class="chips">${Hitung.tugasAktif(s.id).map(t => `<span class="chip">${esc(t.nama)}</span>`).join('')}${D.unit.filter(u => u.kepala === s.id).map(u => `<span class="chip emas">Kepala ${esc(u.nama)}</span>`).join('')}</div></div>
     <div class="ph-skor">${UI.cincin(k.skor, 62)}<small>${k.label}</small></div></div>
     <div class="ph-aksi">
@@ -102,8 +105,8 @@ Hal.profil = (id) => {
 
   <div class="angka5">
     <div><span>Masa khidmat</span><b>${Hitung.teksKhidmat(s)}</b><small>sejak ${fmtTgl(Hitung.tglMasuk(s), 1)}</small></div>
-    <div><span>Mandat/bulan</span><b>${bulat(m.total)}</b><small>${m.jamKerjaTetap ? 'Jam kerja tetap' : m.tingkat}</small></div>
-    <div><span>Kepanitiaan</span><b>${panitia.length}×</b><small>${panitia.filter(p => p.pimpinan).length}× sebagai pimpinan</small></div>
+    <div><span>JP/bulan</span><b>${m.tanpaJP ? '–' : bulat(m.jpBulan)}</b><small>${m.tanpaJP ? 'tidak mengajar' : 'predikat ' + m.tingkat}</small></div>
+    <div><span>Panitia semester ini</span><b>${ppSem.n}×</b><small>${ppSem.poin} poin · total ${panitia.length}× sejak masuk</small></div>
     <div><span>Prestasi</span><b>${pres.length}</b><small>${pres.filter(p => p.jenis === 'santri').length} membina santri</small></div>
     <div><span>Pendidikan</span><b>${pend ? pend.jenjang : '–'}</b><small>${esc(pend?.jurusan || 'belum diisi')}</small></div>
   </div>
@@ -127,17 +130,17 @@ Hal.profil = (id) => {
     <div class="grid2 rapat">
       <div><h3 class="sub">JP per semester <span class="tren-l ${tJP.t === 'Meningkat' ? 'naik' : tJP.t === 'Menurun' ? 'turun' : ''}">${tJP.t} ${tJP.p ? (tJP.p > 0 ? '+' : '') + tJP.p + '%' : ''}</span></h3>
         <div class="gulir-x ke-akhir">${UI.kolom(seri.map(x => ({ label: x.sem.pendek, nilai: [{ v: x.v ? x.v.jp : 0, warna: '#13306E' }], teks: x.v ? bulat(x.v.jp) : '–' })), { satuan: 'JP' })}</div>
-        <small class="muted">Mengajar & membina, 1 JP = 45 menit (jam jadwal/bulan ÷ 0,75 × 6). Piket tidak masuk grafik ini.</small></div>
+        <small class="muted">JP mengajar madrasah, tahfidz & LPP per semester (JP/bulan × 6), 1 JP = ${Hitung.A.jp.menit} menit.</small></div>
       <div><h3 class="sub">Kepanitiaan per semester <span class="tren-l ${tP > 0 ? 'naik' : tP < 0 ? 'turun' : ''}">${tP > 0 ? '+' : ''}${tP} kegiatan</span></h3>
         <div class="gulir-x ke-akhir">${UI.kolom(seri.map(x => ({ label: x.sem.pendek, nilai: [{ v: x.panitia.pimpinan, warna: '#B8923A' }, { v: x.panitia.anggota, warna: '#3E6B2F' }], teks: x.panitia.n || '' })), { satuan: 'kegiatan' })}</div>
         <div class="legenda"><span><i style="background:#B8923A"></i>Pimpinan panitia</span><span><i style="background:#3E6B2F"></i>Anggota/seksi</span><span class="muted">SK dibatalkan tidak dihitung</span></div></div>
     </div>
     <div class="catatan-piket"><div class="kartu-h"><h3 class="sub">Catatan tambahan · Guru piket</h3><button class="lnk" data-act="tambahPiket" data-sdm="${s.id}">+ Piket</button></div>
-      ${D.piket.filter(p => p.sdm === s.id).map(p => `<div class="piket-b"><span><b>${(p.hari || []).join(', ')}</b> · ${esc(p.unit || '')} · sejak ${fmtTgl(p.sejak, 1)}${p.sampai ? ' s.d. ' + fmtTgl(p.sampai, 1) : ''} ${esc(p.ket || '')}</span><span>${(p.hari || []).length * Hitung.A.bobot.piket} setara jam <button class="lnk" data-act="ubahPiket" data-id="${p.id}">Ubah</button> <button class="lnk bahaya" data-act="hapusPiket" data-id="${p.id}">Hapus</button></span></div>`).join('') || '<p class="small muted">Tidak ada tugas piket. Piket dihitung ke mandat, tidak ke grafik JP.</p>'}</div>
+      ${D.piket.filter(p => p.sdm === s.id).map(p => `<div class="piket-b"><span><b>${(p.hari || []).join(', ')}</b> · ${esc(p.unit || '')} · sejak ${fmtTgl(p.sejak, 1)}${p.sampai ? ' s.d. ' + fmtTgl(p.sampai, 1) : ''} ${esc(p.ket || '')}</span><span><button class="lnk" data-act="ubahPiket" data-id="${p.id}">Ubah</button> <button class="lnk bahaya" data-act="hapusPiket" data-id="${p.id}">Hapus</button></span></div>`).join('') || '<p class="small muted">Tidak ada tugas piket. Piket dihitung ke mandat, tidak ke grafik JP.</p>'}</div>
   </section>
 
-  <section class="kartu"><div class="kartu-h"><h2>Penugasan & mandat</h2>${UI.tingkat(m.tingkat)}</div>
-    <div class="mandat-besar"><b>${bulat(m.total, 1)}</b> setara jam/bulan ${UI.batang(m, m.total)}</div>${UI.legenda()}
+  <section class="kartu"><div class="kartu-h"><h2>Penugasan & JP</h2>${m.tanpaJP ? UI.pil('Tanpa JP', 'info') : UI.tingkat(m.tingkat)}</div>
+    <div class="mandat-besar"><b>${bulat(m.jpBulan)}</b> JP/bulan · ≈ ${bulat(m.jamBulan, 1)} jam ${m.tanpaJP ? '' : UI.batang(m, m.total)}</div>${m.tanpaJP ? '' : UI.legenda()}
     <div class="kotak-tugas"><div class="kartu-h"><h3 class="sub">Tugas tambahan & SK</h3><button class="lnk" data-act="tambahTugas" data-sdm="${s.id}">+ Tugas tambahan</button></div>
       ${tugasAll.map(t => { const st = Hitung.statusTugas(t); return `<div class="tugas-b st-${st.k}"><div><b>${esc(t.nama)}</b><small>${t.no_sk ? 'SK ' + esc(t.no_sk) : 'Tanpa SK'} ${t.bukti ? `· <a href="${esc(t.bukti)}" target="_blank" rel="noopener">berkas SK</a>` : ''} · ${fmtTgl(t.mulai, 1)} – ${t.selesai ? fmtTgl(t.selesai, 1) : 'sekarang'}</small></div>
         ${UI.pil(st.t, st.k === 'berjalan' ? 'ok' : st.k === 'segera' ? 'peringatan' : '')}<span class="aksi-kecil">${['berjalan', 'segera'].includes(st.k) ? `<button class="lnk" data-act="akhiriTugas" data-id="${t.id}">Akhiri hari ini</button>` : ''} <button class="lnk" data-act="ubahTugas" data-id="${t.id}">Ubah</button></span></div>`; }).join('') || '<p class="small muted">Belum ada tugas tambahan.</p>'}</div>

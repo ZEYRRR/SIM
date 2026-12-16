@@ -179,11 +179,17 @@ const UI = {
   waLink(hp) { if (!hp) return '–'; let n = String(hp).replace(/\D/g, ''); if (n.startsWith('0')) n = '62' + n.slice(1); return `<a href="https://wa.me/${n}" target="_blank" rel="noopener">${ikon('wa', 'kecil')} ${esc(hp)}</a>`; },
 
   /* ---------- grafik ---------- */
+  /** batang JP bertumpuk (madrasah/tahfidz/LPP) dengan garis batas predikat */
   batang(m, maks, { tipis } = {}) {
-    const B = Hitung.A.batas; maks = Math.max(maks, B.a * 1.1);
-    const seg = Object.keys(KAT).map(k => m.per[k] > 0 ? `<i style="width:${m.per[k] / maks * 100}%;background:${KAT[k].warna}" title="${KAT[k].nama}: ${bulat(m.per[k], 1)}"></i>` : '').join('');
-    const garis = ['d', 'c', 'b', 'a'].map(k => `<b class="gb" style="left:${B[k] / maks * 100}%" title="Predikat ${k.toUpperCase()} mulai ${B[k]}"></b>`).join('');
+    const B = Hitung.A.batas_jp; maks = Math.max(maks, B.a * 1.1);
+    const seg = Object.keys(KAT).map(k => m.per[k] > 0 ? `<i style="width:${m.per[k] / maks * 100}%;background:${KAT[k].warna}" title="${KAT[k].nama}: ${bulat(m.per[k], 1)} JP/bulan"></i>` : '').join('');
+    const garis = ['d', 'c', 'b', 'a'].map(k => `<b class="gb" style="left:${B[k] / maks * 100}%" title="Predikat ${k.toUpperCase()} mulai ${B[k]} JP/bulan"></b>`).join('');
     return `<div class="batang ${tipis ? 'tipis' : ''}"><div class="isi">${seg}</div>${garis}</div>`;
+  },
+  /** batang bebas: segs = [{ v, warna, t }] */
+  batangSeg(segs, maks, { tipis } = {}) {
+    maks = Math.max(maks, 1);
+    return `<div class="batang ${tipis ? 'tipis' : ''}"><div class="isi">${segs.filter(x => x.v > 0).map(x => `<i style="width:${x.v / maks * 100}%;background:${x.warna}" title="${esc(x.t || '')}"></i>`).join('')}</div></div>`;
   },
   legenda() { return `<div class="legenda">${Object.values(KAT).map(k => `<span><i style="background:${k.warna}"></i>${k.nama}</span>`).join('')}<span><b class="gb-l"></b>Batas predikat</span></div>`; },
   spark(nilai, { w = 90, h = 26, warna = 'var(--biru)' } = {}) {

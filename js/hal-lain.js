@@ -66,9 +66,9 @@ Hal.pengaturan = () => {
     <dl class="dl"><dt>Lembaga</dt><dd>${esc(P.nama)}</dd><dt>Yayasan</dt><dd>${esc(P.yayasan)}</dd><dt>Pimpinan</dt><dd>${esc(P.pimpinan)}<small class="blok muted">${esc(P.jabatan_pimpinan)} · TTD SK: ${esc(P.ttd_sk)}</small></dd>
       <dt>Sekjen</dt><dd>${P.sekjen ? esc(P.sekjen) : '<span class="pil peringatan">belum diisi</span> <button class="lnk" data-act="ubahIdentitasLembaga">Isi sekarang</button>'}</dd><dt>NPSN</dt><dd>MA ${esc(P.npsn_ma)} · MTs ${esc(P.npsn_mts)}</dd><dt>Alamat</dt><dd>${esc(P.alamat || '–')}</dd>
       <dt>Kontak</dt><dd>${esc(P.telepon || '–')} · ${esc(P.email || '–')}</dd><dt>Izin operasional</dt><dd>${esc(P.izin || '–')}</dd></dl></section>
-  <section class="kartu"><h2>Aturan mandat & amanah</h2>
-    <p class="small">Rumus ${A.rumus} · predikat A ≥ ${A.batas.a}, B ≥ ${A.batas.b}, C ≥ ${A.batas.c}, D ≥ ${A.batas.d}, E &lt; ${A.batas.d} · piket ${A.bobot.piket}/hari · syarat khidmat ${A.syarat.khidmat} th, ${A.syarat.pendidikan}, predikat min. ${A.syarat.tingkat}.</p>
-    <div class="aksi-baris"><button class="btn sek" data-act="aturMandat">Bobot & batas mandat</button><button class="btn sek" data-act="aturSyarat">Syarat kesiapan</button></div>
+  <section class="kartu"><h2>Aturan JP & amanah</h2>
+    <p class="small">1 JP = ${A.jp.menit} menit · sekali masuk: madrasah ${A.jp.madrasah}, tahfidz ${A.jp.tahfiz}, LPP ${A.jp.lpp} JP · predikat (JP/bulan) A ≥ ${A.batas_jp.a}, B ≥ ${A.batas_jp.b}, C ≥ ${A.batas_jp.c}, D ≥ ${A.batas_jp.d} · poin panitia ${A.poin.ketua}/${A.poin.koord}/${A.poin.anggota} · syarat khidmat ${A.syarat.khidmat} th, ${A.syarat.pendidikan}, predikat min. ${A.syarat.tingkat}.</p>
+    <div class="aksi-baris"><button class="btn sek" data-act="aturMandat">JP, batas & poin</button><button class="btn sek" data-act="aturSyarat">Syarat kesiapan</button></div>
     <h3 class="sub">Status sistem</h3>
     <p class="small">${Store.mode === 'cloud' ? `Tersambung ke Supabase sebagai <b>${esc(Store.user?.email || '')}</b>.` : 'Mode pengembangan lokal.'}</p>
     ${contoh ? `<div class="banner peringatan small"><span>Masih ada ${contoh} catatan data contoh lama di basis data. <button class="lnk bahaya" data-act="hapusContoh">Hapus semua data contoh</button></span></div>` : ''}</section>

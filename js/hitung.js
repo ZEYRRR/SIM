@@ -13,13 +13,13 @@ const STATUS_SDM = ['Tetap', 'Tidak Tetap', 'Musiman'];
 const TINGKAT = ['E', 'D', 'C', 'B', 'A']; // predikat mandat, dari terendah ke tertinggi
 const KET_PREDIKAT = { A: 'Sangat tinggi', B: 'Tinggi', C: 'Sedang', D: 'Cukup', E: 'Rendah' };
 const PREDIKAT_LAMA = { Pratama: 'E', Madya: 'D', Utama: 'B', Paripurna: 'A' }; // istilah lama -> predikat baru
+/* Peta Mandat dihitung dalam JP (jam pelajaran) per bulan, dari tiga sumber mengajar. */
 const KAT = {
-  jadwal: { nama: 'Jadwal rutin', warna: 'var(--k-jadwal,#13306E)' },
-  jabatan: { nama: 'Jabatan & tugas tambahan', warna: 'var(--k-jabatan,#B8923A)' },
-  asrama: { nama: 'Asrama & Badan Usaha', warna: 'var(--k-asrama,#6B4C8A)' },
-  panitia: { nama: 'Kepanitiaan', warna: 'var(--k-panitia,#3E6B2F)' },
-  piket: { nama: 'Tugas piket', warna: 'var(--k-piket,#6F8597)' }
+  madrasah: { nama: 'Madrasah (MA/MTs)', warna: 'var(--k-jadwal,#13306E)' },
+  tahfiz: { nama: 'Tahfidz', warna: 'var(--k-jabatan,#B8923A)' },
+  lpp: { nama: 'LPP', warna: 'var(--k-panitia,#3E6B2F)' }
 };
+const PERAN_PANITIA = { ketua: 'Ketua panitia', koord: 'Koordinator/Sekretaris/Bendahara/PJ', anggota: 'Anggota' };
 const JENIS_KELUAR = ['Mengundurkan diri', 'Mutasi', 'Pensiun', 'Selesai kontrak', 'Diberhentikan', 'Wafat'];
 const TINGKAT_LOMBA = ['Dayah', 'Kabupaten', 'Provinsi', 'Nasional', 'Internasional'];
 const HASIL_LOMBA = ['Juara 1', 'Juara 2', 'Juara 3', 'Harapan/finalis', 'Tidak juara', 'Terjadwal'];
@@ -38,6 +38,10 @@ const Hitung = {
       bagi_panitia: 6,
       batas: { d: 50, c: 70, b: 90, a: 115 }, // batas bawah tiap predikat (setara jam/bulan); di bawah D = E
       rumus: 'a', faktor_c: 1.5,
+      // JP: 1 JP = 35 menit. Sekali masuk: madrasah 2 JP, tahfidz 3 JP, LPP 2 JP.
+      jp: { menit: 35, madrasah: 2, tahfiz: 3, lpp: 2 },
+      batas_jp: { d: 24, c: 48, b: 72, a: 96 }, // batas bawah predikat dalam JP/bulan; di bawah D = E
+      poin: { ketua: 20, koord: 15, anggota: 10 }, // poin keaktifan kepanitiaan per kegiatan
       syarat: { khidmat: 2, pendidikan: 'S1', tingkat: 'D' }
     };
   },
@@ -60,7 +64,7 @@ const Hitung = {
       this.aturanLama = true;
     }
     if (A.syarat && PREDIKAT_LAMA[A.syarat.tingkat]) { A.syarat.tingkat = PREDIKAT_LAMA[A.syarat.tingkat]; this.aturanLama = true; }
-    D.meta.aturan = { ...a, ...A, bobot: { ...a.bobot, ...(A.bobot || {}) }, batas: { ...a.batas, ...(A.batas || {}) }, syarat: { ...a.syarat, ...(A.syarat || {}) } };
+    D.meta.aturan = { ...a, ...A, bobot: { ...a.bobot, ...(A.bobot || {}) }, batas: { ...a.batas, ...(A.batas || {}) }, jp: { ...a.jp, ...(A.jp || {}) }, batas_jp: { ...a.batas_jp, ...(A.batas_jp || {}) }, poin: { ...a.poin, ...(A.poin || {}) }, syarat: { ...a.syarat, ...(A.syarat || {}) } };
     D.meta.pengaturan = { ...this.pengaturanBawaan(), ...(D.meta.pengaturan || {}) };
     // nama Sekjen tidak lagi disamarkan: hapus nama samaran lama agar diisi nama asli
     if (/\*/.test(D.meta.pengaturan.sekjen || '')) D.meta.pengaturan.sekjen = '';
@@ -138,54 +142,51 @@ const Hitung = {
     return out.sort((a, b) => String(b.tanggal).localeCompare(String(a.tanggal)));
   },
 
-  /* ---------- mandat sekarang ---------- */
+  /* ---------- mandat sekarang (JP per bulan) ---------- */
+  /** baris JP: madrasah (1 sel roster = 1 JP/pekan), halaqah tahfidz, cabang LPP. Visit asrama tidak dihitung. */
   jadwal(id) {
-    const rows = [];
+    const J = this.A.jp, rows = [];
     const perUnit = {};
     D.roster.filter(r => r.guru === id).forEach(r => { const k = r.unit || 'MA'; (perUnit[k] = perUnit[k] || { n: 0, mapel: new Set() }).n++; perUnit[k].mapel.add(r.mapel); });
-    Object.entries(perUnit).forEach(([u, v]) => {
-      const mnt = this.menit(u, 45); const jpBln = v.n * 4;
-      rows.push({ kat: 'jadwal', tugas: `Mengajar ${u === 'MTS' ? 'MTs' : u}`, ket: `${v.n} JP/pekan · ${[...v.mapel].join(', ')}`, jam: jpBln * mnt / 60, jp: jpBln * mnt / 45 });
-    });
-    D.halaqah.filter(h => h.pembina === id).forEach(h => { const mnt = this.menit('THF', 135), jam = (+h.sesi_pekan || 0) * 4 * mnt / 60;
-      rows.push({ kat: 'jadwal', tugas: `Halaqah ${h.nama}`, ket: `${h.sesi_pekan} sesi/pekan × ${mnt} mnt`, jam, jp: jam * 60 / 45 }); });
-    D.cabang.filter(c => (c.pembina || []).includes(id)).forEach(c => { const mnt = this.menit('MNB', 90), jam = (+c.pertemuan_pekan || 0) * 4 * mnt / 60;
-      rows.push({ kat: 'jadwal', tugas: `Pembina LPP ${c.nama}`, ket: `${c.pertemuan_pekan} pertemuan/pekan × ${mnt} mnt`, jam, jp: jam * 60 / 45 }); });
-    D.musyrif.filter(m => m.sdm === id && +m.visit_pekan).forEach(m => { const mnt = this.menit('PGS', 60), jam = (+m.visit_pekan) * 4 * mnt / 60;
-      rows.push({ kat: 'jadwal', tugas: `Visit asrama ${m.asrama}`, ket: `${m.visit_pekan} visit/pekan × ${mnt} mnt`, jam, jp: jam * 60 / 45 }); });
+    Object.entries(perUnit).forEach(([u, v]) => rows.push({ kat: 'madrasah', tugas: `Mengajar ${u === 'MTS' ? 'MTs' : u}`, ket: `${v.n} JP/pekan · ${[...v.mapel].join(', ')}`, jp: v.n * 4 }));
+    D.halaqah.filter(h => h.pembina === id).forEach(h => { const n = +h.sesi_pekan || 0;
+      rows.push({ kat: 'tahfiz', tugas: `Halaqah ${h.nama}`, ket: `${n} kali masuk/pekan × ${J.tahfiz} JP`, jp: n * J.tahfiz * 4 }); });
+    D.cabang.filter(c => (c.pembina || []).includes(id)).forEach(c => { const n = +c.pertemuan_pekan || 0;
+      rows.push({ kat: 'lpp', tugas: `LPP ${c.nama}`, ket: `${n} kali masuk/pekan × ${J.lpp} JP`, jp: n * J.lpp * 4 }); });
     return rows;
   },
-  mandat(id) {
-    const A = this.A, B = A.bobot, s = this.sdm(id) || {};
-    const fJab = A.rumus === 'c' ? (+A.faktor_c || 1.5) : 1;
-    const rows = this.jadwal(id);
-    D.unit.filter(u => u.kepala === id).forEach(u => rows.push({ kat: 'jabatan', tugas: `Kepala ${u.nama}`, ket: 'Kepala unit', jam: B.kepala * fJab }));
-    this.tugasAktif(id).forEach(t => rows.push({ kat: 'jabatan', tugas: t.nama, ket: t.no_sk ? `SK ${t.no_sk}` : 'Tugas tambahan', jam: B.tambahan * fJab }));
-    D.musyrif.filter(m => m.sdm === id).forEach(m => {
-      if (m.peran === 'koordinator') rows.push({ kat: 'jabatan', tugas: `Koordinator asrama ${m.asrama}`, ket: 'Tugas tambahan', jam: B.tambahan * fJab });
-      const n = (m.binaan || []).length; if (n) rows.push({ kat: 'asrama', tugas: `Binaan asrama ${m.asrama}`, ket: `${n} kamar/kelas: ${(m.binaan || []).join(', ')}`, jam: n * B.binaan * fJab });
-    });
-    D.bu.forEach(b => {
-      if (b.pj === id) rows.push({ kat: 'asrama', tugas: `Penanggung jawab ${b.nama}`, ket: 'Badan Usaha', jam: B.pj_bu * fJab });
-      if ((b.anggota || []).includes(id)) rows.push({ kat: 'asrama', tugas: `Petugas ${b.nama}`, ket: 'Badan Usaha', jam: B.petugas_bu * fJab });
-    });
-    const batasPanitia = new Date(hariIni()); batasPanitia.setMonth(batasPanitia.getMonth() - (+A.bagi_panitia || 6));
-    this.panitiaSDM(id).filter(p => p.sumber === 'sk' && !p.batal && tgl(p.tanggal) >= batasPanitia && tgl(p.tanggal) <= new Date(hariIni().getTime() + 200 * 864e5))
-      .forEach(p => { const w = B[p.peran] / (+A.bagi_panitia || 6);
-        rows.push({ kat: 'panitia', tugas: `${p.jabatan} · ${p.nama}`, ket: `SK ${p.no_sk || '-'} · ${B[p.peran]} ÷ ${A.bagi_panitia} bln`, jam: w * fJab }); });
-    this.piketAktif(id).forEach(p => { const n = (p.hari || []).length;
-      rows.push({ kat: 'piket', tugas: `Guru piket ${p.unit || ''}`.trim(), ket: `${(p.hari || []).join(', ')} · sejak ${fmtTgl(p.sejak, 1)}`, jam: n * B.piket }); });
-    const per = {}; Object.keys(KAT).forEach(k => per[k] = 0);
-    rows.forEach(r => per[r.kat] += r.jam);
-    const total = Object.values(per).reduce((a, b) => a + b, 0);
-    const jamKerjaTetap = per.jadwal === 0 && ['kepengasuhan', 'kependidikan'].includes(s.golongan);
-    const amanah = total - per.jadwal;
-    return { rows, per, total, jadwal: per.jadwal, amanah, jamKerjaTetap, tingkat: this.tingkat(total),
-      jpBulan: rows.filter(r => r.kat === 'jadwal').reduce((a, r) => a + (r.jp || 0), 0) };
+  /** amanah yang sedang dipegang (tidak dihitung ke JP, hanya ditampilkan) */
+  amanahAktif(id) {
+    const out = [];
+    D.unit.filter(u => u.kepala === id).forEach(u => out.push('Kepala ' + u.nama));
+    this.tugasAktif(id).forEach(t => out.push(t.nama));
+    D.musyrif.filter(m => m.sdm === id).forEach(m => out.push((m.peran === 'koordinator' ? 'Koordinator asrama ' : 'Musyrif asrama ') + m.asrama));
+    D.bu.forEach(b => { if (b.pj === id) out.push('PJ ' + b.nama); else if ((b.anggota || []).includes(id)) out.push('Petugas ' + b.nama); });
+    this.piketAktif(id).forEach(p => out.push(`Guru piket ${p.unit || ''} (${(p.hari || []).join(', ')})`.replace('  ', ' ')));
+    return out;
   },
-  tingkat(n) { const b = this.A.batas; return n >= b.a ? 'A' : n >= b.b ? 'B' : n >= b.c ? 'C' : n >= b.d ? 'D' : 'E'; },
-  /** rentang setara jam/bulan untuk satu predikat, mis. "70–90" */
-  rentang(t) { const b = this.A.batas; return { A: `≥ ${b.a}`, B: `${b.b}–${b.a}`, C: `${b.c}–${b.b}`, D: `${b.d}–${b.c}`, E: `< ${b.d}` }[t] || ''; },
+  mandat(id) {
+    const rows = this.jadwal(id);
+    const per = {}; Object.keys(KAT).forEach(k => per[k] = 0);
+    rows.forEach(r => per[r.kat] += r.jp);
+    const jpBulan = Object.values(per).reduce((a, b) => a + b, 0);
+    const tanpaJP = jpBulan === 0;
+    return { rows, per, total: jpBulan, jpBulan, tanpaJP, jamKerjaTetap: tanpaJP, tingkat: this.tingkat(jpBulan),
+      jamBulan: jpBulan * this.A.jp.menit / 60, amanah: this.amanahAktif(id) };
+  },
+  tingkat(n) { const b = this.A.batas_jp; return n >= b.a ? 'A' : n >= b.b ? 'B' : n >= b.c ? 'C' : n >= b.d ? 'D' : 'E'; },
+  /** rentang JP/bulan untuk satu predikat, mis. "48–72" */
+  rentang(t) { const b = this.A.batas_jp; return { A: `≥ ${b.a}`, B: `${b.b}–${b.a}`, C: `${b.c}–${b.b}`, D: `${b.d}–${b.c}`, E: `< ${b.d}` }[t] || ''; },
+  /** keaktifan kepanitiaan dalam satu semester: ketua 20, koordinator/sekretaris/bendahara/PJ 15, anggota 10 */
+  panitiaPoin(id, key = this.semester().key) {
+    const sm = this.semKey(key), P = this.A.poin;
+    const list = this.panitiaSDM(id).filter(p => !p.batal && p.tanggal >= sm.mulai && p.tanggal <= sm.selesai)
+      .map(p => ({ ...p, poin: +P[p.peran] || 0 }));
+    return { list, n: list.length, poin: list.reduce((a, p) => a + p.poin, 0),
+      ketua: list.filter(p => p.peran === 'ketua').length, koord: list.filter(p => p.peran === 'koord').length, anggota: list.filter(p => p.peran === 'anggota').length };
+  },
+  /** teks singkat untuk profil: "2 kali" atau nama agendanya bila baru sekali */
+  teksPanitia(pp) { return pp.n === 0 ? 'Belum terlibat' : pp.n === 1 ? `${pp.list[0].jabatan} · ${pp.list[0].nama}` : `${pp.n} kali terlibat`; },
   _cache: null,
   semuaMandat() {
     if (this._cache) return this._cache;
@@ -201,7 +202,9 @@ const Hitung = {
     if (key === kini) { const m = this.semuaMandat()[id] || this.mandat(id); return { total: m.total, jp: m.jpBulan * 6, tingkat: m.tingkat, dariArsip: false }; }
     const a = this.arsip(key); const r = a && a.data && a.data[id];
     if (!r) return null;
-    return { total: r.total, jp: r.jp, tingkat: r.total != null ? this.tingkat(r.total) : (PREDIKAT_LAMA[r.tingkat] || r.tingkat), dariArsip: true };
+    // arsip baru menyimpan JP/bulan (skala 'jp'); arsip lama: JP semester ÷ 6
+    const total = r.skala === 'jp' ? +r.total : r.jp != null ? +r.jp / 6 : +r.total || 0;
+    return { total, jp: total * 6, tingkat: this.tingkat(total), dariArsip: true };
   },
   seriSemester(id, n = 6) {
     const s = this.sdm(id); const semua = this.daftarSemester(this.tglMasuk(s));
@@ -246,7 +249,7 @@ const Hitung = {
     const syarat = [
       { k: 'khidmat', t: `Masa khidmat ≥ ${A.syarat.khidmat} tahun`, ok: this.masaKhidmat(s) >= A.syarat.khidmat, ket: this.teksKhidmat(s) },
       { k: 'pendidikan', t: `Pendidikan minimal ${A.syarat.pendidikan}`, ok: !!pend && JENJANG.indexOf(pend.jenjang) >= JENJANG.indexOf(A.syarat.pendidikan), ket: pend ? `${pend.jenjang} ${pend.jurusan || ''}` : 'Belum diisi' },
-      { k: 'mandat', t: `Predikat mandat minimal ${A.syarat.tingkat}`, ok: m.jamKerjaTetap || TINGKAT.indexOf(m.tingkat) >= TINGKAT.indexOf(A.syarat.tingkat), ket: m.jamKerjaTetap ? 'Jam kerja tetap' : `${m.tingkat} · ${bulat(m.total)} setara jam` },
+      { k: 'mandat', t: `Predikat mandat minimal ${A.syarat.tingkat}`, ok: m.tanpaJP || TINGKAT.indexOf(m.tingkat) >= TINGKAT.indexOf(A.syarat.tingkat), ket: m.tanpaJP ? 'Tidak mengajar (tanpa JP)' : `${m.tingkat} · ${bulat(m.jpBulan)} JP/bulan` },
       { k: 'amanah', t: 'Pernah memegang amanah', ok: this.pernahAmanah(id).length > 0, ket: this.pernahAmanah(id).slice(0, 2).join('; ') || 'Belum ada' },
       { k: 'prestasi', t: 'Berprestasi / membina santri berprestasi', ok: this.prestasiSDM(id).length > 0, ket: `${this.prestasiSDM(id).length} prestasi` }
     ];
@@ -256,11 +259,11 @@ const Hitung = {
     const kepala = D.unit.some(u => u.kepala === id);
     if (s.status === 'Tidak Tetap' && skor >= 4) saran.push('Dapat diusulkan menjadi SDM Tetap');
     if (s.status === 'Tetap' && skor >= 4 && !kepala) saran.push('Layak tugas tambahan/jabatan');
-    if (!m.jamKerjaTetap && m.tingkat === 'E') saran.push('Predikat mandat masih E: dapat diberi kesempatan amanah tambahan');
-    if (m.tingkat === 'A') saran.push('Predikat mandat sudah A: amanah baru sebaiknya disertai pelimpahan sebagian tugas');
+    if (!m.tanpaJP && m.tingkat === 'E') saran.push('JP masih sedikit (predikat E): dapat diberi kesempatan amanah tambahan');
+    if (m.tingkat === 'A') saran.push('JP sudah tinggi (predikat A): amanah baru sebaiknya disertai pelimpahan sebagian tugas');
     const tr = this.tren(id);
-    if (tr.arah === 'naik') saran.push(`Mandat terus meningkat (+${tr.persen}%)`);
-    if (tr.arah === 'turun') saran.push('Mandat menurun, perlu dilihat sebabnya');
+    if (tr.arah === 'naik') saran.push(`JP terus meningkat (+${tr.persen}%)`);
+    if (tr.arah === 'turun') saran.push('JP menurun, perlu dilihat sebabnya');
     return { syarat, skor, label, saran, kelas: ['perlu', 'perlu', 'perlu', 'kembang', 'hampir', 'siap'][skor] };
   },
 

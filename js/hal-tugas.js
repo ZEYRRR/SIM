@@ -26,8 +26,8 @@ function pemRoster() {
       return `<td data-act="selRoster" data-hari="${h}" data-jam="${j + 1}" role="button" tabindex="0" class="${r ? 'isi' : ''}">${r ? `<b>${esc(r.mapel)}</b><small>${esc(nm(r.guru))}</small>` : '+'}</td>`; }).join('')}</tr>`).join('')}
     </tbody></table></div></section>` : UI.kosong('Belum ada kelas. Tambah kelas atau impor roster dari Excel.')}
   <section class="kartu"><div class="kartu-h"><h2>Rekap JP per guru · ${UIPem.unit === 'MA' ? 'MA' : 'MTs'}</h2></div>
-    <div class="tabel-wrap"><table class="tabel"><thead><tr><th>Guru</th><th>Mapel</th><th class="ka">JP/pekan</th><th class="ka">JP/bulan</th><th class="ka">Jam/bulan</th></tr></thead><tbody>
-    ${Object.entries(perGuru).sort((a, b) => b[1].n - a[1].n).map(([g, v]) => `<tr><td>${UI.namaLink(g)}</td><td class="small">${[...v.mapel].map(esc).join(', ')}</td><td class="ka">${v.n}</td><td class="ka">${v.n * 4}</td><td class="ka">${bulat(v.n * 4 * Hitung.menit(UIPem.unit, 45) / 60, 1)}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">Belum ada data.</td></tr>'}
+    <div class="tabel-wrap"><table class="tabel"><thead><tr><th>Guru</th><th>Mapel</th><th class="ka">JP/pekan</th><th class="ka">JP/bulan</th><th class="ka">≈ Jam/bulan</th></tr></thead><tbody>
+    ${Object.entries(perGuru).sort((a, b) => b[1].n - a[1].n).map(([g, v]) => `<tr><td>${UI.namaLink(g)}</td><td class="small">${[...v.mapel].map(esc).join(', ')}</td><td class="ka">${v.n}</td><td class="ka">${v.n * 4}</td><td class="ka">${bulat(v.n * 4 * Hitung.A.jp.menit / 60, 1)}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">Belum ada data.</td></tr>'}
     </tbody></table></div></section>`;
 }
 Aksi.pemUnit = el => { UIPem.unit = el.value; UIPem.kelas = ''; App.segarkan(); };
@@ -52,19 +52,19 @@ function tabelSederhana(kol, cols, aksiTambah, judul) {
     </tbody></table></div></section>`;
 }
 const FIELD_ITEM = {
-  halaqah: () => [{ k: 'nama', t: 'Nama halaqah', wajib: 1 }, { k: 'pembina', t: 'Pembina', tipe: 'pilih', opsi: UI.opsiSDM(), kosong: '— pilih —', wajib: 1 }, { k: 'sesi_pekan', t: 'Jumlah sesi per pekan', tipe: 'angka', wajib: 1 }],
-  cabang: () => [{ k: 'nama', t: 'Nama cabang', wajib: 1 }, { k: 'pertemuan_pekan', t: 'Pertemuan per pekan', tipe: 'angka' }, { k: 'pembina', t: 'Pembina/pelatih', tipe: 'multi', opsi: UI.opsiSDM() }],
+  halaqah: () => [{ k: 'nama', t: 'Nama halaqah', wajib: 1 }, { k: 'pembina', t: 'Pembina', tipe: 'pilih', opsi: UI.opsiSDM(), kosong: '— pilih —', wajib: 1 }, { k: 'sesi_pekan', t: 'Berapa kali masuk per pekan', tipe: 'angka', wajib: 1 }],
+  cabang: () => [{ k: 'nama', t: 'Nama cabang', wajib: 1 }, { k: 'pertemuan_pekan', t: 'Berapa kali masuk per pekan', tipe: 'angka' }, { k: 'pembina', t: 'Pembina/pelatih', tipe: 'multi', opsi: UI.opsiSDM() }],
   musyrif: () => [{ k: 'asrama', t: 'Asrama', tipe: 'pilih', opsi: ['Santriwan', 'Santriwati'], wajib: 1 }, { k: 'sdm', t: 'Musyrif/ah', tipe: 'pilih', opsi: UI.opsiSDM(), kosong: '— pilih —', wajib: 1 },
-    { k: 'peran', t: 'Peran', tipe: 'pilih', opsi: [['koordinator', 'Koordinator'], ['anggota', 'Anggota']] }, { k: 'visit_pekan', t: 'Visit per pekan', tipe: 'angka' },
+    { k: 'peran', t: 'Peran', tipe: 'pilih', opsi: [['koordinator', 'Koordinator'], ['anggota', 'Anggota']] },
     { k: 'binaan', t: 'Kamar/kelas binaan', tipe: 'baris', bantu: 'Satu per baris, sesuai kesepakatan' }],
   bu: () => [{ k: 'nama', t: 'Nama usaha', wajib: 1 }, { k: 'jam', t: 'Jam operasional' }, { k: 'pj', t: 'Penanggung jawab', tipe: 'pilih', opsi: UI.opsiSDM(), kosong: '— belum ada —' },
     { k: 'anggota', t: 'Petugas', tipe: 'multi', opsi: UI.opsiSDM() }]
 };
-const pemHalaqah = () => tabelSederhana('halaqah', [['Halaqah', o => esc(o.nama)], ['Pembina', o => UI.namaLink(o.pembina)], ['Sesi/pekan', o => o.sesi_pekan], ['Jam/bulan', o => bulat((+o.sesi_pekan || 0) * 4 * Hitung.menit('THF', 135) / 60, 1)]], 'tambahItem" data-kol="halaqah', 'Halaqah Tahfidz · 1 sesi = ' + Hitung.menit('THF', 135) + ' menit');
-const pemCabang = () => tabelSederhana('cabang', [['Cabang', o => esc(o.nama)], ['Pembina/pelatih', o => (o.pembina || []).map(UI.namaLink).join(', ') || '<span class="pil peringatan">belum ada</span>'], ['Pertemuan/pekan', o => o.pertemuan_pekan || 0]], 'tambahItem" data-kol="cabang', 'Cabang LPP · 1 pertemuan = ' + Hitung.menit('MNB', 90) + ' menit');
+const pemHalaqah = () => tabelSederhana('halaqah', [['Halaqah', o => esc(o.nama)], ['Pembina', o => UI.namaLink(o.pembina)], ['Masuk/pekan', o => o.sesi_pekan], ['JP/bulan', o => (+o.sesi_pekan || 0) * 4 * Hitung.A.jp.tahfiz]], 'tambahItem" data-kol="halaqah', `Halaqah Tahfidz · sekali masuk = ${Hitung.A.jp.tahfiz} JP`);
+const pemCabang = () => tabelSederhana('cabang', [['Cabang', o => esc(o.nama)], ['Pembina/pelatih', o => (o.pembina || []).map(UI.namaLink).join(', ') || '<span class="pil peringatan">belum ada</span>'], ['Masuk/pekan', o => o.pertemuan_pekan || 0], ['JP/bulan', o => (+o.pertemuan_pekan || 0) * 4 * Hitung.A.jp.lpp]], 'tambahItem" data-kol="cabang', `Cabang LPP · sekali masuk = ${Hitung.A.jp.lpp} JP`);
 const pemAsrama = () => ['Santriwan', 'Santriwati'].map(a => `<section class="kartu"><div class="kartu-h"><h2>Asrama ${a}</h2><button class="btn kecil" data-act="tambahItem" data-kol="musyrif" data-asrama="${a}">${ikon('plus', 'kecil')} Musyrif</button></div>
-  <div class="tabel-wrap"><table class="tabel"><thead><tr><th>Musyrif/ah</th><th>Peran</th><th>Binaan</th><th>Visit/pekan</th><th></th></tr></thead><tbody>
-  ${D.musyrif.filter(m => m.asrama === a).sort((x, y) => (x.peran === 'koordinator' ? -1 : 1)).map(m => `<tr><td>${UI.namaLink(m.sdm)}</td><td>${m.peran === 'koordinator' ? UI.pil('Koordinator', 'emas') : 'Anggota'}</td><td class="small">${(m.binaan || []).map(esc).join(', ') || '–'}</td><td>${m.visit_pekan || 0}</td><td class="ka"><button class="lnk" data-act="ubahItem" data-kol="musyrif" data-id="${m.id}">Ubah</button></td></tr>`).join('') || '<tr><td colspan="5" class="muted">Belum ada.</td></tr>'}
+  <div class="tabel-wrap"><table class="tabel"><thead><tr><th>Musyrif/ah</th><th>Peran</th><th>Binaan</th><th></th></tr></thead><tbody>
+  ${D.musyrif.filter(m => m.asrama === a).sort((x, y) => (x.peran === 'koordinator' ? -1 : 1)).map(m => `<tr><td>${UI.namaLink(m.sdm)}</td><td>${m.peran === 'koordinator' ? UI.pil('Koordinator', 'emas') : 'Anggota'}</td><td class="small">${(m.binaan || []).map(esc).join(', ') || '–'}</td><td class="ka"><button class="lnk" data-act="ubahItem" data-kol="musyrif" data-id="${m.id}">Ubah</button></td></tr>`).join('') || '<tr><td colspan="4" class="muted">Belum ada.</td></tr>'}
   </tbody></table></div></section>`).join('');
 const pemBU = () => tabelSederhana('bu', [['Usaha', o => esc(o.nama)], ['Penanggung jawab', o => o.pj ? UI.namaLink(o.pj) : '<span class="pil peringatan">belum ditetapkan</span>'], ['Petugas', o => (o.anggota || []).map(UI.namaLink).join(', ') || '–'], ['Jam', o => esc(o.jam || '')]], 'tambahItem" data-kol="bu', 'Badan Usaha Dayah RQ') +
   `<p class="small muted"><span class="tunda">[Belum diputuskan]</span> PJ sebenarnya Kantin, Market, Laundry; ada kepala Badan Usaha atau tidak.</p>`;
