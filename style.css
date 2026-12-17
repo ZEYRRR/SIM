@@ -1550,3 +1550,36 @@ a.bg-o:hover{background:var(--kartu2)}
 .side .sj-n b{white-space:normal;overflow-wrap:anywhere;line-height:1.15}
 /* sidebar: isi tidak boleh diperas saat layar pendek — sidebar menggulir saja */
 .side>*{flex-shrink:0}
+
+/* ===================== BAGAN JABATAN v2: dapat diubah, animasi turun dari atas ===================== */
+.bg-n,.bg-li{opacity:1;transform:none;animation:none}
+.bg-lv+.bg-lv::before,.bg-unit-lv::after{transform:none;animation:none}
+.anim-bagan .bg-n,.anim-bagan .bg-li{opacity:0;animation:bg-jatuh .65s cubic-bezier(.2,.9,.25,1.12) forwards;animation-delay:var(--t,0ms)}
+.anim-bagan .bg-lv+.bg-lv::before{transform:scaleY(0);animation:bg-turun .28s ease-out forwards;animation-delay:calc(var(--t,0ms) - 280ms)}
+.anim-bagan .bg-unit-lv::after{transform:scaleX(0);animation:bg-lebar .4s ease-out forwards;animation-delay:calc(var(--t,0ms) - 60ms)}
+.anim-bagan .bg-sub::before{transform:scaleY(0);transform-origin:top;animation:bg-turun .5s ease-out forwards;animation-delay:var(--t,0ms)}
+.anim-bagan .bg-puncak::after{animation-delay:2.6s}
+@keyframes bg-jatuh{0%{opacity:0;transform:translateY(-30px) scale(.95);filter:blur(3px)}55%{opacity:1;filter:none}100%{opacity:1;transform:none;filter:none}}
+.bg-pimpinan{border-color:var(--emas2,#C39A45);background:linear-gradient(160deg,#5A3A30,#3A231E);color:#F6EBD3}
+.bg-pimpinan .bg-j{color:var(--emas2,#E2C06F)}.bg-pimpinan .bg-o small{color:#E9D9B5}.bg-pimpinan a.bg-o:hover{background:rgba(255,255,255,.08)}
+.bg-puncak .bg-logo{position:absolute;right:10px;top:10px;width:30px;height:30px;flex:none}
+.bg-puncak .bg-j{padding-right:70px}
+.bg-n{padding-right:12px}
+.bg-n>.bg-ubah{position:absolute;right:8px;top:8px}
+.bg-puncak>.bg-ubah{right:46px}
+.bg-ubah{width:26px;height:26px;border-radius:8px;border:1px solid var(--garis);background:var(--kartu2);color:var(--muted);display:grid;place-items:center;cursor:pointer;opacity:.6;transition:opacity .15s,background .15s;z-index:2}
+.bg-ubah .ik{width:14px;height:14px}
+.bg-ubah:hover,.bg-ubah:focus-visible{opacity:1;background:var(--emas2,#D9B86A);color:#2A1A16}
+.bg-puncak .bg-ubah,.bg-pimpinan .bg-ubah{background:rgba(255,255,255,.08);border-color:rgba(226,192,111,.35);color:#E9D9B5}
+.bg-n>.bg-j{padding-right:30px}
+.bg-sj{position:relative;padding:4px 30px 4px 0}
+.bg-sj>.bg-ubah{position:absolute;right:0;top:4px;width:22px;height:22px}
+.bg-j.kecil{font-size:10px;letter-spacing:.05em;margin:0 0 2px;color:#8A6A1C}
+.bg-sub .bg-sub{margin-left:4px;border-top:0;padding-top:0;margin-top:2px}
+.bg-sub .bg-o{padding:2px}
+.bg-ini{width:32px;height:32px;flex:0 0 32px;border-radius:50%;display:grid!important;place-items:center;font-family:var(--f-judul);font-size:13px;background:radial-gradient(circle at 35% 30%,#F6E3A8,#D9B86A 70%);color:#3A231E}
+.bg-sub .bg-ini{width:26px;height:26px;flex-basis:26px;font-size:11px}
+.bg-unit-lv{max-width:980px}
+[data-tema=gelap] .bg-j.kecil{color:var(--emas2)}
+@media (prefers-reduced-motion:reduce){.anim-bagan .bg-n,.anim-bagan .bg-li{animation:none;opacity:1}.anim-bagan .bg-lv+.bg-lv::before,.anim-bagan .bg-unit-lv::after,.anim-bagan .bg-sub::before{animation:none;transform:none}}
+@media (max-width:700px){.anim-bagan .bg-unit-lv::after{transform:scaleY(0);transform-origin:top;animation-name:bg-turun}}

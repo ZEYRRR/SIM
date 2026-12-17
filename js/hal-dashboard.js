@@ -203,38 +203,143 @@ function petaMasa() {
   return { html };
 }
 
-/* 4 · Bagan jabatan Dayah RQ (beranimasi) */
+/* 4 · Bagan jabatan Dayah RQ — susunan dapat diubah (disimpan di meta 'struktur') */
 function unitTugas(t) {
   const n = t.nama || '';
   if (/mts|tsanawiyah/i.test(n) || /\b(VII|VIII|IX)\b/.test(n)) return 'MTS';
   if (/\bMA\b|aliyah/i.test(n) || /\b(X|XI|XII)\b/.test(n)) return 'MA';
   if (/tahfi/i.test(n)) return 'THF';
-  if (/asrama|pengasuh|musyrif/i.test(n)) return 'PGS';
+  if (/asrama|pengasuh|musyrif|rayon/i.test(n)) return 'PGS';
   if (/lpp|potensi|ekskul/i.test(n)) return 'MNB';
   return '';
 }
+/** susunan bawaan sesuai arahan Sekjen; pemegang otomatis diambil dari data (sumber), bisa diganti manual */
+const STRUKTUR_BAWAAN = () => [
+  { id: 'pembina', jabatan: 'Pembina Yayasan', induk: '' },
+  { id: 'pimpinan', jabatan: 'Pimpinan Dayah', induk: 'pembina' },
+  { id: 'sekjen', jabatan: 'Sekretaris Jenderal', induk: 'pimpinan', sumber: 'sekjen' },
+  { id: 'bendahara', jabatan: 'Bendahara', induk: 'sekjen' },
+  { id: 'kamad_ma', jabatan: 'Kepala Madrasah Aliyah', induk: 'sekjen', sumber: 'unit:MA' },
+  { id: 'wakur_ma', jabatan: 'Waka Kurikulum MA', induk: 'kamad_ma', sumber: 'tugas:MA:kurikulum' },
+  { id: 'wali_ma', jabatan: 'Wali Kelas MA', induk: 'wakur_ma', sumber: 'walikelas:MA' },
+  { id: 'kamad_mts', jabatan: 'Kepala Madrasah Tsanawiyah', induk: 'sekjen', sumber: 'unit:MTS' },
+  { id: 'wakur_mts', jabatan: 'Waka Kurikulum MTs', induk: 'kamad_mts', sumber: 'tugas:MTS:kurikulum' },
+  { id: 'wali_mts', jabatan: 'Wali Kelas MTs', induk: 'wakur_mts', sumber: 'walikelas:MTS' },
+  { id: 'lpp', jabatan: 'Ketua LPP', induk: 'sekjen', sumber: 'unit:MNB' },
+  { id: 'pengasuhan', jabatan: 'Direktur Pengasuhan', induk: 'sekjen', sumber: 'unit:PGS' },
+  { id: 'sek_pengasuhan', jabatan: 'Sekretaris Pengasuhan', induk: 'pengasuhan' },
+  { id: 'rayon_pa', jabatan: 'Ketua Rayon Putra', induk: 'sek_pengasuhan', sumber: 'rayon:Santriwan' },
+  { id: 'rayon_pi', jabatan: 'Ketua Rayon Putri', induk: 'sek_pengasuhan', sumber: 'rayon:Santriwati' },
+  { id: 'tahfidz', jabatan: 'Direktur Tahfidz', induk: 'sekjen', sumber: 'unit:THF' },
+  { id: 'sarpras', jabatan: 'Sarana & Prasarana', induk: 'sekjen' },
+  { id: 'bu', jabatan: 'Kepala Badan Usaha', induk: 'sekjen', sumber: 'unit:BU' },
+  { id: 'bu_pj', jabatan: 'Penanggung Jawab Usaha', induk: 'bu', sumber: 'bu:pj' },
+  { id: 'dapur', jabatan: 'Kepala Dapur', induk: 'sekjen' }
+].map((n, i) => ({ urut: i + 1, sdm: [], nama_luar: '', ...n }));
+const SUMBER_KET = s => !s ? '' : s === 'sekjen' ? 'nama Sekjen di Pengaturan' : s.startsWith('unit:') ? `kepala unit ${s.slice(5)} (Pemetaan → Unit & kepala)`
+  : s.startsWith('tugas:') ? `tugas tambahan "${s.split(':')[2]}" ${s.split(':')[1]}` : s.startsWith('walikelas:') ? `tugas tambahan Wali Kelas ${s.slice(10)}`
+  : s.startsWith('rayon:') ? `koordinator asrama ${s.slice(6)} (Pemetaan → Pengasuhan)` : s === 'bu:pj' ? 'PJ tiap Badan Usaha (Pemetaan → Badan Usaha)' : s;
+
+const Struktur = {
+  daftar() { const s = D.meta.struktur; return (s && Array.isArray(s.node) && s.node.length ? s.node : STRUKTUR_BAWAAN()).map(n => ({ sdm: [], ...n })); },
+  anak(list, id) { return list.filter(n => (n.induk || '') === id).sort((a, b) => (+a.urut || 0) - (+b.urut || 0)); },
+  turunan(list, id) { const out = []; const f = i => this.anak(list, i).forEach(n => { out.push(n.id); f(n.id); }); f(id); return out; },
+  /** pemegang jabatan: manual (sdm / nama_luar) bila diisi, selain itu dari sumber data */
+  pemegang(n) {
+    const out = (n.sdm || []).filter(id => Hitung.sdm(id)).map(id => ({ id }));
+    if (n.nama_luar) out.push({ nama: n.nama_luar });
+    if (out.length || !n.sumber) return out;
+    const s = n.sumber, P = D.meta.pengaturan, aktif = t => ['berjalan', 'segera'].includes(Hitung.statusTugas(t).k);
+    if (s === 'sekjen') return P.sekjen ? [{ nama: P.sekjen }] : [];
+    if (s.startsWith('unit:')) { const u = Hitung.unit(s.slice(5)); return u && u.kepala ? [{ id: u.kepala }] : []; }
+    if (s.startsWith('tugas:')) { const [, u, kata] = s.split(':'); return D.tugas.filter(t => aktif(t) && unitTugas(t) === u && new RegExp(kata, 'i').test(t.nama)).map(t => ({ id: t.sdm })); }
+    if (s.startsWith('walikelas:')) return D.tugas.filter(t => aktif(t) && /wali kelas/i.test(t.nama) && unitTugas(t) === s.slice(10))
+      .sort((a, b) => a.nama.localeCompare(b.nama)).map(t => ({ id: t.sdm, ket: t.nama.replace(/wali kelas/i, 'Kelas').trim() }));
+    if (s.startsWith('rayon:')) return D.musyrif.filter(m => m.peran === 'koordinator' && m.asrama === s.slice(6)).map(m => ({ id: m.sdm }));
+    if (s === 'bu:pj') return D.bu.map(b => ({ id: b.pj || null, ket: b.nama }));
+    return [];
+  },
+  async simpan(list, ket) {
+    await Store.putMeta('struktur', { versi: 1, node: list }); await Store.log('Ubah bagan jabatan', ket);
+    UIPeta.diamBagan = true; App.segarkan();
+  }
+};
+
 function petaBagan() {
-  const P = D.meta.pengaturan;
-  const orang = (id, sub) => { const s = id && Hitung.sdm(id); return s ? `<a class="bg-o" href="#/profil/${s.id}">${UI.foto(s, 30)}<span><b>${esc(s.nama)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span></a>` : `<span class="bg-o kosong"><span><b>Belum ditetapkan</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span></span>`; };
-  const bawah = {}; const tambah = (u, j, id) => (bawah[u] = bawah[u] || []).push({ j, id });
-  D.tugas.filter(t => ['berjalan', 'segera'].includes(Hitung.statusTugas(t).k)).forEach(t => tambah(unitTugas(t), t.nama, t.sdm));
-  D.musyrif.filter(m => m.peran === 'koordinator').forEach(m => tambah('PGS', 'Koordinator asrama ' + m.asrama, m.sdm));
-  D.bu.forEach(b => tambah('BU', 'PJ ' + b.nama, b.pj));
-  const hit = { THF: `${new Set(D.halaqah.map(h => h.pembina).filter(Boolean)).size} pembina halaqah`, MNB: `${new Set(D.cabang.flatMap(c => c.pembina || [])).size} pembina cabang`,
-    PGS: `${D.musyrif.filter(m => m.peran !== 'koordinator').length} musyrif/ah`, BU: `${new Set(D.bu.flatMap(b => b.anggota || [])).size} petugas` };
-  const kartuUnit = (u, i) => `<div class="bg-n bg-unit" style="--i:${i + 2}"><span class="bg-j">${esc(u.nama)}</span>${orang(u.kepala, 'Kepala')}
-    ${(bawah[u.kode || u.id] || []).length ? `<ul class="bg-sub">${bawah[u.kode || u.id].map(x => `<li>${orang(x.id, x.j)}</li>`).join('')}</ul>` : ''}
-    ${hit[u.kode || u.id] ? `<small class="bg-hit">${hit[u.kode || u.id]}</small>` : ''}</div>`;
-  const lain = bawah[''] || [];
-  const html = `${UI.hero('Bagan Jabatan', "Susunan jabatan Dayah Ruhul Qur'ani dari data unit, tugas tambahan, asrama, dan Badan Usaha yang sedang berjalan.", { eyebrow: 'Peta Mandat', ayat: 'peta' })}
-  <section class="kartu bagan-k"><div class="bagan" id="bagan">
-    <div class="bg-lv"><div class="bg-n bg-puncak" style="--i:0"><span class="bg-j">${esc(P.jabatan_pimpinan || 'Pimpinan')}</span><span class="bg-o"><span class="bg-logo"></span><span><b>${esc(P.pimpinan || 'Pimpinan')}</b><small>${esc(P.nama || '')}</small></span></span></div></div>
-    <div class="bg-lv"><div class="bg-n bg-sekjen" style="--i:1"><span class="bg-j">Sekretaris Jenderal</span><span class="bg-o"><span><b>${esc(P.sekjen || 'Nama Sekjen belum diisi')}</b><small>Pengelola SDM</small></span></span></div></div>
-    <div class="bg-lv bg-unit-lv">${D.unit.map(kartuUnit).join('')}${lain.length ? `<div class="bg-n bg-unit" style="--i:${D.unit.length + 2}"><span class="bg-j">Tugas tambahan lain</span><ul class="bg-sub">${lain.map(x => `<li>${orang(x.id, x.j)}</li>`).join('')}</ul></div>` : ''}</div>
+  const list = Struktur.daftar();
+  const anim = !UIPeta.diamBagan; UIPeta.diamBagan = false;
+  // urutan muncul: dari atas turun ke bawah (waktu tunda dalam ms)
+  const LANGKAH = 420;
+  const orang = (p, kecil) => { const s = p.id && Hitung.sdm(p.id);
+    if (s) return `<a class="bg-o" href="#/profil/${s.id}">${UI.foto(s, kecil ? 26 : 32)}<span><b>${esc(s.nama)}</b>${p.ket ? `<small>${esc(p.ket)}</small>` : ''}</span></a>`;
+    if (p.nama) return `<span class="bg-o"><span class="bg-ini">${esc(p.nama.replace(/^(dr|drs|prof|ustadz|ustadzah|tgk|h)\.?\s+/i, '').split(/\s+/).slice(0, 2).map(x => x[0]).join('').toUpperCase())}</span><span><b>${esc(p.nama)}</b>${p.ket ? `<small>${esc(p.ket)}</small>` : ''}</span></span>`;
+    return `<span class="bg-o kosong"><span><b>Belum ditetapkan</b>${p.ket ? `<small>${esc(p.ket)}</small>` : ''}</span></span>`; };
+  const pemegangHTML = (n, kecil) => { const ps = Struktur.pemegang(n); return ps.length ? ps.map(p => orang(p, kecil)).join('') : orang({}, kecil); };
+  const tombolUbah = n => `<button class="bg-ubah" data-act="ubahJabatan" data-id="${n.id}" aria-label="Ubah ${esc(n.jabatan)}" title="Ubah jabatan">${ikon('pena', 'kecil')}</button>`;
+  // isi di dalam kartu unit: pohon menurun
+  const cabang = (id, t0) => { const a = Struktur.anak(list, id); if (!a.length) return '';
+    return `<ul class="bg-sub" style="--t:${t0 + 200}ms">${a.map((n, j) => { const t = t0 + 320 + j * 160;
+      return `<li class="bg-li" style="--t:${t}ms"><div class="bg-sj">${tombolUbah(n)}<span class="bg-j kecil">${esc(n.jabatan)}</span>${pemegangHTML(n, 1)}</div>${cabang(n.id, t + 120)}</li>`; }).join('')}</ul>`; };
+  const kartu = (n, t, kls = '') => `<div class="bg-n ${kls}" style="--t:${t}ms">${tombolUbah(n)}<span class="bg-j">${esc(n.jabatan)}</span>${pemegangHTML(n)}${cabang(n.id, t)}</div>`;
+  // rantai atas (satu jabatan per tingkat), lalu kartu sejajar
+  const tingkat = []; let kini = Struktur.anak(list, '');
+  while (kini.length === 1 && Struktur.anak(list, kini[0].id).length) { tingkat.push(kini[0]); kini = Struktur.anak(list, kini[0].id); }
+  const kelasPuncak = i => i === 0 ? 'bg-puncak' : i === 1 ? 'bg-pimpinan' : 'bg-sekjen';
+  const atas = tingkat.map((n, i) => `<div class="bg-lv" style="--t:${i * LANGKAH}ms"><div class="bg-n ${kelasPuncak(i)}" style="--t:${i * LANGKAH}ms">${tombolUbah(n)}<span class="bg-j">${esc(n.jabatan)}</span>${i === 0 ? '<span class="bg-logo" aria-hidden="true"></span>' : ''}${pemegangHTML(n)}</div></div>`).join('');
+  const lvUnit = tingkat.length * LANGKAH;
+  const unit = kini.map((n, k) => kartu(n, lvUnit + 250 + k * 110, 'bg-unit')).join('');
+  const html = `${UI.hero('Bagan Jabatan', "Susunan jabatan Dayah Ruhul Qur'ani. Ketuk ikon pena untuk mengubah, atau tambah jabatan baru.", { eyebrow: 'Peta Mandat', ayat: 'peta',
+      aksi: `<button class="btn emas" data-act="tambahJabatan">${ikon('plus', 'kecil')} Tambah jabatan</button><button class="btn sek" data-act="putarBagan">Putar animasi</button>` })}
+  <section class="kartu bagan-k"><div class="bagan ${anim ? 'anim-bagan' : ''}" id="bagan">
+    ${atas}${kini.length ? `<div class="bg-lv bg-unit-lv" style="--t:${lvUnit}ms">${unit}</div>` : ''}
   </div></section>
-  <p class="small muted">Bagan mengikuti data di Pemetaan Tugas (Unit & kepala, Pengasuhan, Badan Usaha) dan tugas tambahan di profil SDM. Ubah di sana, bagan menyesuaikan.</p>`;
+  <p class="small muted">Pemegang jabatan terisi otomatis dari data (kepala unit, tugas tambahan, koordinator asrama, PJ Badan Usaha) selama belum diisi manual. ${D.meta.struktur ? '<button class="lnk" data-act="baganBawaan">Kembalikan susunan bawaan</button>' : ''}</p>`;
   return { html };
 }
+Aksi.putarBagan = () => { UIPeta.diamBagan = false; App.segarkan(); };
+
+function formJabatan(n, list) {
+  const larang = n.id ? [n.id, ...Struktur.turunan(list, n.id)] : [];
+  const opsiInduk = list.filter(x => !larang.includes(x.id)).map(x => [x.id, x.jabatan]);
+  return UI.form(n.id ? `Ubah jabatan · ${esc(n.jabatan)}` : 'Tambah jabatan', [
+    { k: 'jabatan', t: 'Nama jabatan', wajib: 1, lebar: 'penuh', ph: 'contoh: Waka Kesiswaan MA' },
+    { k: 'induk', t: 'Berada di bawah', tipe: 'pilih', opsi: opsiInduk, kosong: '— paling atas —', lebar: 'penuh' },
+    { k: 'urut', t: 'Urutan (kecil = lebih kiri/atas)', tipe: 'angka' },
+    { k: 'nama_luar', t: 'Nama pemegang (bila tidak ada di Data SDM)', ph: 'contoh: Pembina yayasan' },
+    ...(n.sumber ? [{ t: `Pemegang otomatis dari <b>${esc(SUMBER_KET(n.sumber))}</b>. Pilih nama di bawah hanya bila ingin menggantinya.`, tipe: 'info' }] : []),
+    { k: 'sdm', t: 'Pemegang dari Data SDM (boleh lebih dari satu)', tipe: 'multi', opsi: UI.opsiSDM() }
+  ], { ...n, induk: n.induk || '' }, { lebar: 'lebar' });
+}
+Aksi.tambahJabatan = async () => {
+  const list = Struktur.daftar();
+  const v = await formJabatan({ induk: 'sekjen', urut: list.length + 1, sdm: [] }, list); if (!v) return;
+  list.push({ id: uid('jb_'), jabatan: v.jabatan, induk: v.induk, urut: +v.urut || list.length + 1, sdm: v.sdm, nama_luar: v.nama_luar });
+  await Struktur.simpan(list, 'Tambah: ' + v.jabatan); UI.toast('Jabatan ditambahkan');
+};
+Aksi.ubahJabatan = async el => {
+  const list = Struktur.daftar(), n = list.find(x => x.id === el.dataset.id); if (!n) return;
+  const pil = await UI.modal(esc(n.jabatan), `<p class="small">Di bawah: <b>${esc(list.find(x => x.id === n.induk)?.jabatan || '— paling atas —')}</b> · ${Struktur.anak(list, n.id).length} jabatan di bawahnya.</p>${n.sumber ? `<p class="small muted">Pemegang otomatis dari ${esc(SUMBER_KET(n.sumber))}.</p>` : ''}`,
+    { tombol: [{ t: 'Hapus', kelas: 'sek bahaya', nilai: 'hapus' }, { t: 'Tambah di bawahnya', kelas: 'sek', nilai: 'anak' }, { t: 'Ubah', nilai: 'ubah' }] });
+  if (pil === 'anak') {
+    const v = await formJabatan({ induk: n.id, urut: Struktur.anak(list, n.id).length + 1, sdm: [] }, list); if (!v) return;
+    list.push({ id: uid('jb_'), jabatan: v.jabatan, induk: v.induk, urut: +v.urut || 1, sdm: v.sdm, nama_luar: v.nama_luar });
+    await Struktur.simpan(list, 'Tambah: ' + v.jabatan); return UI.toast('Jabatan ditambahkan');
+  }
+  if (pil === 'hapus') {
+    const a = Struktur.anak(list, n.id);
+    if (!await UI.konfirmasi('Hapus jabatan', `Hapus <b>${esc(n.jabatan)}</b> dari bagan?${a.length ? ` ${a.length} jabatan di bawahnya dipindah ke atasnya.` : ''}`, 'Hapus', 1)) return;
+    a.forEach(x => x.induk = n.induk || '');
+    await Struktur.simpan(list.filter(x => x.id !== n.id), 'Hapus: ' + n.jabatan); return UI.toast('Jabatan dihapus');
+  }
+  if (pil !== 'ubah') return;
+  const v = await formJabatan(n, list); if (!v) return;
+  Object.assign(n, { jabatan: v.jabatan, induk: v.induk, urut: +v.urut || 0, sdm: v.sdm, nama_luar: v.nama_luar });
+  await Struktur.simpan(list, 'Ubah: ' + v.jabatan); UI.toast('Jabatan disimpan');
+};
+Aksi.baganBawaan = async () => {
+  if (!await UI.konfirmasi('Susunan bawaan', 'Bagan dikembalikan ke susunan bawaan. Jabatan tambahan dan pemegang yang diisi manual akan hilang.', 'Kembalikan', 1)) return;
+  await Struktur.simpan(STRUKTUR_BAWAAN(), 'Kembalikan susunan bawaan'); UI.toast('Susunan bawaan dipakai');
+};
 
 Aksi.rincianMandat = el => {
   const s = Hitung.sdm(el.dataset.id), m = Hitung.mandat(s.id), pp = Hitung.panitiaPoin(s.id);
