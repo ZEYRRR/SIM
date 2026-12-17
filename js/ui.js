@@ -177,6 +177,12 @@ const UI = {
   },
   namaLink(id) { const s = Hitung.sdm(id); return s ? `<a class="nmlink" href="#/profil/${s.id}">${esc(s.nama)}</a>` : '–'; },
   pil(t, k = '') { return `<span class="pil ${k}">${esc(t)}</span>`; },
+  /** Tanda kecil "Terakhir diubah oleh … · waktu" (diisi otomatis oleh basis data). */
+  jejakUbah(o) {
+    if (!o || !o.diubah) return '';
+    const w = new Date(o.diubah); if (isNaN(w)) return '';
+    return `<p class="jejak-ubah">${ikon('pena', 'kecil')} Terakhir diubah${o.diubah_oleh ? ` oleh <b>${esc(o.diubah_oleh)}</b>` : ''} · ${w.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}</p>`;
+  },
   tingkat(t) { return `<span class="tk tk-${String(t).toLowerCase()}" title="Predikat mandat ${t}${KET_PREDIKAT[t] ? ' · ' + KET_PREDIKAT[t] : ''}">${t}</span>`; },
   kosong(t, aksi = '') { return `<div class="kosong">${UI.ornamen()}<p>${t}</p>${aksi}</div>`; },
   waLink(hp) { if (!hp) return '–'; let n = String(hp).replace(/\D/g, ''); if (n.startsWith('0')) n = '62' + n.slice(1); return `<a href="https://wa.me/${n}" target="_blank" rel="noopener">${ikon('wa', 'kecil')} ${esc(hp)}</a>`; },

@@ -13,6 +13,11 @@
 create table if not exists public.rq_admin (
   email text primary key
 );
+-- peran: 'sekjen' = akses penuh · 'petugas' = staf input data (lihat bagian 6)
+alter table public.rq_admin add column if not exists nama text;
+alter table public.rq_admin add column if not exists peran text not null default 'sekjen';
+alter table public.rq_admin drop constraint if exists rq_admin_peran_cek;
+alter table public.rq_admin add constraint rq_admin_peran_cek check (peran in ('sekjen','petugas'));
 alter table public.rq_admin enable row level security;
 -- tidak ada policy: tabel ini tidak bisa dibaca/diubah dari web sama sekali.
 
@@ -37,6 +42,31 @@ $$;
 revoke all on function public.is_sekjen() from public;
 grant execute on function public.is_sekjen() to anon, authenticated;
 
+-- Peran akun yang sedang login: 'sekjen', 'petugas', atau null (tanpa akses).
+create or replace function public.rq_peran()
+returns text language sql stable security definer set search_path = public
+as $$
+  select peran from public.rq_admin
+  where lower(email) = lower(coalesce(auth.jwt() ->> 'email', '')) limit 1;
+$$;
+create or replace function public.rq_penuh()
+returns boolean language sql stable security definer set search_path = public
+as $$ select coalesce(public.rq_peran(), '') = 'sekjen'; $$;
+-- Identitas akun yang sedang login (dipakai web untuk menampilkan nama & peran).
+create or replace function public.rq_saya()
+returns table (email text, nama text, peran text)
+language sql stable security definer set search_path = public
+as $$
+  select a.email, a.nama, a.peran from public.rq_admin a
+  where lower(a.email) = lower(coalesce(auth.jwt() ->> 'email', ''));
+$$;
+revoke all on function public.rq_peran() from public;
+revoke all on function public.rq_penuh() from public;
+revoke all on function public.rq_saya() from public;
+grant execute on function public.rq_peran() to authenticated;
+grant execute on function public.rq_penuh() to authenticated;
+grant execute on function public.rq_saya() to authenticated;
+
 -- (2) Tabel data utama. Setiap catatan (SDM, SK, lomba, dll.) disimpan
 --     sebagai satu baris: koleksi + id + isi JSON.
 create table if not exists public.rq_data (
@@ -58,34 +88,62 @@ create policy "sekjen_insert" on public.rq_data for insert to authenticated with
 create policy "sekjen_update" on public.rq_data for update to authenticated using (public.is_sekjen()) with check (public.is_sekjen());
 create policy "sekjen_delete" on public.rq_data for delete to authenticated using (public.is_sekjen());
 
--- Arsip semester yang terkunci tidak boleh ditimpa/dihapus kecuali
--- kuncinya dibuka dulu (buka kunci wajib alasan, dicatat di log).
+-- Penjaga data (berjalan di basis data, tidak bisa dilewati dari web):
+--  · arsip semester terkunci tidak boleh ditimpa/dihapus kecuali dibuka dengan alasan
+--  · SK yang sudah terbit tidak boleh dihapus (hanya dibatalkan)
+--  · akun PETUGAS tidak boleh: mengubah aturan & identitas lembaga, mengarsipkan
+--    semester, mengelola usulan amanah, atau menerbitkan/mengubah/membatalkan SK terbit
+--  · setiap catatan diberi tanda siapa yang terakhir mengubahnya (diubah_oleh)
 create or replace function public.rq_jaga_arsip()
-returns trigger language plpgsql as $$
+returns trigger language plpgsql security definer set search_path = public as $$
+declare
+  v_peran text := public.rq_peran();
+  v_kol text := case when tg_op = 'DELETE' then old.koleksi else new.koleksi end;
+  v_id  text := case when tg_op = 'DELETE' then old.id else new.id end;
+  v_sk_lama text := case when tg_op = 'INSERT' then '' else coalesce(old.data ->> 'status', '') end;
+  v_sk_baru text := case when tg_op = 'DELETE' then '' else coalesce(new.data ->> 'status', '') end;
+  v_email text := auth.jwt() ->> 'email';
+  v_oleh text;
 begin
   if tg_op in ('UPDATE','DELETE') and old.koleksi = 'arsip'
      and coalesce((old.data ->> 'terkunci')::boolean, false) then
     if tg_op = 'DELETE' then
       raise exception 'Arsip semester terkunci tidak dapat dihapus.';
     end if;
-    -- hanya boleh berubah bila permintaan membuka kunci disertai alasan
     if coalesce((new.data ->> 'terkunci')::boolean, false)
        or coalesce(new.data ->> 'alasan_buka', '') = '' then
       raise exception 'Arsip semester terkunci. Buka kunci dengan alasan terlebih dahulu.';
     end if;
   end if;
-  -- SK yang sudah terbit tidak boleh dihapus (hanya dibatalkan)
   if tg_op = 'DELETE' and old.koleksi = 'sk'
-     and coalesce(old.data ->> 'status', '') in ('terbit','batal','arsip')
+     and v_sk_lama in ('terbit','batal','arsip')
      and coalesce(old.data ->> 'contoh', 'false') <> 'true' then
     raise exception 'SK yang sudah terbit tidak dapat dihapus, hanya dibatalkan.';
   end if;
+
+  if v_peran = 'petugas' then
+    if v_kol = 'meta' and v_id in ('aturan','pengaturan') then
+      raise exception 'Hanya Sekjen yang dapat mengubah aturan JP dan identitas lembaga.';
+    end if;
+    if v_kol in ('arsip','usulan') then
+      raise exception 'Hanya Sekjen yang dapat mengarsipkan semester dan mengelola usulan amanah.';
+    end if;
+    if v_kol = 'sk' and (v_sk_lama in ('terbit','batal') or v_sk_baru in ('terbit','batal')) then
+      raise exception 'Hanya Sekjen yang dapat menerbitkan, mengubah, atau membatalkan SK yang sudah terbit.';
+    end if;
+  end if;
+
   if tg_op = 'DELETE' then return old; end if;
+  if v_email is not null then
+    select coalesce(nullif(trim(a.nama), ''), a.email) into v_oleh
+      from public.rq_admin a where lower(a.email) = lower(v_email);
+    new.data := new.data || jsonb_build_object('diubah_oleh', coalesce(v_oleh, v_email));
+  end if;
   new.updated_at := now();
   return new;
 end $$;
 drop trigger if exists rq_jaga_arsip_trg on public.rq_data;
-create trigger rq_jaga_arsip_trg before update or delete on public.rq_data
+create trigger rq_jaga_arsip_trg before insert or update or delete on public.rq_data
   for each row execute function public.rq_jaga_arsip();
 
 -- Izin tabel. Proyek Supabase baru tidak memberikannya otomatis.
@@ -112,7 +170,7 @@ grant select on public.rq_ping to anon, authenticated;
 -- =====================================================================
 -- (5) AKUN & AKSES WEB
 --     Membuat akun login (email + kata sandi) langsung dari web oleh
---     Sekjen, tanpa service_role key. Semua fungsi memeriksa is_sekjen().
+--     Sekjen, tanpa service_role key. Semua fungsi memeriksa rq_penuh().
 -- =====================================================================
 create extension if not exists pgcrypto with schema extensions;
 
@@ -154,38 +212,77 @@ begin
 end $$;
 revoke all on function public.rq_buat_akun(text, text) from public, anon, authenticated;
 
+-- Semua fungsi di bawah hanya untuk akun berperan 'sekjen'.
+drop function if exists public.rq_akses_daftar();
+drop function if exists public.rq_akses_tambah(text, text);
+
 -- Daftar akun yang punya akses
 create or replace function public.rq_akses_daftar()
-returns table (email text, ada_akun boolean, terakhir_masuk timestamptz, dibuat timestamptz)
+returns table (email text, nama text, peran text, ada_akun boolean, terakhir_masuk timestamptz, dibuat timestamptz)
 language plpgsql stable security definer
 set search_path = public, auth
 as $$
 begin
-  if not public.is_sekjen() then raise exception 'Tidak berwenang.'; end if;
+  if not public.rq_penuh() then raise exception 'Hanya Sekjen yang dapat mengelola akun.'; end if;
   return query
-    select a.email, (u.id is not null), u.last_sign_in_at, u.created_at
+    select a.email, a.nama, a.peran, (u.id is not null), u.last_sign_in_at, u.created_at
     from public.rq_admin a left join auth.users u on lower(u.email) = lower(a.email)
-    order by a.email;
+    order by (a.peran <> 'sekjen'), a.email;
+end $$;
+
+-- Ubah nama tampilan / peran akun
+create or replace function public.rq_akses_ubah(p_email text, p_nama text default null, p_peran text default null)
+returns void
+language plpgsql security definer
+set search_path = public
+as $$
+declare v_email text := lower(trim(p_email)); v_lama text;
+begin
+  if not public.rq_penuh() then raise exception 'Hanya Sekjen yang dapat mengelola akun.'; end if;
+  select peran into v_lama from public.rq_admin where lower(email) = v_email;
+  if v_lama is null then raise exception 'Akun tidak ditemukan.'; end if;
+  if p_peran is not null and p_peran not in ('sekjen','petugas') then raise exception 'Peran tidak dikenal.'; end if;
+  if coalesce(p_peran, v_lama) <> 'sekjen' and v_lama = 'sekjen' then
+    if v_email = lower(coalesce(auth.jwt() ->> 'email', '')) then
+      raise exception 'Tidak dapat menurunkan peran akun yang sedang dipakai.';
+    end if;
+    if (select count(*) from public.rq_admin where peran = 'sekjen') <= 1 then
+      raise exception 'Minimal harus ada satu akun Sekjen.';
+    end if;
+  end if;
+  update public.rq_admin
+    set nama = case when p_nama is null then nama else nullif(trim(p_nama), '') end,
+        peran = coalesce(p_peran, peran)
+    where lower(email) = v_email;
 end $$;
 
 -- Tambah akun baru / beri akses (juga dipakai untuk mengganti kata sandi).
--- Kata sandi boleh kosong untuk akun Gmail yang masuk dengan Google:
--- akun dibuat dengan sandi acak, lalu login Google tersambung otomatis.
-create or replace function public.rq_akses_tambah(p_email text, p_sandi text default null)
+-- Akun baru dari web berperan 'petugas' kecuali dipilih 'sekjen'.
+create or replace function public.rq_akses_tambah(p_email text, p_sandi text default null, p_nama text default null, p_peran text default null)
 returns text
 language plpgsql security definer
 set search_path = public, extensions
 as $$
+declare v_email text := lower(trim(p_email)); v_baru boolean;
 begin
-  if not public.is_sekjen() then raise exception 'Tidak berwenang.'; end if;
-  if coalesce(p_sandi, '') = '' then
-    if exists (select 1 from auth.users where lower(email) = lower(trim(p_email))) then
-      insert into public.rq_admin (email) values (lower(trim(p_email))) on conflict do nothing;
-      return lower(trim(p_email));
-    end if;
-    p_sandi := encode(gen_random_bytes(18), 'base64');
+  if not public.rq_penuh() then raise exception 'Hanya Sekjen yang dapat mengelola akun.'; end if;
+  v_baru := not exists (select 1 from public.rq_admin where lower(email) = v_email);
+  if v_baru then
+    insert into public.rq_admin (email, nama, peran)
+      values (v_email, nullif(trim(p_nama), ''), coalesce(p_peran, 'petugas'));
   end if;
-  return public.rq_buat_akun(p_email, p_sandi);
+  if coalesce(p_sandi, '') = '' then
+    if not exists (select 1 from auth.users where lower(email) = v_email) then
+      p_sandi := encode(gen_random_bytes(18), 'base64');
+      perform public.rq_buat_akun(v_email, p_sandi);
+    end if;
+  else
+    perform public.rq_buat_akun(v_email, p_sandi);
+  end if;
+  if not v_baru and (p_nama is not null or p_peran is not null) then
+    perform public.rq_akses_ubah(v_email, p_nama, p_peran);
+  end if;
+  return v_email;
 end $$;
 
 -- Cabut akses (akun login tetap ada, tetapi tidak dapat membuka data)
@@ -195,21 +292,24 @@ language plpgsql security definer
 set search_path = public
 as $$
 begin
-  if not public.is_sekjen() then raise exception 'Tidak berwenang.'; end if;
+  if not public.rq_penuh() then raise exception 'Hanya Sekjen yang dapat mengelola akun.'; end if;
   if lower(p_email) = lower(coalesce(auth.jwt() ->> 'email', '')) then
     raise exception 'Tidak dapat mencabut akses akun yang sedang dipakai.';
   end if;
-  if (select count(*) from public.rq_admin) <= 1 then
-    raise exception 'Minimal harus ada satu akun yang memiliki akses.';
+  if (select peran from public.rq_admin where lower(email) = lower(p_email)) = 'sekjen'
+     and (select count(*) from public.rq_admin where peran = 'sekjen') <= 1 then
+    raise exception 'Minimal harus ada satu akun Sekjen.';
   end if;
   delete from public.rq_admin where lower(email) = lower(p_email);
 end $$;
 
 revoke all on function public.rq_akses_daftar() from public, anon;
-revoke all on function public.rq_akses_tambah(text, text) from public, anon;
+revoke all on function public.rq_akses_tambah(text, text, text, text) from public, anon;
+revoke all on function public.rq_akses_ubah(text, text, text) from public, anon;
 revoke all on function public.rq_akses_cabut(text) from public, anon;
 grant execute on function public.rq_akses_daftar() to authenticated;
-grant execute on function public.rq_akses_tambah(text, text) to authenticated;
+grant execute on function public.rq_akses_tambah(text, text, text, text) to authenticated;
+grant execute on function public.rq_akses_ubah(text, text, text) to authenticated;
 grant execute on function public.rq_akses_cabut(text) to authenticated;
 
 -- ---------------------------------------------------------------------

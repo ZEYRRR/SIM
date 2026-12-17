@@ -26,7 +26,7 @@ Hal.sk = (mode, id) => {
       <dl class="skd-meta"><div><dt>Ditetapkan</dt><dd>${fmtTgl(k.tgl_tetap, 1)}</dd></div><div><dt>Pelaksanaan</dt><dd>${k.tgl_acara ? fmtTgl(k.tgl_acara, 1) : '–'}</dd></div><div><dt>Tahun ajaran</dt><dd>${esc(k.ta || '–')}</dd></div></dl>
       <div class="skd-angka"><span><b>${(k.susunan || []).length}</b>Jabatan</span><span><b>${ust}</b>Ustadz/ah</span><span><b>${san}</b>Santri</span></div>
       ${k.status === 'batal' ? `<p class="skd-batal">Alasan batal: ${esc(k.alasan_batal || '')}</p>` : ''}
-      <div class="sk-aksi"><a class="btn kecil" href="#/sk/lihat/${k.id}">Lihat SK</a>${k.status !== 'batal' ? `<a class="btn kecil sek" href="#/sk/edit/${k.id}">Ubah</a>` : ''}
+      <div class="sk-aksi"><a class="btn kecil" href="#/sk/lihat/${k.id}">Lihat SK</a>${k.status !== 'batal' && (Store.penuh || k.status === 'draf' || k.status === 'arsip') ? `<a class="btn kecil sek" href="#/sk/edit/${k.id}">Ubah</a>` : ''}
         <button class="btn kecil sek" data-act="skContoh" data-id="${k.id}">Salin susunan</button>
         ${k.status === 'draf' ? `<button class="btn kecil sek bahaya ujung" data-act="skHapusDraf" data-id="${k.id}">Hapus draf</button>` : `${k.status !== 'batal' ? `<button class="btn kecil sek bahaya ujung" data-act="skBatal" data-id="${k.id}">Batalkan</button>` : ''}${modeUji() ? `<button class="btn kecil sek bahaya ${k.status === 'batal' ? 'ujung' : ''}" data-act="skHapusUji" data-id="${k.id}">Hapus</button>` : ''}`}</div></article>`; }).join('') || UI.kosong('Belum ada SK.')}</div>`;
   return { judul: 'SK Kepanitiaan', html };
@@ -63,7 +63,8 @@ function skKop(k, aksi = '') {
 function skLihat(id) {
   const k = D.sk.find(x => x.id === id); if (!k) return { html: UI.kosong('SK tidak ditemukan.') };
   return { judul: 'SK ' + (k.nomor || 'draf'), menu: 'sk', html: `${skKop(k, `<div class="aksi-baris"><button class="btn emas" data-act="skCetak" data-id="${k.id}">${ikon('cetak', 'kecil')} Cetak / simpan PDF</button><button class="btn sek" data-act="skUnduh" data-id="${k.id}">${ikon('unduh', 'kecil')} Unduh HTML</button>
-      ${k.status !== 'batal' ? `<a class="btn sek" href="#/sk/edit/${k.id}">Ubah</a>` : ''}</div>`)}
+      ${k.status !== 'batal' && (Store.penuh || k.status === 'draf' || k.status === 'arsip') ? `<a class="btn sek" href="#/sk/edit/${k.id}">Ubah</a>` : ''}</div>`)}
+    ${UI.jejakUbah(k)}
     ${k.status === 'batal' ? `<div class="banner bahaya">SK ini dibatalkan pada ${fmtTgl(k.tgl_batal)}. Alasan: ${esc(k.alasan_batal)}</div>` : ''}
     <div class="pratinjau"><iframe id="skFrame" title="Pratinjau SK"></iframe></div>`,
     setelah: () => { const f = $('#skFrame'); f.srcdoc = Cetak.skHTML(k); f.onload = () => { try { f.contentDocument.documentElement.style.background = 'transparent'; f.style.height = f.contentDocument.documentElement.scrollHeight + 20 + 'px'; } catch (e) { } }; } };
@@ -74,9 +75,9 @@ Aksi.skUnduh = el => { const k = D.sk.find(x => x.id === el.dataset.id); UI.undu
 /* ---------------- editor ---------------- */
 function skEditor(id) {
   const k = D.sk.find(x => x.id === id); if (!k) return { html: UI.kosong('SK tidak ditemukan.') };
-  if (k.status === 'batal') return skLihat(id);
+  if (k.status === 'batal' || (Store.petugas && k.status === 'terbit')) return skLihat(id);
   const L = UISK.langkah, kunci = k.status !== 'draf';
-  const langkah = [[1, 'Identitas'], [2, 'Susunan'], [3, kunci ? 'Simpan' : 'Terbitkan']];
+  const langkah = [[1, 'Identitas'], [2, 'Susunan'], [3, kunci ? 'Simpan' : Store.petugas ? 'Periksa' : 'Terbitkan']];
   let isi = '';
   if (L === 1) isi = `<section class="kartu"><form class="grid-form" id="skF">
     ${UI.field({ k: 'nama', t: 'Nama kepanitiaan', wajib: 1, lebar: 'penuh', ph: 'contoh: Peringatan Maulid Nabi Muhammad SAW 1448 H' }, k.nama)}
@@ -103,10 +104,11 @@ function skEditor(id) {
     <datalist id="dlJab">${SUSUNAN_BAKU.map(j => `<option>${j}</option>`)}</datalist><p class="small muted">Tersimpan otomatis.</p>`;
   if (L === 3) {
     const cek = skValidasi(k);
-    isi = `<section class="kartu"><h2>${kunci ? 'Simpan perubahan' : 'Terbitkan SK'}</h2>
+    isi = `<section class="kartu"><h2>${kunci ? 'Simpan perubahan' : Store.petugas ? 'Periksa kelengkapan draf' : 'Terbitkan SK'}</h2>
       <ul class="syarat-l">${cek.map(c => `<li class="${c.ok ? 'ok' : ''}"><b>${c.ok ? '✓' : '–'}</b><span>${c.t}</span></li>`).join('')}</ul>
       ${kunci ? `<p>SK sudah terbit dengan nomor <b>${esc(k.nomor)}</b> (terkunci). Perubahan susunan langsung berlaku ke riwayat & mandat, dan dicatat di log.</p>`
         : `<p>Saat terbit: nomor dikunci${k.nomor ? '' : ` (<b>${Hitung.nomorSK(k.tgl_tetap)}</b>)`}, nama SDM masuk riwayat kepanitiaan, dan panitia acara di Kalender ikut diperbarui (dihitung ke mandat). SK terbit tidak bisa dihapus, hanya dibatalkan.</p>
+        ${Store.petugas ? `<div class="banner info small"><span>Draf tersimpan. <b>Penerbitan SK dilakukan oleh Sekjen</b>; beri tahu Sekjen bahwa draf ini ${cek.every(c => c.ok) ? 'sudah lengkap dan siap diterbitkan' : 'masih perlu dilengkapi'}.</span></div>` : ''}
         <button class="btn emas" data-act="skTerbit" data-id="${k.id}" ${cek.every(c => c.ok) ? '' : 'disabled'}>Terbitkan SK</button>`}</section>
       <div class="pratinjau"><iframe id="skFrame" title="Pratinjau"></iframe></div>`;
   }

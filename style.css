@@ -1603,3 +1603,8 @@ a.bg-o:hover{background:var(--kartu2)}
 .hero-foto[style*="foto-kajian-mihrab"]{background-position:center 40%}
 .hero-foto[style*="foto-saf-barisan"]{background-position:center 40%}
 .hero-foto[style*="foto-santri-dekat"]{background-position:center 40%}
+
+/* Peran petugas input & jejak perubahan */
+.jejak-ubah{display:flex;align-items:center;justify-content:center;gap:.4rem;margin:1rem auto 0;font-size:.78rem;color:var(--muted);text-align:center}
+.jejak-ubah svg{width:14px;height:14px;opacity:.7}
+.peran-k{border-left:3px solid var(--info,#2f6f9f)}

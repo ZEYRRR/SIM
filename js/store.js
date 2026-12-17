@@ -10,6 +10,11 @@ const uid = (p = '') => p + Date.now().toString(36) + Math.random().toString(36)
 
 const Store = {
   mode: 'contoh', sb: null, user: null, siap: false,
+  /** peran akun: 'sekjen' (akses penuh) atau 'petugas' (staf input). Mode lokal = sekjen. */
+  peran: 'sekjen', namaAkun: '', skemaLama: false,
+  get penuh() { return this.mode !== 'cloud' || this.peran === 'sekjen'; },
+  get petugas() { return !this.penuh; },
+  get namaSaya() { return this.namaAkun || this.user?.email || 'Sekjen'; },
 
   get cfg() { return window.RQ_CONFIG || {}; },
   get cloud() { return !!(this.cfg.SUPABASE_URL && this.cfg.SUPABASE_ANON_KEY); },
@@ -44,6 +49,11 @@ const Store = {
       await this.sb.auth.signOut();
       return { status: 'ditolak', pesan: `Akun ${user.email} belum diberi akses SIM-SDM. Hubungi pengelola agar email ini ditambahkan ke daftar Sekjen di Supabase.` };
     }
+    // peran & nama akun (bila schema.sql lama belum diperbarui, dianggap Sekjen seperti sebelumnya)
+    const { data: saya, error: e2 } = await this.sb.rpc('rq_saya');
+    if (e2) { this.skemaLama = true; this.peran = 'sekjen'; }
+    else { const r = (saya || [])[0] || {}; this.peran = r.peran === 'petugas' ? 'petugas' : 'sekjen'; this.namaAkun = r.nama || ''; }
+    document.body.classList.toggle('peran-petugas', this.petugas);
     try { await this.muatCloud(); } catch (e) { return { status: 'galat', pesan: 'Gagal memuat data: ' + (e.message || e) }; }
     return { status: 'siap' };
   },
@@ -55,7 +65,12 @@ const Store = {
   async lupaSandi(email) { return this.sb.auth.resetPasswordForEmail(email, { redirectTo: this.alamatKembali() + '?pulih=1' }); },
   async gantiSandi(password) { return this.sb.auth.updateUser({ password }); },
   async aksesDaftar() { const { data, error } = await this.sb.rpc('rq_akses_daftar'); if (error) throw error; return data || []; },
-  async aksesTambah(email, sandi) { const { data, error } = await this.sb.rpc('rq_akses_tambah', { p_email: email, p_sandi: sandi || null }); if (error) throw error; return data; },
+  async aksesTambah(email, sandi, nama, peran) {
+    const arg = { p_email: email, p_sandi: sandi || null };
+    if (!this.skemaLama) Object.assign(arg, { p_nama: nama ?? null, p_peran: peran ?? null });
+    const { data, error } = await this.sb.rpc('rq_akses_tambah', arg); if (error) throw error; return data;
+  },
+  async aksesUbah(email, nama, peran) { const { error } = await this.sb.rpc('rq_akses_ubah', { p_email: email, p_nama: nama ?? null, p_peran: peran ?? null }); if (error) throw error; },
   async aksesCabut(email) { const { error } = await this.sb.rpc('rq_akses_cabut', { p_email: email }); if (error) throw error; },
   async loginGoogle() {
     return this.sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: this.alamatKembali(), queryParams: { prompt: 'select_account' } } });
@@ -169,7 +184,7 @@ const Store = {
   async put(kol, obj) {
     if (kol === 'meta') throw new Error('pakai putMeta');
     if (!obj.id) obj.id = uid(kol.slice(0, 2) + '_');
-    obj.diubah = new Date().toISOString();
+    obj.diubah = new Date().toISOString(); obj.diubah_oleh = this.namaSaya;
     const arr = D[kol]; const i = arr.findIndex(x => x.id === obj.id);
     const lama = i >= 0 ? arr[i] : null;
     if (i >= 0) arr[i] = obj; else arr.push(obj);
@@ -178,7 +193,7 @@ const Store = {
     return obj;
   },
   async putMany(kol, list) {
-    list.forEach(o => { if (!o.id) o.id = uid(kol.slice(0, 2) + '_'); o.diubah = new Date().toISOString();
+    list.forEach(o => { if (!o.id) o.id = uid(kol.slice(0, 2) + '_'); o.diubah = new Date().toISOString(); o.diubah_oleh = this.namaSaya;
       const i = D[kol].findIndex(x => x.id === o.id); if (i >= 0) D[kol][i] = o; else D[kol].push(o); });
     for (let i = 0; i < list.length; i += 400)
       await this._tulis(list.slice(i, i + 400).map(o => ({ koleksi: kol, id: o.id, data: o })));
@@ -212,7 +227,7 @@ const Store = {
   },
 
   async log(aksi, ket) {
-    const o = { id: uid('lg_'), waktu: new Date().toISOString(), aksi, ket: ket || '', oleh: this.user?.email || 'Sekjen' };
+    const o = { id: uid('lg_'), waktu: new Date().toISOString(), aksi, ket: ket || '', oleh: this.namaSaya, peran: this.peran };
     try { await this.put('log', o); } catch (e) { console.warn(e); }
   },
 

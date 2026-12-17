@@ -28,7 +28,10 @@ Hal.pengaturan = () => {
   const contoh = KOLEKSI.reduce((n, k) => n + D[k].filter(x => x.contoh).length, 0);
   const uji = modeUji(), jml = KOLEKSI.filter(k => k !== 'unit' && k !== 'keputusan').reduce((n, k) => n + D[k].length, 0);
   const html = `${UI.hero('Pengaturan', 'Identitas & kop dokumen, aturan mandat, cadangan data, impor Excel, dan catatan aktivitas.', { eyebrow: 'Lainnya' })}
-  <section class="kartu uji-k ${uji ? 'nyala' : ''}"><div class="kartu-h"><h2>Mode uji coba</h2><span class="pil ${uji ? 'peringatan' : 'ok'}">${uji ? 'Aktif' : 'Mati · mode resmi'}</span></div>
+  ${Store.petugas ? `<section class="kartu peran-k"><div class="kartu-h"><h2>Akun Anda</h2>${UI.pil('Petugas input', 'info')}</div>
+    <p class="small">Masuk sebagai <b>${esc(Store.namaSaya)}</b>${Store.namaAkun && Store.user?.email ? ` (${esc(Store.user.email)})` : ''}. Petugas dapat <b>menambah, mengubah, dan menghapus</b> data SDM, pemetaan tugas, kegiatan, prestasi, lomba, dan draf SK, serta impor Excel.</p>
+    <p class="small muted">Yang tetap dilakukan Sekjen: menerbitkan/membatalkan SK, aturan JP & predikat, usulan amanah, arsip semester, identitas lembaga, pulihkan cadangan, dan pengelolaan akun. Setiap perubahan Anda tercatat atas nama Anda.</p></section>` : ''}
+  <section class="kartu uji-k ${uji ? 'nyala' : ''}" data-sekjen><div class="kartu-h"><h2>Mode uji coba</h2><span class="pil ${uji ? 'peringatan' : 'ok'}">${uji ? 'Aktif' : 'Mati · mode resmi'}</span></div>
     ${uji ? `<p class="small">Selama uji coba bersama Sekjen, data <b>boleh dihapus permanen</b>: SDM (tombol <b>Hapus SDM</b> di profil), SK yang sudah terbit, kegiatan, dan seluruh isi basis data. Saat ini tersimpan <b>${jml}</b> catatan.</p>
     <div class="aksi-baris"><button class="btn sek bahaya" data-act="ujiKosongkan">${ikon('tutup', 'kecil')} Kosongkan semua data</button><button class="btn sek" data-act="ujiIsiContoh">Isi data contoh untuk latihan</button><button class="btn" data-act="ujiAlih">Selesai uji coba · matikan</button></div>
     <p class="small muted">Kosongkan tidak menghapus pengaturan, unit, bagan jabatan, dan akun masuk.</p>`
@@ -49,19 +52,19 @@ Hal.pengaturan = () => {
   <section class="kartu"><h2>Cadangan data</h2>
     <p class="small">Terakhir dicadangkan: <b>${P.cadangan_terakhir ? fmtTgl(P.cadangan_terakhir) : 'belum pernah'}</b>. Disarankan sebulan sekali; simpan berkasnya di Google Drive.</p>
     <div class="aksi-baris"><button class="btn" data-act="cadangkan" data-f="json">${ikon('unduh', 'kecil')} Cadangkan (JSON)</button><button class="btn sek" data-act="cadangkan" data-f="xlsx">${ikon('unduh', 'kecil')} Cadangkan (Excel)</button>
-      <label class="btn sek">Pulihkan…<input type="file" accept=".json,.xlsx" data-ubah="pulihkan" hidden></label></div></section>
+      <label class="btn sek" data-sekjen>Pulihkan…<input type="file" accept=".json,.xlsx" data-ubah="pulihkan" hidden></label></div></section>
   <section class="kartu"><h2>Impor data asli (Excel)</h2><p class="small">Unduh template, isi di Excel/Google Sheets (kolom bertanda * wajib), lalu impor.</p>
     <div class="tpl">${Object.entries(TEMPLATE).map(([k, t]) => `<div><b>${t.nama}</b><span><button class="lnk" data-act="unduhTemplate" data-jenis="${k}">Template</button> · <button class="lnk" data-act="imporExcel" data-jenis="${k}">Impor</button></span></div>`).join('')}</div></section>
   </div>
   <section class="kartu"><div class="kartu-h"><h2>Tampilan</h2>${Pasang.terpasang ? '<span class="pil ok">Terpasang sebagai aplikasi</span>' : `<button class="btn kecil emas" data-act="pasangApp">${ikon('unduh', 'kecil')} Pasang aplikasi</button>`}</div>
     <p class="small muted">Pilih mode tampilan untuk perangkat ini. <b>Otomatis</b> mengikuti pengaturan terang/gelap HP atau tablet.</p>
     <div class="tema-pilih">${[['', 'Otomatis', 'lainnya'], ['terang', 'Terang', 'matahari'], ['gelap', 'Gelap', 'bulan']].map(([v, t, i]) => `<button class="tp-b" data-act="gantiTema" data-tema="${v}" data-tema-pilih aria-pressed="${Tema.pilihan() === v}"><span class="tp-pra tp-${v || 'auto'}"><i></i><i></i><i></i></span><span>${ikon(i, 'kecil')} ${t}</span></button>`).join('')}</div></section>
-  <section class="kartu" id="kartuAkses"><div class="kartu-h"><h2>Akun & akses web</h2>${Store.mode === 'cloud' ? `<button class="btn kecil emas" data-act="tambahAkses">${ikon('plus', 'kecil')} Tambah akun</button>` : ''}</div>
-    <p class="small muted">Hanya akun di daftar ini yang dapat membuka data SIM-SDM. Setiap akun masuk dengan <b>email + kata sandi</b>.</p>
+  <section class="kartu" id="kartuAkses" data-sekjen><div class="kartu-h"><h2>Akun & akses web</h2>${Store.mode === 'cloud' ? `<button class="btn kecil emas" data-act="tambahAkses">${ikon('plus', 'kecil')} Tambah akun</button>` : ''}</div>
+    <p class="small muted">Hanya akun di daftar ini yang dapat membuka data SIM-SDM. Setiap akun masuk dengan <b>email + kata sandi</b>. <b>Sekjen</b> = akses penuh · <b>Petugas input</b> = staf Sekjen untuk mengisi data (tidak dapat menerbitkan SK, mengubah aturan, atau mengelola akun).</p>
     <div id="daftarAkses">${Store.mode === 'cloud' ? '<p class="small muted">Memuat daftar akun…</p>' : '<p class="small">Mode contoh tidak memakai akun. Sambungkan Supabase lebih dulu.</p>'}</div></section>
-  <section class="kartu"><div class="kartu-h"><h2>Catatan aktivitas Sekjen</h2><small class="muted">${D.log.length} catatan${Store.mode === 'cloud' ? ` · ${Store.HARI_LOG} hari terakhir` : ''}</small></div>
-    <div class="tabel-wrap"><table class="tabel"><thead><tr><th>Waktu</th><th>Aktivitas</th><th>Keterangan</th></tr></thead><tbody>
-    ${log.map(l => `<tr><td class="small mono">${new Date(l.waktu).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' })}</td><td>${esc(l.aksi)}</td><td class="small">${esc(l.ket)}</td></tr>`).join('') || '<tr><td colspan="3" class="muted">Belum ada aktivitas.</td></tr>'}
+  <section class="kartu"><div class="kartu-h"><h2>Catatan aktivitas</h2><small class="muted">${D.log.length} catatan${Store.mode === 'cloud' ? ` · ${Store.HARI_LOG} hari terakhir` : ''}</small></div>
+    <div class="tabel-wrap"><table class="tabel"><thead><tr><th>Waktu</th><th>Oleh</th><th>Aktivitas</th><th>Keterangan</th></tr></thead><tbody>
+    ${log.map(l => `<tr><td class="small mono">${new Date(l.waktu).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' })}</td><td class="small">${esc(l.oleh || '–')}${l.peran === 'petugas' ? '<small class="blok muted">petugas</small>' : ''}</td><td>${esc(l.aksi)}</td><td class="small">${esc(l.ket)}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">Belum ada aktivitas.</td></tr>'}
     </tbody></table></div></section>`;
   return { judul: 'Pengaturan', html, setelah: muatDaftarAkses };
 };
@@ -71,27 +74,38 @@ async function muatDaftarAkses() {
   try {
     const list = await Store.aksesDaftar();
     const saya = String(Store.user?.email || '').toLowerCase();
-    el.innerHTML = `<div class="akses-l">${list.map(a => `<div class="akses-b">${UI.foto({ nama: a.email }, 38)}
-      <div class="grow"><b>${esc(a.email)}</b>${a.email.toLowerCase() === saya ? ' ' + UI.pil('Anda', 'emas') : ''}
+    el.innerHTML = `${Store.skemaLama ? '<div class="banner peringatan small">Peran <b>Petugas input</b> belum aktif. Jalankan ulang <code>supabase/schema.sql</code> terbaru di SQL Editor Supabase.</div>' : ''}<div class="akses-l">${list.map(a => `<div class="akses-b">${UI.foto({ nama: a.nama || a.email }, 38)}
+      <div class="grow"><b>${esc(a.nama || a.email)}</b> ${a.peran === 'petugas' ? UI.pil('Petugas input', 'info') : UI.pil('Sekjen · penuh', 'ok')}${a.email.toLowerCase() === saya ? ' ' + UI.pil('Anda', 'emas') : ''}${a.nama ? `<small class="blok muted">${esc(a.email)}</small>` : ''}
         <small class="blok muted">${a.ada_akun ? (a.terakhir_masuk ? 'Terakhir masuk ' + new Date(a.terakhir_masuk).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) : 'Belum pernah masuk') : 'Akun belum dibuat · tekan Atur sandi'}</small></div>
-      <span class="aksi-kecil"><button class="lnk" data-act="sandiAkses" data-email="${esc(a.email)}">Atur sandi</button>
+      <span class="aksi-kecil">${Store.skemaLama ? '' : `<button class="lnk" data-act="ubahAkses" data-email="${esc(a.email)}" data-nama="${esc(a.nama || '')}" data-peran="${a.peran || 'sekjen'}">Ubah</button>`}<button class="lnk" data-act="sandiAkses" data-email="${esc(a.email)}">Atur sandi</button>
         ${a.email.toLowerCase() !== saya ? `<button class="lnk bahaya" data-act="cabutAkses" data-email="${esc(a.email)}">Cabut</button>` : ''}</span></div>`).join('')}</div>`;
   } catch (e) {
     el.innerHTML = `<div class="banner peringatan small">Daftar akun belum bisa dimuat. Jalankan ulang <code>supabase/schema.sql</code> versi terbaru di SQL Editor. <small>(${esc(e.message)})</small></div>`;
   }
 }
+const OPSI_PERAN = [['petugas', 'Petugas input (staf Sekjen)'], ['sekjen', 'Sekjen · akses penuh']];
 Aksi.tambahAkses = async () => {
   const v = await UI.form('Tambah akun untuk akses web', [
+    { k: 'nama', t: 'Nama lengkap', lebar: 'penuh', ph: 'contoh: Tgk. Ahmad', bantu: 'Ditampilkan di catatan aktivitas dan tanda “diubah oleh”.' },
     { k: 'email', t: 'Alamat email', wajib: 1, lebar: 'penuh', ph: 'nama@gmail.com' },
     { k: 'sandi', t: 'Kata sandi (min. 8 karakter)', wajib: 1, lebar: 'penuh', bantu: 'Berikan kata sandi ini kepada pemilik akun. Kata sandi dapat diganti kapan saja lewat tombol Atur sandi.' },
-    { t: 'Akun ini akan dapat membuka <b>seluruh data SIM-SDM</b> (setara Sekjen). Berikan hanya kepada orang yang berwenang.', tipe: 'info' }]);
+    ...(Store.skemaLama ? [{ t: 'Akun ini akan dapat membuka <b>seluruh data SIM-SDM</b> (setara Sekjen). Untuk peran Petugas input, jalankan dulu <code>supabase/schema.sql</code> terbaru.', tipe: 'info' }]
+      : [{ k: 'peran', t: 'Peran', tipe: 'pilih', opsi: OPSI_PERAN, lebar: 'penuh', bantu: 'Petugas input dapat menambah, mengubah, dan menghapus data, tetapi tidak dapat menerbitkan/membatalkan SK, mengubah aturan JP, mengelola usulan & arsip semester, atau mengelola akun.' }])], { peran: 'petugas' });
   if (!v) return;
   const email = v.email.toLowerCase();
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return UI.toast('Alamat email tidak valid', 'peringatan');
   if (!v.sandi || v.sandi.length < 8) return UI.toast('Kata sandi minimal 8 karakter', 'peringatan');
-  await Store.aksesTambah(email, v.sandi);
-  await Store.log('Tambah akun akses', email);
-  UI.toast('Akses diberikan kepada ' + email); App.segarkan();
+  await Store.aksesTambah(email, v.sandi, v.nama || '', v.peran || 'petugas');
+  await Store.log('Tambah akun akses', `${v.nama ? v.nama + ' · ' : ''}${email} (${v.peran === 'sekjen' ? 'Sekjen' : 'Petugas input'})`);
+  UI.toast('Akses diberikan kepada ' + (v.nama || email)); App.segarkan();
+};
+Aksi.ubahAkses = async el => {
+  const email = el.dataset.email;
+  const v = await UI.form('Ubah akun · ' + esc(email), [{ k: 'nama', t: 'Nama lengkap', lebar: 'penuh' }, { k: 'peran', t: 'Peran', tipe: 'pilih', opsi: OPSI_PERAN, lebar: 'penuh' }],
+    { nama: el.dataset.nama, peran: el.dataset.peran });
+  if (!v) return;
+  await Store.aksesUbah(email, v.nama || '', v.peran); await Store.log('Ubah akun akses', `${email}: ${v.nama || '–'} · ${v.peran === 'sekjen' ? 'Sekjen' : 'Petugas input'}`);
+  UI.toast('Akun diperbarui'); App.segarkan();
 };
 Aksi.sandiAkses = async el => {
   const email = el.dataset.email;

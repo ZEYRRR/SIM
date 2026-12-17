@@ -43,6 +43,14 @@ select public.rq_buat_akun('email-anda@gmail.com', 'kata-sandi-minimal-8');
 
 Hanya akun yang terdaftar di daftar akses (tabel `rq_admin`) yang dapat membuka data.
 
+**Peran akun**
+- **Sekjen** (akses penuh): semua fitur.
+- **Petugas input** (staf Sekjen): menambah, mengubah, dan menghapus data SDM, pemetaan tugas, kegiatan, prestasi, lomba, dan draf SK, serta impor Excel. Petugas **tidak dapat** menerbitkan/mengubah/membatalkan SK terbit, mengubah aturan JP & identitas lembaga, mengelola usulan amanah & arsip semester, memulihkan cadangan, atau mengelola akun. Batasan ini dijaga oleh basis data, bukan hanya oleh tampilan.
+
+Akun baru dari web otomatis berperan Petugas input (bisa dipilih Sekjen). Peran dan nama diubah lewat tombol *Ubah* di kartu akun. Akun lama tetap berperan Sekjen.
+
+Setiap catatan menyimpan **siapa yang terakhir mengubahnya** (`diubah_oleh`, diisi oleh basis data), tampil di profil SDM dan halaman SK. Catatan aktivitas di Pengaturan juga menampilkan kolom *Oleh*.
+
 ## Tampilan
 
 - Saat web pertama kali dibuka dalam satu sesi, tampil animasi logo RQ yang berlanjut ke halaman masuk.

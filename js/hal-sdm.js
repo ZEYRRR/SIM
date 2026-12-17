@@ -159,7 +159,8 @@ Hal.profil = (id) => {
       ${k.saran.length ? `<ul class="saran">${k.saran.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
       ${usl.length ? `<h3 class="sub">Riwayat usulan</h3>${usl.map(u => `<div class="usl"><div><b>${esc(u.amanah)}</b><small>${esc(u.jenis)} · ${fmtTgl(u.tanggal, 1)}</small></div>${statusUsulan(u)}<button class="ib" data-act="kelolaUsulan" data-id="${u.id}">${ikon('kanan')}</button></div>`).join('')}` : ''}</section>
   </div>
-  <div class="tengah"><button class="btn emas" data-act="cetakRiwayat" data-id="${s.id}">${ikon('cetak', 'kecil')} Cetak riwayat lengkap (A4 berkop)</button></div>`;
+  <div class="tengah"><button class="btn emas" data-act="cetakRiwayat" data-id="${s.id}">${ikon('cetak', 'kecil')} Cetak riwayat lengkap (A4 berkop)</button></div>
+  ${UI.jejakUbah(s)}`;
   return { judul: s.nama, menu: 'sdm', html, setelah: () => $$('.ke-akhir').forEach(e => e.scrollLeft = e.scrollWidth) };
 };
 Aksi.pindahProfil = el => { location.hash = '#/profil/' + el.value; };

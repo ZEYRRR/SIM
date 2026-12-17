@@ -107,7 +107,7 @@ Aksi.cadangkan = async el => {
     });
     XLSX.writeFile(wb, `Cadangan SIM-SDM ${tgl}.xlsx`);
   }
-  await Store.putMeta('pengaturan', { ...D.meta.pengaturan, cadangan_terakhir: new Date().toISOString() });
+  if (Store.penuh) await Store.putMeta('pengaturan', { ...D.meta.pengaturan, cadangan_terakhir: new Date().toISOString() });
   await Store.log('Cadangkan data', el.dataset.f.toUpperCase()); UI.toast('Cadangan diunduh'); App.segarkan();
 };
 Aksi.pulihkan = async el => {

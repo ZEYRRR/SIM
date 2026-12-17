@@ -1,6 +1,11 @@
 /* Kerangka aplikasi: login, menu, router, aksi global. */
 const Hal = {};          // halaman: Hal.nama(param) → { html, judul, setelah? }
-const Aksi = {};         // aksi tombol: data-act="nama" → Aksi.nama(el, e)
+const Aksi = {};
+/** Tindakan yang hanya boleh dilakukan akun Sekjen. Akun Petugas input tidak melihat tombolnya,
+    dan basis data juga menolaknya (lihat supabase/schema.sql bagian penjaga data). */
+const SEKJEN_SAJA = ['tambahAkses', 'sandiAkses', 'cabutAkses', 'ubahAkses', 'ubahIdentitasLembaga', 'ujiAlih', 'ujiKosongkan', 'ujiIsiContoh',
+  'hapusContoh', 'pulihkan', 'aturMandat', 'aturSyarat', 'arsipSemester', 'usulkan', 'kelolaUsulan', 'skTerbit', 'skBatal', 'skHapusUji'];
+document.head.insertAdjacentHTML('beforeend', `<style>${SEKJEN_SAJA.map(a => `body.peran-petugas [data-act="${a}"],body.peran-petugas [data-ubah="${a}"]`).join(',')},body.peran-petugas [data-sekjen]{display:none!important}</style>`);         // aksi tombol: data-act="nama" → Aksi.nama(el, e)
 const UIState = { tabDash: 'ringkasan', ayatIdx: 0 };
 
 const MENU = [
@@ -53,8 +58,8 @@ const App = {
     if (h.status === 'siap') {
       Store.siap = true;
       if (location.search) history.replaceState(null, '', location.pathname + location.hash);
-      this.bangunShell(); this.route(); if (Store.mode === 'cloud' && Store.kosong) this.tawarkanAwal();
-      Migrasi.predikat().catch(e => console.warn('migrasi', e)); Store.mulaiSinkron(); return;
+      this.bangunShell(); this.route(); if (Store.mode === 'cloud' && Store.kosong && Store.penuh) this.tawarkanAwal();
+      if (Store.penuh) Migrasi.predikat().catch(e => console.warn('migrasi', e)); Store.mulaiSinkron(); return;
     }
     this.halamanLogin(h.status === 'pulih' ? 'baru' : 'sandi', h);
   },
@@ -168,10 +173,10 @@ const App = {
     const P = D.meta.pengaturan;
     $('#app').innerHTML = `
       <aside class="side">
-        <a class="sj" href="#/pengaturan" title="Identitas Sekjen · buka Pengaturan">
-          <span class="sj-ava">${UI.foto({ nama: P.sekjen || 'Sekretaris Jenderal' }, 46)}</span>
-          <span class="sj-n"><span class="sj-jab">Sekretaris Jenderal</span>
-            <b class="${P.sekjen ? '' : 'sj-belum'}">${esc(P.sekjen || 'Nama belum diisi')}</b>
+        <a class="sj" href="#/pengaturan" title="${Store.petugas ? 'Akun petugas input' : 'Identitas Sekjen · buka Pengaturan'}">
+          <span class="sj-ava">${UI.foto({ nama: Store.petugas ? Store.namaSaya : P.sekjen || 'Sekretaris Jenderal' }, 46)}</span>
+          <span class="sj-n"><span class="sj-jab">${Store.petugas ? 'Petugas input · Sekretariat' : 'Sekretaris Jenderal'}</span>
+            ${Store.petugas ? `<b>${esc(Store.namaSaya)}</b>` : `<b class="${P.sekjen ? '' : 'sj-belum'}">${esc(P.sekjen || 'Nama belum diisi')}</b>`}
             <small class="sj-lembaga">Dayah Ruhul Qur'ani Meulaboh</small></span>
         </a>
         <nav>${MENU.map(([g, it]) => `<span class="nav-g">${g}</span>${it.map(([k, t]) => `<a class="nav" href="#/${k}" data-nav="${k}"><span class="nav-ik">${ikon(k)}</span><span class="nav-t">${t}</span><span class="nav-b" data-lencana="${k}" hidden></span></a>`).join('')}`).join('')}</nav>
@@ -251,7 +256,7 @@ Aksi.keluarAkun = async () => {
 };
 Aksi.menuLain = () => {
   const P = D.meta.pengaturan;
-  UI.modal('Menu', `<a href="#/pengaturan" class="ml-sj" data-x>${UI.foto({ nama: P.sekjen || 'Sekretaris Jenderal' }, 44)}<span><small>Sekretaris Jenderal</small><b>${esc(P.sekjen || 'Nama belum diisi')}</b><em>Dayah Ruhul Qur'ani Meulaboh</em></span></a><div class="menu-lain">${MENU.flatMap(([, it]) => it).filter(([k]) => !BAWAH.some(b => b[0] === k)).map(([k, t]) => `<a href="#/${k}" class="ml-it" data-x>${ikon(k)}<span>${t}</span></a>`).join('')}
+  UI.modal('Menu', `<a href="#/pengaturan" class="ml-sj" data-x>${UI.foto({ nama: Store.petugas ? Store.namaSaya : P.sekjen || 'Sekretaris Jenderal' }, 44)}<span><small>${Store.petugas ? 'Petugas input · Sekretariat' : 'Sekretaris Jenderal'}</small><b>${esc(Store.petugas ? Store.namaSaya : P.sekjen || 'Nama belum diisi')}</b><em>Dayah Ruhul Qur'ani Meulaboh</em></span></a><div class="menu-lain">${MENU.flatMap(([, it]) => it).filter(([k]) => !BAWAH.some(b => b[0] === k)).map(([k, t]) => `<a href="#/${k}" class="ml-it" data-x>${ikon(k)}<span>${t}</span></a>`).join('')}
     <button class="ml-it ml-pasang" data-act="pasangApp" data-x>${ikon('unduh')}<span>Pasang aplikasi</span></button>
     <button class="ml-it" data-act="gantiTema" data-x><span class="ik-t">${ikon('bulan')}</span><span class="ik-g">${ikon('matahari')}</span><span class="ml-tema"></span></button>
     <button class="ml-it" data-act="keluarAkun" data-x>${ikon('keluar')}<span>${Store.mode === 'cloud' ? 'Keluar' : 'Mode contoh'}</span></button></div>`);
@@ -327,10 +332,12 @@ document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]'); if (!el) return;
   const f = Aksi[el.dataset.act]; if (!f) return console.warn('aksi?', el.dataset.act);
   e.preventDefault();
+  if (Store.petugas && SEKJEN_SAJA.includes(el.dataset.act)) return UI.toast('Hanya Sekjen yang dapat melakukan ini', 'peringatan');
   Promise.resolve(f(el, e)).catch(err => { console.error(err); UI.toast(err.message || String(err), 'bahaya'); });
 });
 document.addEventListener('change', e => {
   const el = e.target.closest('[data-ubah]'); if (!el) return;
+  if (Store.petugas && SEKJEN_SAJA.includes(el.dataset.ubah)) { el.value = ''; return UI.toast('Hanya Sekjen yang dapat melakukan ini', 'peringatan'); }
   const f = Aksi[el.dataset.ubah]; if (f) Promise.resolve(f(el, e)).catch(err => UI.toast(err.message || String(err), 'bahaya'));
 });
 document.addEventListener('keydown', e => {
