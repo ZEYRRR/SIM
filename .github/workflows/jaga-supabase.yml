@@ -1,23 +1,32 @@
-# Menjaga proyek Supabase (paket gratis) agar tidak "tertidur".
-# Berjalan tiap 3 hari: satu query ringan ke tabel rq_ping (tidak berisi data pribadi).
-# Perlu 2 secret di GitHub → Settings → Secrets and variables → Actions:
-#   SUPABASE_URL       (contoh https://abcdxyz.supabase.co)
-#   SUPABASE_ANON_KEY  (anon/publishable key)
+# Menjaga proyek Supabase (paket gratis) agar tidak "tertidur" (Supabase menjeda proyek
+# gratis yang 7 hari tidak dipakai). Berjalan tiap 2 hari: satu query ringan ke tabel
+# rq_ping (tidak berisi data pribadi).
+# Alamat & kunci publik dibaca langsung dari js/config.js (sama dengan yang dipakai web),
+# jadi tidak perlu mengisi secret apa pun. Bila gagal, GitHub mengirim email pemberitahuan.
 name: Jaga Supabase tetap aktif
 on:
   schedule:
-    - cron: '17 2 */3 * *'
+    - cron: '17 2 */2 * *'
   workflow_dispatch:
 jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: js/config.js
+          sparse-checkout-cone-mode: false
       - name: Query ringan ke Supabase
-        env:
-          URL: ${{ secrets.SUPABASE_URL }}
-          KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
-          if [ -z "$URL" ] || [ -z "$KEY" ]; then echo "Secret belum diisi, dilewati."; exit 0; fi
-          kode=$(curl -s -o /dev/null -w "%{http_code}" "$URL/rest/v1/rq_ping?select=id&limit=1" -H "apikey: $KEY" -H "Authorization: Bearer $KEY")
-          echo "Status: $kode"
-          [ "$kode" = "200" ]
+          URL=$(grep -oE "SUPABASE_URL:[[:space:]]*'[^']+'" js/config.js | sed -E "s/.*'([^']+)'/\1/")
+          KEY=$(grep -oE "SUPABASE_ANON_KEY:[[:space:]]*'[^']+'" js/config.js | sed -E "s/.*'([^']+)'/\1/")
+          if [ -z "$URL" ] || [ -z "$KEY" ]; then echo "js/config.js belum berisi alamat/kunci Supabase."; exit 1; fi
+          echo "Proyek: $URL"
+          for coba in 1 2 3 4; do
+            kode=$(curl -s -o /dev/null -w "%{http_code}" --max-time 30 "$URL/rest/v1/rq_ping?select=id&limit=1" -H "apikey: $KEY" -H "Authorization: Bearer $KEY")
+            echo "Percobaan $coba: status $kode"
+            [ "$kode" = "200" ] && exit 0
+            sleep $((coba * 20))
+          done
+          echo "Supabase tidak menjawab 200. Periksa apakah proyek dijeda di dashboard Supabase."
+          exit 1
