@@ -54,7 +54,7 @@ const App = {
       Store.siap = true;
       if (location.search) history.replaceState(null, '', location.pathname + location.hash);
       this.bangunShell(); this.route(); if (Store.mode === 'cloud' && Store.kosong) this.tawarkanAwal();
-      Migrasi.predikat().catch(e => console.warn('migrasi predikat', e)); Store.mulaiSinkron(); return;
+      Migrasi.predikat().then(() => Migrasi.keputusanJP()).catch(e => console.warn('migrasi', e)); Store.mulaiSinkron(); return;
     }
     this.halamanLogin(h.status === 'pulih' ? 'baru' : 'sandi', h);
   },
@@ -342,6 +342,23 @@ window.addEventListener('hashchange', () => App.route());
 
 /** Sekali jalan: ubah semua istilah lama (Pratama/Madya/Utama/Paripurna) yang tersimpan menjadi predikat A–E. */
 const Migrasi = {
+  /** Desember 2026: keputusan JP, poin panitia, Badan Usaha & bagan ditetapkan; tambah pokok keputusan baru. Sekali jalan (idempoten). */
+  async keputusanJP() {
+    if (!D.keputusan.length) return;
+    const tulis = [], cari = j => D.keputusan.find(k => k.judul === j);
+    const tetapkan = (judulLama, judul, isi) => { const k = cari(judulLama); if (k && !k.ditetapkan_jp) tulis.push({ ...k, judul, isi, status: k.status === 'setuju' || !k.status ? 'setuju' : k.status, kelompok: 'Sudah diputuskan', ditetapkan_jp: true,
+      komentar: [k.komentar, 'Ditetapkan lewat arahan revisi Desember 2026.'].filter(Boolean).join(' ') }); };
+    tetapkan('Rumus mandat final', 'Rumus mandat final', KEPUTUSAN_JP.rumus);
+    tetapkan('Penanggung jawab Badan Usaha', 'Penanggung jawab Badan Usaha', KEPUTUSAN_JP.bu);
+    const ganti = (judulLama, [kel, judul, isi]) => { const k = cari(judulLama); if (k && !k.ditetapkan_jp) tulis.push({ ...k, kelompok: kel, judul, isi, ditetapkan_jp: true }); };
+    ganti('Batas predikat & bobot piket', KEPUTUSAN_BARU[0]);
+    ganti('Mandat tenaga jam kerja tetap', KEPUTUSAN_BARU[1]);
+    const baru = Keputusan.bawaan().filter(b => (b.status === 'setuju' ? ['Poin kepanitiaan', 'Susunan bagan jabatan'] : KEPUTUSAN_BARU.slice(2).map(x => x[1])).includes(b.judul));
+    baru.forEach(b => { if (!D.keputusan.some(k => k.id === b.id || k.judul === b.judul)) tulis.push({ ...b, ditetapkan_jp: true }); });
+    if (!tulis.length) return;
+    await Store.putMany('keputusan', tulis); await Store.log('Daftar keputusan diperbarui', `${tulis.length} pokok (JP, poin panitia, bagan)`);
+    App.lencana(); if (App.halKini === 'keputusan') App.segarkan();
+  },
   teks(s) {
     if (!/Pratama|Madya|Paripurna/.test(s || '')) return s;
     return String(s)

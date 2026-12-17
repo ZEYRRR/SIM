@@ -1583,3 +1583,23 @@ a.bg-o:hover{background:var(--kartu2)}
 [data-tema=gelap] .bg-j.kecil{color:var(--emas2)}
 @media (prefers-reduced-motion:reduce){.anim-bagan .bg-n,.anim-bagan .bg-li{animation:none;opacity:1}.anim-bagan .bg-lv+.bg-lv::before,.anim-bagan .bg-unit-lv::after,.anim-bagan .bg-sub::before{animation:none;transform:none}}
 @media (max-width:700px){.anim-bagan .bg-unit-lv::after{transform:scaleY(0);transform-origin:top;animation-name:bg-turun}}
+
+/* ===================== KOTAK JUDUL: foto seperti dashboard (tanpa bingkai mihrab) ===================== */
+.hero.ada-foto>.ornamen{display:none}
+.hero-foto{opacity:.55;width:70%;filter:saturate(.8) sepia(.18) brightness(.92)}
+@media (min-width:760px){
+  .hero-foto{width:70%;right:0;top:0;bottom:0;opacity:.55;filter:saturate(.8) sepia(.18) brightness(.92);
+    -webkit-mask:linear-gradient(90deg,transparent 0,rgba(0,0,0,.55) 30%,#000 70%);mask:linear-gradient(90deg,transparent 0,rgba(0,0,0,.55) 30%,#000 70%);
+    animation:fotoGeser 26s ease-in-out infinite alternate}
+  .hero-foto::after{display:none}
+  .hero.ada-foto .hero-isi{padding-right:0}
+  .hero.ada-foto .hero-ayat{background:rgba(42,26,22,.55)}
+  [data-tema=gelap] .hero-foto{opacity:.42}
+}
+.hero-foto[style*="gedung-sm"]{background-position:center 55%}
+.hero-foto[style*="foto-senja.jpg"]{background-position:center 40%}
+.hero-foto[style*="foto-senja-kubah"]{background-position:center 45%}
+.hero-foto[style*="foto-madrasah-sayap"]{background-position:center 55%}
+.hero-foto[style*="foto-kajian-mihrab"]{background-position:center 40%}
+.hero-foto[style*="foto-saf-barisan"]{background-position:center 40%}
+.hero-foto[style*="foto-santri-dekat"]{background-position:center 40%}

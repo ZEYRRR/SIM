@@ -61,7 +61,10 @@ const lambang = k => { const s = LAMBANG[k]; if (!s) return '';
   return `<span class="hero-lmb lmb-${k}" aria-hidden="true"><svg viewBox="0 0 48 48">${s.replace(/<(path|rect|circle)(?![^>]*class="lb-sapu)/g, '<$1 pathLength="1"')}</svg></span>`; };
 
 /** Foto suasana dayah di kotak judul menu; menu lain memakai ornamen geometri. */
-const FOTO_HAL = { kesiapan: 'foto-saf.jpg', sdm: 'foto-santri.jpg', pemetaan: 'foto-madrasah.jpg', pendidikan: 'foto-kajian.jpg', kalender: 'foto-masjid.jpg' };
+/** foto kotak judul: tiap halaman berbeda (dashboard memakai foto masjid, halaman masuk foto senja) */
+const FOTO_HAL = { peta: 'gedung-sm.jpg', kesiapan: 'foto-saf.jpg', sdm: 'foto-santri.jpg', pemetaan: 'foto-madrasah.jpg', pendidikan: 'foto-kajian.jpg',
+  lpp: 'foto-santri-dekat.jpg', kalender: 'foto-senja-kubah.jpg', sk: 'foto-madrasah-sayap.jpg', laporan: 'foto-kajian-mihrab.jpg',
+  keputusan: 'foto-saf-barisan.jpg', pengaturan: 'foto-senja.jpg' };
 const UI = {
   toast(pesan, jenis = 'ok') {
     const t = document.createElement('div'); t.className = 'toast ' + jenis; t.textContent = pesan;

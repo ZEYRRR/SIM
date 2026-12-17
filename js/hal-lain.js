@@ -3,7 +3,7 @@ Hal.laporan = () => {
   const aktif = D.sdm.slice().sort((a, b) => a.nama.localeCompare(b.nama));
   const html = `${UI.hero('Laporan', 'Dokumen berkop RQ, siap dicetak atau disimpan sebagai PDF untuk diserahkan kepada Pimpinan.', { eyebrow: 'Lainnya', ayat: 'dashboard' })}
   <div class="lap-grid">
-    <section class="kartu lap"><h2>Rekap mandat seluruh SDM</h2><p class="small muted">Urut dari mandat tertinggi, rincian per kategori, ${Hitung.semester().nama}.</p><button class="btn" data-act="unduhRekap">${ikon('cetak', 'kecil')} Buka rekap</button></section>
+    <section class="kartu lap"><h2>Rekap JP & kepanitiaan seluruh SDM</h2><p class="small muted">Urut dari JP/bulan tertinggi: madrasah, tahfidz, LPP, predikat, poin panitia, masa kerja · ${Hitung.semester().nama}.</p><button class="btn" data-act="unduhRekap">${ikon('cetak', 'kecil')} Buka rekap</button></section>
     <section class="kartu lap"><h2>Profil / riwayat lengkap per SDM</h2><p class="small muted">Untuk lampiran usulan naik pangkat atau amanah.</p>
       <select id="lapSDM">${aktif.map(s => `<option value="${s.id}">${esc(s.nama)}${s.aktif === false ? ' (keluar)' : ''}</option>`).join('')}</select>
       <div class="aksi-baris"><button class="btn sek" data-act="lapProfil">Profil ringkas</button><button class="btn" data-act="lapRiwayat">Riwayat lengkap</button></div></section>

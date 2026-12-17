@@ -226,6 +226,21 @@ const SK_JOBDESK = {
 };
 const SUSUNAN_BAKU = ['Pembina', 'Penanggung Jawab', 'Ketua Panitia', 'Wakil Ketua', 'Sekretaris', 'Bendahara', 'Acara', 'Keamanan', 'Perlengkapan', 'Dokumentasi', 'Konsumsi', 'Humas & Publikasi', 'Kesehatan'];
 
+/** keputusan yang ditetapkan lewat arahan revisi Desember 2026 */
+const KEPUTUSAN_JP = {
+  rumus: 'Mandat dihitung dalam JP per bulan: guru madrasah 2 JP sekali masuk (1 sel roster = 1 JP), tahfidz 3 JP, LPP 2 JP; 1 JP = 35 menit; visit asrama tidak dihitung. Peta Mandat dibagi 4: JP, kepanitiaan, masa kerja, bagan jabatan.',
+  poin: 'Keaktifan kepanitiaan per semester: ketua panitia 20 poin; koordinator, sekretaris, bendahara, PJ 15 poin; anggota 10 poin.',
+  bu: 'Badan Usaha dipimpin Kepala Badan Usaha yang setara kepala unit; PJ Kantin, Market, Laundry berada di bawahnya.',
+  bagan: 'Pembina Yayasan › Pimpinan Dayah › Sekretaris Jenderal › Bendahara, Kepala MA/MTs (› Waka Kurikulum › Wali Kelas), Ketua LPP, Direktur Pengasuhan (› Sekretaris › Ketua Rayon Putra/Putri), Direktur Tahfidz, Sarpras, Kepala Badan Usaha, Kepala Dapur.'
+};
+const KEPUTUSAN_BARU = [
+  ['Mandat & amanah', 'Batas predikat JP A–E', 'Sementara: A ≥ 96, B ≥ 72, C ≥ 48, D ≥ 24 JP/bulan, E di bawahnya (96 JP/bulan = 24 JP/pekan). Bisa diubah di Peta Mandat → Atur JP & batas.'],
+  ['Mandat & amanah', 'Penilaian tenaga tanpa JP', 'Staf TU, satpam, dapur, laundry, musyrif tanpa jadwal mengajar ditandai "Tanpa JP". Cukup dinilai dari kepanitiaan & masa kerja, atau perlu ukuran lain (jam kerja/shift)?'],
+  ['Mandat & amanah', 'Poin wakil ketua, pembina, pengarah panitia', 'Saat ini dihitung 15 poin (setara koordinator). Tetap atau diubah?'],
+  ['Struktur SDM', 'Pemegang jabatan di bagan', 'Isi nama: Pembina Yayasan, Pimpinan Dayah, Bendahara, Sarana & Prasarana, Sekretaris Pengasuhan, Kepala Dapur, Kepala Badan Usaha.'],
+  ['Struktur SDM', 'Ketua rayon & koordinator asrama', 'Ketua Rayon Putra/Putri saat ini diambil dari koordinator asrama Santriwan/Santriwati. Orang yang sama atau berbeda?'],
+  ['Persiapan', 'Penandatangan SK', 'SK saat ini ditandatangani Ketua Pengurus Yayasan (Pengaturan → identitas). Tetap, atau Pimpinan Dayah?']
+];
 const Keputusan = {
   bawaan() {
     const k = (kelompok, judul, isi, status = '') => ({ id: 'kp_' + Math.abs([...judul].reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 7)).toString(36), kelompok, judul, isi, status, komentar: '' });
@@ -234,13 +249,14 @@ const Keputusan = {
       k('Sudah diputuskan', 'Tanpa absensi kehadiran', 'Tidak ada absensi mingguan, absensi kegiatan, maupun petugas absensi.', 'setuju'),
       k('Sudah diputuskan', 'Akses hanya Sekjen', 'Tidak ada peran Pimpinan, Kepala Unit, atau Petugas. Pimpinan menerima dokumen cetak.', 'setuju'),
       k('Sudah diputuskan', 'Istilah mandat/amanah', 'Predikat mandat A · B · C · D · E (A tertinggi).', 'setuju'),
-      k('Mandat & amanah', 'Rumus mandat final', 'Bobot jabatan vs jam mengajar; apakah dipisah JP & Amanah (opsi a/b/c di Peta Mandat).'),
-      k('Mandat & amanah', 'Batas predikat & bobot piket', 'Batas predikat A/B/C/D/E dan bobot piket (usulan 8).'),
-      k('Mandat & amanah', 'Mandat tenaga jam kerja tetap', 'Cara mengukur mandat tenaga kepengasuhan, kependidikan, dan Badan Usaha (jam kerja/shift).'),
+      k('Sudah diputuskan', 'Rumus mandat final', KEPUTUSAN_JP.rumus, 'setuju'),
+      k('Sudah diputuskan', 'Poin kepanitiaan', KEPUTUSAN_JP.poin, 'setuju'),
+      k('Sudah diputuskan', 'Penanggung jawab Badan Usaha', KEPUTUSAN_JP.bu, 'setuju'),
+      k('Sudah diputuskan', 'Susunan bagan jabatan', KEPUTUSAN_JP.bagan, 'setuju'),
+      ...KEPUTUSAN_BARU.map(x => k(...x)),
       k('Mandat & amanah', 'Catatan disiplin sebagai syarat amanah', 'Apakah catatan disiplin menjadi syarat kesiapan amanah.'),
       k('Struktur SDM', 'Jenjang pangkat resmi dayah', 'Apakah dayah punya jenjang pangkat resmi beserta syarat tiap jenjang.'),
       k('Struktur SDM', 'Tenaga musiman', 'Apakah tenaga musiman bisa diusulkan naik status.'),
-      k('Struktur SDM', 'Penanggung jawab Badan Usaha', 'PJ sebenarnya Kantin, Market, Laundry; ada kepala Badan Usaha atau tidak.'),
       k('Struktur SDM', 'Nama golongan', '"Tenaga Pengasuh" vs "Tenaga Kepengasuhan" terlalu mirip; perlu nama baru?'),
       k('Persiapan', 'Alur SK usulan amanah', 'Siapa menerbitkan SK, perlu rapat pertimbangan atau tidak.'),
       k('Persiapan', 'Data asli dari web SDM lama', 'Memindahkan data dari web Apps Script lama (tanpa penggajian) lewat template Excel.'),
@@ -248,10 +264,12 @@ const Keputusan = {
     ];
   },
   audit: [
-    'Rumus mandat masih sementara: jam mengajar cenderung dominan.',
-    'Tenaga jam kerja tetap belum punya ukuran mandat (hanya ditandai).',
+    'Data saat ini masih data contoh; ganti dengan data asli lewat template Excel, lalu hapus data contoh.',
+    'Mode uji coba masih menyala; matikan di Pengaturan sebelum dipakai resmi.',
+    'Batas predikat JP (96/72/48/24) masih sementara.',
+    'Tenaga tanpa JP (staf, satpam, dapur) hanya ditandai, belum punya ukuran sendiri.',
+    'Beberapa pemegang jabatan di bagan belum diisi (Pembina Yayasan, Pimpinan Dayah, Bendahara, Sarpras, Sekretaris Pengasuhan, Kepala Dapur, Kepala Badan Usaha).',
     'Jenjang pangkat resmi belum ada; kesiapan amanah memakai 5 syarat umum.',
-    'Data saat ini masih data contoh; ganti lewat template Excel.',
     'Ekspor Word/PDF langsung belum tersedia; gunakan Cetak → Simpan sebagai PDF.',
     'Teks ayat & terjemahan belum diperiksa ustadz.'
   ]
