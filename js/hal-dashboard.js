@@ -407,7 +407,7 @@ function kesiapanAmanah() {
       aksi: `<button class="btn sek" data-act="aturSyarat">Atur syarat</button>` })}
   <div class="tkgrid">${lab.map((l, i) => `<button class="tkk ks${i} ${UIKes.label === l ? 'on' : ''}" data-act="kesLabel" data-t="${l}"><span>${l}</span><b>${n[l]}</b><small>${['skor 5/5', 'skor 4', 'skor 3', 'skor ≤ 2'][i]}</small></button>`).join('')}</div>
   <div class="saring"><select data-ubah="kesGol"><option value="">Semua golongan</option>${Object.entries(GOLONGAN).map(([k, g]) => `<option value="${k}" ${UIKes.gol === k ? 'selected' : ''}>${g.nama}</option>`).join('')}</select>
-    <span class="small muted">Syarat: khidmat ≥ ${A.syarat.khidmat} th · min. ${A.syarat.pendidikan} · predikat mandat ≥ ${A.syarat.tingkat} · pernah amanah · prestasi. <span class="tunda">[Jenjang pangkat resmi belum diputuskan]</span></span></div>
+    <span class="small muted">Syarat: khidmat ≥ ${A.syarat.khidmat} th · min. ${A.syarat.pendidikan} · predikat mandat ≥ ${A.syarat.tingkat} · pernah amanah · prestasi.</span></div>
   <div class="kes-list">${list.map(s => { const k = K[s.id];
     return `<article class="kes anim">${UI.cincin(k.skor, 58)}<div class="kes-i"><div class="kes-t"><a class="nmlink" href="#/profil/${s.id}">${esc(s.nama)}</a> ${UI.pil(k.label, k.kelas)}</div>
       <small class="muted">${esc(s.tugas_utama || '')} · ${s.status} · ${M[s.id].tanpaJP ? 'Tanpa JP' : 'JP ' + M[s.id].tingkat}</small>

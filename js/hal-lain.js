@@ -1,4 +1,4 @@
-/* Laporan · Keputusan Sekjen · Pengaturan */
+/* Laporan · Pengaturan */
 Hal.laporan = () => {
   const aktif = D.sdm.slice().sort((a, b) => a.nama.localeCompare(b.nama));
   const html = `${UI.hero('Laporan', 'Dokumen berkop RQ, siap dicetak atau disimpan sebagai PDF untuk diserahkan kepada Pimpinan.', { eyebrow: 'Lainnya', ayat: 'dashboard' })}
@@ -7,7 +7,6 @@ Hal.laporan = () => {
     <section class="kartu lap"><h2>Profil / riwayat lengkap per SDM</h2><p class="small muted">Untuk lampiran usulan naik pangkat atau amanah.</p>
       <select id="lapSDM">${aktif.map(s => `<option value="${s.id}">${esc(s.nama)}${s.aktif === false ? ' (keluar)' : ''}</option>`).join('')}</select>
       <div class="aksi-baris"><button class="btn sek" data-act="lapProfil">Profil ringkas</button><button class="btn" data-act="lapRiwayat">Riwayat lengkap</button></div></section>
-    <section class="kartu lap"><h2>Catatan keputusan Sekjen</h2><p class="small muted">Daftar keputusan beserta status & komentar.</p><button class="btn" data-act="cetakKeputusan">${ikon('cetak', 'kecil')} Buka catatan</button></section>
   </div>
   <section class="kartu"><div class="kartu-h"><h2>Surat usulan amanah</h2><button class="btn sek kecil" data-act="cetakDaftarUsulan">${ikon('cetak', 'kecil')} Daftar surat</button></div>
     <div class="tabel-wrap"><table class="tabel"><thead><tr><th>Nomor</th><th>Tanggal</th><th>Nama</th><th>Usulan</th><th>Status</th><th></th></tr></thead><tbody>
@@ -18,36 +17,9 @@ Hal.laporan = () => {
 };
 Aksi.lapProfil = () => Cetak.riwayat($('#lapSDM').value, true);
 Aksi.lapRiwayat = () => Cetak.riwayat($('#lapSDM').value);
-Aksi.cetakKeputusan = () => Cetak.keputusan();
 Aksi.cetakDaftarUsulan = () => Cetak.daftarUsulan();
 Aksi.cetakUsulan = el => Cetak.usulan(el.dataset.id);
 
-/* ---------------- Keputusan Sekjen ---------------- */
-Hal.keputusan = () => {
-  if (!D.keputusan.length) D.keputusan = [];
-  const kel = ['Sudah diputuskan', 'Mandat & amanah', 'Struktur SDM', 'Persiapan'];
-  const lain = [...new Set(D.keputusan.map(k => k.kelompok))].filter(k => !kel.includes(k));
-  const html = `${UI.hero('Keputusan Sekjen', 'Catat keputusan: Setuju · Tunda · Ubah, beserta komentar. Bisa diunduh sebagai catatan resmi berkop.', { eyebrow: 'Lainnya', ayat: 'keputusan',
-      aksi: `<button class="btn emas" data-act="tambahKeputusan">${ikon('plus', 'kecil')} Pokok keputusan</button><button class="btn sek" data-act="cetakKeputusan">${ikon('unduh', 'kecil')} Unduh catatan</button>` })}
-  ${D.keputusan.length ? '' : `<div class="banner info">Daftar keputusan kosong. <button class="lnk" data-act="isiKeputusanBawaan">Isi daftar bawaan</button></div>`}
-  ${kel.concat(lain).map(g => { const l = D.keputusan.filter(k => k.kelompok === g); if (!l.length) return '';
-    return `<section class="kartu"><div class="kartu-h"><h2>${esc(g)}</h2><small class="muted">${l.filter(k => k.status).length}/${l.length} diputuskan</small></div>
-      ${l.map(k => `<div class="kpt st-${k.status || 'belum'}"><div class="kpt-i"><b>${esc(k.judul)}</b><p class="small">${esc(k.isi)}</p>
-        <textarea class="kpt-k" data-kpt="${k.id}" rows="1" placeholder="Komentar Sekjen…">${esc(k.komentar || '')}</textarea></div>
-        <div class="kpt-s">${[['setuju', 'Setuju'], ['tunda', 'Tunda'], ['ubah', 'Ubah']].map(([s, t]) => `<button class="sb sb-${s}" aria-pressed="${k.status === s}" data-act="statusKeputusan" data-id="${k.id}" data-s="${s}">${t}</button>`).join('')}</div></div>`).join('')}</section>`; }).join('')}
-  <section class="kartu"><h2>Daftar audit kekurangan</h2><ol class="audit">${Keputusan.audit.map(a => `<li>${esc(a)}</li>`).join('')}</ol></section>`;
-  return { judul: 'Keputusan Sekjen', html, setelah: () => $$('.kpt-k').forEach(t => t.addEventListener('change', async () => {
-    const k = D.keputusan.find(x => x.id === t.dataset.kpt); k.komentar = t.value.trim(); await Store.put('keputusan', k); UI.toast('Komentar disimpan'); })) };
-};
-Aksi.statusKeputusan = async el => {
-  const k = D.keputusan.find(x => x.id === el.dataset.id); k.status = k.status === el.dataset.s ? '' : el.dataset.s;
-  await simpan('keputusan', k, 'Status keputusan disimpan', ['Keputusan', `${k.judul}: ${k.status || 'belum'}`]);
-};
-Aksi.tambahKeputusan = async () => {
-  const v = await UI.form('Pokok keputusan baru', [{ k: 'kelompok', t: 'Kelompok', tipe: 'pilih', opsi: ['Sudah diputuskan', 'Mandat & amanah', 'Struktur SDM', 'Persiapan'] }, { k: 'judul', t: 'Pokok', wajib: 1, lebar: 'penuh' }, { k: 'isi', t: 'Uraian', tipe: 'area' }]);
-  if (v) await simpan('keputusan', { ...v, status: '', komentar: '' });
-};
-Aksi.isiKeputusanBawaan = async () => { await Store.putMany('keputusan', Keputusan.bawaan()); App.segarkan(); };
 
 /* ---------------- Pengaturan ---------------- */
 Hal.pengaturan = () => {
@@ -59,7 +31,7 @@ Hal.pengaturan = () => {
   <section class="kartu uji-k ${uji ? 'nyala' : ''}"><div class="kartu-h"><h2>Mode uji coba</h2><span class="pil ${uji ? 'peringatan' : 'ok'}">${uji ? 'Aktif' : 'Mati · mode resmi'}</span></div>
     ${uji ? `<p class="small">Selama uji coba bersama Sekjen, data <b>boleh dihapus permanen</b>: SDM (tombol <b>Hapus SDM</b> di profil), SK yang sudah terbit, kegiatan, dan seluruh isi basis data. Saat ini tersimpan <b>${jml}</b> catatan.</p>
     <div class="aksi-baris"><button class="btn sek bahaya" data-act="ujiKosongkan">${ikon('tutup', 'kecil')} Kosongkan semua data</button><button class="btn sek" data-act="ujiIsiContoh">Isi data contoh untuk latihan</button><button class="btn" data-act="ujiAlih">Selesai uji coba · matikan</button></div>
-    <p class="small muted">Kosongkan tidak menghapus pengaturan, unit, daftar keputusan, dan akun masuk.</p>`
+    <p class="small muted">Kosongkan tidak menghapus pengaturan, unit, bagan jabatan, dan akun masuk.</p>`
     : `<p class="small">Data berjalan dalam mode resmi: SDM yang keluar ditandai keluar/mutasi (riwayat tersimpan) dan SK terbit hanya bisa dibatalkan.</p><div class="aksi-baris"><button class="btn sek" data-act="ujiAlih">Nyalakan lagi mode uji coba</button></div>`}</section>
   <div class="grid2">
   <section class="kartu"><div class="kartu-h"><h2>Identitas & kop</h2><button class="btn kecil" data-act="ubahIdentitasLembaga">Ubah</button></div>

@@ -1,4 +1,4 @@
-/* Dokumen cetak A4: SK, surat usulan, profil/riwayat, rekap, keputusan. */
+/* Dokumen cetak A4: SK, surat usulan, profil/riwayat, rekap. */
 const Cetak = {
   basis() { return location.href.replace(/#.*$/, '').replace(/[^/]*$/, ''); },
   dok(judul, isi, { css = '' } = {}) {
@@ -200,14 +200,5 @@ ${css}
       ${D.usulan.slice().sort((a, b) => String(b.tanggal).localeCompare(a.tanggal)).map((u, i) => `<tr><td class="tengah">${i + 1}</td><td>${esc(u.nomor || '–')}</td><td>${fmtTgl(u.tanggal, 1)}</td><td>${esc(nm(u.sdm))}</td><td>${esc(u.jenis)}</td><td>${esc(u.amanah)}</td><td>${esc(u.status)}</td></tr>`).join('')}
       </tbody></table>${this.ttdSekjen()}</section>`;
     this.buka(this.dok('Daftar Surat Usulan', isi));
-  },
-  keputusan() {
-    const kel = [...new Set(D.keputusan.map(k => k.kelompok))];
-    const st = { setuju: 'Setuju', tunda: 'Tunda', ubah: 'Ubah', '': 'Belum' };
-    const isi = `<section class="hal">${this.kop()}<div class="tengah tebal" style="font-size:13pt">CATATAN KEPUTUSAN SEKRETARIS JENDERAL</div><div class="tengah kecil">SIM-SDM · per ${fmtTgl(iso(hariIni()))}</div>
-      ${kel.map(g => `<div class="sub">${esc(g)}</div><table class="tb"><thead><tr><th style="width:5%">No</th><th style="width:30%">Pokok</th><th>Uraian</th><th style="width:10%">Status</th><th style="width:24%">Komentar Sekjen</th></tr></thead><tbody>
-        ${D.keputusan.filter(k => k.kelompok === g).map((k, i) => `<tr><td class="tengah">${i + 1}</td><td><b>${esc(k.judul)}</b></td><td>${esc(k.isi)}</td><td>${st[k.status || '']}</td><td>${esc(k.komentar || '')}</td></tr>`).join('')}</tbody></table>`).join('')}
-      <div class="sub">Daftar audit kekurangan</div><ol>${Keputusan.audit.map(a => `<li>${esc(a)}</li>`).join('')}</ol>${this.ttdSekjen()}</section>`;
-    this.buka(this.dok('Catatan Keputusan Sekjen', isi));
   }
 };

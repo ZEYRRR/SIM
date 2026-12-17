@@ -83,8 +83,13 @@ Uji ini menjalankan web dalam mode contoh (tanpa menyentuh Supabase), membuka se
 
 Pengaturan → *Impor data asli (Excel)*: unduh template (SDM, pendidikan, jadwal MA/MTs, halaqah, cabang LPP, binaan asrama, Badan Usaha, tugas tambahan + SK, riwayat panitia lama, prestasi, lomba, piket), isi, lalu impor. Bila sebelumnya pernah mengisi data contoh, Pengaturan menampilkan tombol *Hapus semua data contoh*.
 
-## Yang masih menunggu keputusan Sekjen
+## Ketentuan yang dipakai
 
-Rumus mandat final (opsi a/b/c sudah bisa dipilih di Peta Mandat → Atur bobot & batas), batas predikat A–E, bobot piket, jenjang pangkat resmi, ukuran mandat tenaga jam kerja tetap, tenaga musiman, PJ Badan Usaha, nama golongan, alur SK usulan. Lihat menu **Keputusan Sekjen**.
+- Mandat = JP mengajar per bulan: madrasah 1 sel roster = 1 JP (sekali masuk 2 JP), tahfidz 3 JP, LPP 2 JP sekali masuk; 1 JP = 35 menit.
+- Kepanitiaan per semester: ketua 20 poin; koordinator/sekretaris/bendahara/PJ 15; anggota 10.
+- Batas predikat JP, menit per JP, dan poin dapat diubah di Peta Mandat → *Atur JP & batas*.
+- Bagan jabatan diubah di Peta Mandat → Bagan Jabatan (tambah, ubah, hapus jabatan).
+
+Menu *Keputusan Sekjen* sudah ditiadakan sejak web dipakai resmi; catatan lamanya tetap tersimpan di basis data dan ikut dalam cadangan.
 
 Teks ayat & terjemahan wajib diperiksa ustadz sebelum dipakai resmi (`js/ui.js`, bagian `AYAT`).
