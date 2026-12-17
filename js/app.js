@@ -59,7 +59,8 @@ const App = {
       Store.siap = true;
       if (location.search) history.replaceState(null, '', location.pathname + location.hash);
       this.bangunShell(); this.route(); if (Store.mode === 'cloud' && Store.kosong && Store.penuh) this.tawarkanAwal();
-      if (Store.penuh) Migrasi.predikat().catch(e => console.warn('migrasi', e)); Store.mulaiSinkron(); return;
+      if (Store.penuh) Migrasi.predikat().catch(e => console.warn('migrasi', e));
+      if (Store.mode === 'cloud' && !(Store.kosong && Store.penuh)) setTimeout(() => Tur.otomatis(), 1800); Store.mulaiSinkron(); return;
     }
     this.halamanLogin(h.status === 'pulih' ? 'baru' : 'sandi', h);
   },
@@ -258,6 +259,7 @@ Aksi.menuLain = () => {
   const P = D.meta.pengaturan;
   UI.modal('Menu', `<a href="#/pengaturan" class="ml-sj" data-x>${UI.foto({ nama: Store.petugas ? Store.namaSaya : P.sekjen || 'Sekretaris Jenderal' }, 44)}<span><small>${Store.petugas ? 'Petugas input · Sekretariat' : 'Sekretaris Jenderal'}</small><b>${esc(Store.petugas ? Store.namaSaya : P.sekjen || 'Nama belum diisi')}</b><em>Dayah Ruhul Qur'ani Meulaboh</em></span></a><div class="menu-lain">${MENU.flatMap(([, it]) => it).filter(([k]) => !BAWAH.some(b => b[0] === k)).map(([k, t]) => `<a href="#/${k}" class="ml-it" data-x>${ikon(k)}<span>${t}</span></a>`).join('')}
     <button class="ml-it ml-pasang" data-act="pasangApp" data-x>${ikon('unduh')}<span>Pasang aplikasi</span></button>
+    <button class="ml-it" data-act="mulaiTur" data-x>${ikon('bintang')}<span>Tur aplikasi</span></button>
     <button class="ml-it" data-act="gantiTema" data-x><span class="ik-t">${ikon('bulan')}</span><span class="ik-g">${ikon('matahari')}</span><span class="ml-tema"></span></button>
     <button class="ml-it" data-act="keluarAkun" data-x>${ikon('keluar')}<span>${Store.mode === 'cloud' ? 'Keluar' : 'Mode contoh'}</span></button></div>`);
 };

@@ -1608,3 +1608,25 @@ a.bg-o:hover{background:var(--kartu2)}
 .jejak-ubah{display:flex;align-items:center;justify-content:center;gap:.4rem;margin:1rem auto 0;font-size:.78rem;color:var(--muted);text-align:center}
 .jejak-ubah svg{width:14px;height:14px;opacity:.7}
 .peran-k{border-left:3px solid var(--info,#2f6f9f)}
+
+/* Tur aplikasi */
+.tur{position:fixed;inset:0;z-index:300;cursor:default}
+.tur-lubang{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px rgba(30,16,12,.66),0 0 0 2px var(--emas2),0 0 22px 4px rgba(232,201,121,.45);transition:left .38s cubic-bezier(.4,0,.2,1),top .38s cubic-bezier(.4,0,.2,1),width .38s cubic-bezier(.4,0,.2,1),height .38s cubic-bezier(.4,0,.2,1);pointer-events:none}
+.tur.tengah .tur-lubang{box-shadow:0 0 0 9999px rgba(30,16,12,.72)}
+.tur-kartu{position:fixed;width:min(350px,calc(100vw - 24px));background:var(--kartu);color:var(--ink);border:1px solid var(--garis);border-top:3px solid var(--emas);border-radius:16px;padding:16px 18px 14px;box-shadow:0 18px 50px rgba(0,0,0,.35);transition:left .38s cubic-bezier(.4,0,.2,1),top .38s cubic-bezier(.4,0,.2,1),opacity .2s;outline:none}
+.tur.pindah .tur-kartu{opacity:.35}
+.tur.tengah .tur-kartu{width:min(400px,calc(100vw - 24px));text-align:center}
+.tur-ik{display:grid;place-items:center;width:54px;height:54px;margin:2px auto 8px;border-radius:50%;background:var(--cocoa);color:var(--emas2)}
+.tur-ik svg{width:26px;height:26px}
+.tur-no{display:block;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--emas)}
+.tur-kartu h3{font-family:var(--f-judul);font-size:21px;line-height:1.2;margin:4px 0 6px}
+.tur-kartu p{font-size:14px;line-height:1.5;margin:0 0 12px;color:var(--ink)}
+.tur-titik{display:flex;gap:5px;justify-content:center;margin:0 0 12px}
+.tur-titik i{width:6px;height:6px;border-radius:3px;background:var(--garis);transition:width .3s,background .3s}
+.tur-titik i.lewat{background:var(--emas2)}
+.tur-titik i.ini{width:20px;background:var(--emas)}
+.tur-aksi{display:flex;align-items:center;gap:8px}
+.tur-aksi .grow{flex:1}
+.tur-aksi .lnk{font-size:13px;color:var(--muted)}
+.tur.pergi{opacity:0;transition:opacity .25s}
+@media (prefers-reduced-motion:reduce){.tur-lubang,.tur-kartu{transition:none}}

@@ -68,6 +68,10 @@ Data tersimpan di Supabase. Tiap 60 detik (dan setiap kali aplikasi dibuka kemba
 
 Catatan aktivitas yang ditampilkan di web hanya **365 hari terakhir** agar web tetap ringan; catatan lebih lama tetap tersimpan di Supabase.
 
+## Tur aplikasi
+
+Saat pertama kali masuk, setiap akun disambut **tur singkat** (±1 menit) yang menyorot bagian penting aplikasi satu per satu: menu, Dashboard, Data SDM, Pemetaan Tugas, SK, Peta Mandat, Laporan, dan Pengaturan. Tur dapat **dilewati** kapan saja (tombol *Lewati tur* atau Esc) dan hanya muncul sekali per akun di setiap perangkat. Tur dapat diulang dari **Pengaturan → Tampilan → Tur aplikasi**, atau dari menu **Lainnya** di HP.
+
 ## Mode uji coba
 
 Selama masa uji bersama Sekjen, data (termasuk SK terbit & arsip terkunci) boleh dihapus permanen dan ada tombol *Kosongkan data*. **Matikan mode uji coba di Pengaturan sebelum dipakai resmi**, lalu hapus data contoh.
