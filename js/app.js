@@ -29,7 +29,7 @@ const App = {
   /** Animasi pembuka logo RQ (sekali per sesi). Logo lalu "terbang" ke tempatnya di halaman login. */
   intro() {
     let sudah = false; try { sudah = !!sessionStorage.getItem('rq-intro'); sessionStorage.setItem('rq-intro', '1'); } catch (e) { }
-    if (sudah || matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
+    if (sudah || gerakKurang()) return null;
     const el = document.createElement('div');
     el.className = 'intro'; el.setAttribute('aria-hidden', 'true');
     el.innerHTML = `<div class="in-latar"></div><span class="in-mandala"></span><span class="in-cahaya"></span>
@@ -83,7 +83,7 @@ const App = {
       </section>
       <section class="masuk-panel"><div class="masuk-kartu" id="mkartu"></div>
         <figure class="masuk-ayat"><p class="ar" lang="ar" dir="rtl">${a.ar}</p><figcaption>“${esc(a.id)}”<span>${a.ref}</span></figcaption></figure>
-        <p class="masuk-catatan">${ikon('kunci', 'kecil')} Halaman khusus Sekretaris Jenderal. Data pribadi SDM hanya dimuat setelah masuk.</p></section>
+        <p class="masuk-catatan">${ikon('kunci', 'kecil')} Khusus Sekretariat Jenderal Dayah Ruhul Qur'ani. Data pribadi SDM hanya dimuat setelah masuk.</p></section>
     </main>`;
     this.formLogin(mode, h);
   },
@@ -93,7 +93,7 @@ const App = {
     const kelasPesan = s => (s === 'ditolak' || s === 'galat') ? 'bahaya' : 'info';
     const pesan = h.pesan ? `<div class="m-pesan ${kelasPesan(h.status)}" role="alert">${esc(h.pesan)}</div>` : '';
     const judul = {
-      sandi: ["Assalamu'alaikum", 'Masuk Sekjen', 'Gunakan akun yang terdaftar untuk Sekretaris Jenderal.'],
+      sandi: ["Assalamu'alaikum", 'Masuk SIM-SDM', 'Gunakan akun yang terdaftar: Sekretaris Jenderal atau petugas sekretariat.'],
       tautan: ['Tanpa kata sandi', 'Masuk lewat email', 'Tautan masuk sekali pakai dikirim ke email akun Sekjen.'],
       lupa: ['Lupa kata sandi', 'Atur ulang', 'Masukkan email akun. Tautan untuk membuat kata sandi baru akan dikirim.'],
       baru: ['Hampir selesai', 'Kata sandi baru', 'Buat kata sandi baru minimal 8 karakter untuk akun ini.']
@@ -187,7 +187,7 @@ const App = {
             <button class="sk-tema" data-act="gantiTema" aria-label="Ganti mode terang atau gelap" title="Mode terang / gelap"><span class="ik-t">${ikon('bulan')}</span><span class="ik-g">${ikon('matahari')}</span></button>
             <button class="sk-keluar" data-act="keluarAkun" aria-label="Keluar" title="Keluar">${ikon('keluar')}</button></div>
         </div></aside>
-      <div class="utama">${Store.mode === 'contoh' ? `<div class="pita">Mode pengembangan lokal (tidak tampil di web resmi).</div>` : ''}${modeUji() ? `<a class="pita-uji" href="#/pengaturan"><b>Mode uji coba</b> · data boleh dihapus · matikan di Pengaturan sebelum dipakai resmi</a>` : ''}
+      <div class="utama">${Store.mode === 'contoh' ? `<div class="pita">Mode pengembangan lokal (tidak tampil di web resmi).</div>` : ''}${modeUji() ? `<a class="pita-uji" href="#/pengaturan"><b>Mode uji coba</b> · data boleh dihapus<span class="pu-ekor"> · matikan di Pengaturan sebelum dipakai resmi</span></a>` : ''}
         <i class="jalur" aria-hidden="true"></i><main id="isi" tabindex="-1"></main></div>
       <nav class="bnav"><svg class="bn-gel" aria-hidden="true"><defs><linearGradient id="gelGaris" x1="0" x2="1"><stop offset="0" stop-color="#D9B86A" stop-opacity="0"/><stop offset=".08" stop-color="#E8C979"/><stop offset=".92" stop-color="#E8C979"/><stop offset="1" stop-color="#D9B86A" stop-opacity="0"/></linearGradient><linearGradient id="gelIsi" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#E8C979" stop-opacity=".26"/><stop offset="1" stop-color="#E8C979" stop-opacity="0"/></linearGradient></defs><path class="gel-isi" fill="url(#gelIsi)"/><path class="gel-garis" fill="none" stroke="url(#gelGaris)"/></svg>${BAWAH.map(([k, t]) => `<a class="bn" href="#/${k}" data-nav="${k}"><span class="bn-ik">${ikon(k)}</span><span>${t}</span></a>`).join('')}<button class="bn" data-act="menuLain" data-nav="lainnya"><span class="bn-ik">${ikon('lainnya')}</span><span>Lainnya</span></button></nav>`;
   },
@@ -222,7 +222,7 @@ const App = {
   /** isi halaman muncul berjenjang (kartu demi kartu), angka menghitung naik */
   animasiMasuk(isi) {
     isi.classList.remove('masuk');
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (gerakKurang()) return;
     const SEL = '.hero,.sapa,.kartu,.stat,.banner,.tabs,.saring,.hal-kaki,.sdm-grid>*,.sk-grid>*,.sdm-gol>*,.skv-kop,.langkah,.pratinjau,.lpp-grid>*,.tkgrid>*,.lap-grid>*,.angka5>*';
     const semua = [...isi.querySelectorAll(SEL)];
     const daun = semua.filter(e => e.matches('.hero,.sapa') || !semua.some(x => x !== e && e.contains(x)));
@@ -316,7 +316,7 @@ Aksi.gantiTema = el => {
   };
   const html = document.documentElement;
   const sebelum = html.getAttribute('data-tema');
-  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (!document.startViewTransition || gerakKurang()) {
     html.classList.add('ganti-tema'); ubah(); setTimeout(() => html.classList.remove('ganti-tema'), 450); return;
   }
   const r = el.getBoundingClientRect();
@@ -333,6 +333,7 @@ Aksi.gantiTema = el => {
 
 document.addEventListener('click', e => {
   const g = e.target.closest('.ayat-ganti'); if (g) return Aksi.ayatBerikut(g);
+  const ha = e.target.closest('.hero-ayat'); if (ha && innerWidth < 700) { ha.classList.toggle('buka'); return; }
   const el = e.target.closest('[data-act]'); if (!el) return;
   const f = Aksi[el.dataset.act]; if (!f) return console.warn('aksi?', el.dataset.act);
   e.preventDefault();
@@ -400,7 +401,7 @@ const Gelombang = {
     const a = nav.querySelector('.bn[aria-current]') || nav.querySelector('.bn');
     const tuju = a.offsetLeft + a.offsetWidth / 2;
     cancelAnimationFrame(this._raf);
-    if (this.x == null || instan || matchMedia('(prefers-reduced-motion: reduce)').matches) { this.x = tuju; return this.gambar(tuju); }
+    if (this.x == null || instan || gerakKurang()) { this.x = tuju; return this.gambar(tuju); }
     const dari = this.x, t0 = performance.now(), lama = 620;
     const jalan = now => {
       const p = Math.min(1, (now - t0) / lama), e = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;

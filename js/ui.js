@@ -1,3 +1,6 @@
+/** true bila pengguna memilih "Kurangi animasi" atau perangkat meminta gerak minimal */
+const gerakKurang = () => { try { if (localStorage.getItem('rq-tenang') === '1') return true; } catch (e) { } return matchMedia('(prefers-reduced-motion: reduce)').matches; };
+try { if (localStorage.getItem('rq-tenang') === '1') document.documentElement.classList.add('tenang'); } catch (e) { }
 /* Komponen tampilan bersama. */
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -177,6 +180,11 @@ const UI = {
   },
   namaLink(id) { const s = Hitung.sdm(id); return s ? `<a class="nmlink" href="#/profil/${s.id}">${esc(s.nama)}</a>` : '–'; },
   pil(t, k = '') { return `<span class="pil ${k}">${esc(t)}</span>`; },
+  /** Kartu "Kurangi animasi" di Pengaturan → Tampilan */
+  tombolTenang() {
+    const on = (() => { try { return localStorage.getItem('rq-tenang') === '1'; } catch (e) { return false; } })();
+    return `<button class="btn sek kecil" data-act="alihTenang" aria-pressed="${on}">${on ? '✓ ' : ''}Kurangi animasi</button>`;
+  },
   /** Pemilih semester (direktori): pemetaan & JP disimpan per semester. */
   pilihSem(tambahan = '') {
     const kini = Hitung.semester().key, k = Hitung.semLihat;

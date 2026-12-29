@@ -47,7 +47,7 @@ function ringkasan() {
   const siap = nonMusim.filter(s => kes[s.id].skor >= 5);
   const pari = aktif.filter(s => M[s.id].tingkat === 'A');
   const pari2 = pari.filter(s => !M[s.id].tanpaJP), prat = aktif.filter(s => M[s.id].tingkat === 'E' && !M[s.id].tanpaJP);
-  const top = aktif.filter(s => !M[s.id].tanpaJP).sort((a, b) => M[b.id].total - M[a.id].total).slice(0, 7);
+  const top = aktif.filter(s => !M[s.id].tanpaJP).sort((a, b) => M[b.id].total - M[a.id].total).slice(0, 10);
   const maks = Math.max(...top.map(s => M[s.id].total), 1);
   const kandidat = nonMusim.filter(s => kes[s.id].skor >= 4).sort((a, b) => kes[b.id].skor - kes[a.id].skor || M[b.id].total - M[a.id].total).slice(0, 6);
   const tren = aktif.map(s => ({ s, t: Hitung.tren(s.id) }));

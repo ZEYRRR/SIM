@@ -21,6 +21,10 @@ Hal.laporan = () => {
   return { judul: 'Laporan', html };
 };
 Aksi.unduhKinerja = () => Cetak.rekapKinerja(+$('#lapRentang').value, $('#lapMode').value);
+Aksi.alihTenang = () => {
+  let on = false; try { on = localStorage.getItem('rq-tenang') !== '1'; localStorage.setItem('rq-tenang', on ? '1' : '0'); } catch (e) { }
+  document.documentElement.classList.toggle('tenang', on); UI.toast(on ? 'Animasi dikurangi di perangkat ini' : 'Animasi kembali normal'); App.segarkan();
+};
 Aksi.lapProfil = () => Cetak.riwayat($('#lapSDM').value, true);
 Aksi.lapRiwayat = () => Cetak.riwayat($('#lapSDM').value);
 Aksi.cetakDaftarUsulan = () => Cetak.daftarUsulan();
@@ -63,7 +67,7 @@ Hal.pengaturan = () => {
     <div class="tpl">${Object.entries(TEMPLATE).map(([k, t]) => `<div><b>${t.nama}</b><span><button class="lnk" data-act="unduhTemplate" data-jenis="${k}">Template</button> · <button class="lnk" data-act="imporExcel" data-jenis="${k}">Impor</button></span></div>`).join('')}</div></section>
   </div>
   <section class="kartu"><div class="kartu-h"><h2>Tampilan</h2>${Pasang.terpasang ? '<span class="pil ok">Terpasang sebagai aplikasi</span>' : `<button class="btn kecil emas" data-act="pasangApp">${ikon('unduh', 'kecil')} Pasang aplikasi</button>`}</div>
-    <div class="aksi-baris" style="margin:0 0 10px"><button class="btn sek kecil" data-act="mulaiTur">${ikon('bintang', 'kecil')} Tur aplikasi</button><span class="small muted">Pengenalan singkat bagian-bagian aplikasi (±1 menit).</span></div>
+    <div class="aksi-baris" style="margin:0 0 10px"><button class="btn sek kecil" data-act="mulaiTur">${ikon('bintang', 'kecil')} Tur aplikasi</button>${UI.tombolTenang()}<span class="small muted">Tur: pengenalan singkat (±1 menit). Kurangi animasi: tampilan lebih tenang untuk kerja harian.</span></div>
     <p class="small muted">Pilih mode tampilan untuk perangkat ini. <b>Otomatis</b> mengikuti pengaturan terang/gelap HP atau tablet.</p>
     <div class="tema-pilih">${[['', 'Otomatis', 'lainnya'], ['terang', 'Terang', 'matahari'], ['gelap', 'Gelap', 'bulan']].map(([v, t, i]) => `<button class="tp-b" data-act="gantiTema" data-tema="${v}" data-tema-pilih aria-pressed="${Tema.pilihan() === v}"><span class="tp-pra tp-${v || 'auto'}"><i></i><i></i><i></i></span><span>${ikon(i, 'kecil')} ${t}</span></button>`).join('')}</div></section>
   <section class="kartu" id="kartuAkses" data-sekjen><div class="kartu-h"><h2>Akun & akses web</h2>${Store.mode === 'cloud' ? `<button class="btn kecil emas" data-act="tambahAkses">${ikon('plus', 'kecil')} Tambah akun</button>` : ''}</div>

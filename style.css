@@ -1639,3 +1639,19 @@ a.bg-o:hover{background:var(--kartu2)}
 .sem-pilih svg{width:18px;height:18px;color:var(--emas)}
 .sem-pilih select{flex:1;min-width:0;max-width:100%;font-weight:600}
 [data-tema=gelap] .sem-pilih{color:var(--ink)}
+
+/* ---- Penyempurnaan desain v4 ---- */
+/* Kurangi animasi (Pengaturan → Tampilan) */
+html.tenang *,html.tenang *::before,html.tenang *::after{animation-duration:.001ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.001ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
+/* HP: ayat di kepala halaman diringkas (1 baris Arab + 1 baris terjemahan), ketuk untuk membaca lengkap */
+@media (max-width:699px){
+  .hero-ayat{cursor:pointer;margin-top:12px}
+  .hero-ayat:not(.buka){display:block;padding:8px 44px 8px 14px;overflow:hidden;max-width:100%}
+  .hero-ayat:not(.buka) .ha-bintang{display:none}
+  .hero-ayat:not(.buka) .ha-ar{display:block;min-width:0;max-width:100%;font-size:18px;line-height:1.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
+  .hero-ayat:not(.buka) .ha-tr{display:block;min-width:0;padding-right:0}
+  .hero-ayat:not(.buka) .ha-tr span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px}
+  .hero-ayat:not(.buka) .ha-tr cite{display:none}
+  .hero-ayat .ayat-ganti{bottom:auto;top:50%;transform:translateY(-50%);right:7px;width:30px;height:30px}
+  .pu-ekor{display:none}
+}
