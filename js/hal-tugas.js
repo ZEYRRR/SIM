@@ -18,6 +18,7 @@ function pemKosong() {
     ${dari ? `<button class="btn kecil emas" data-act="salinPemetaan" data-dari="${dari}">Salin dari ${Hitung.semKey(dari).pendek}</button>` : ''}</div>`;
 }
 Aksi.gantiSem = el => { Hitung.semLihat = el.value; App.segarkan(); };
+Aksi.semGeser = el => { if (el.dataset.ke) { Hitung.semLihat = el.dataset.ke; App.segarkan(); } };
 Aksi.semKini = () => { Hitung.semLihat = null; App.segarkan(); };
 Aksi.salinPemetaan = async el => {
   const dari = el.dataset.dari, ke = Hitung.semLihat, nDari = Hitung.semKey(dari).nama, nKe = Hitung.semKey(ke).nama;

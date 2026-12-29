@@ -186,11 +186,25 @@ const UI = {
     return `<button class="btn sek kecil" data-act="alihTenang" aria-pressed="${on}">${on ? '✓ ' : ''}Kurangi animasi</button>`;
   },
   /** Pemilih semester (direktori): pemetaan & JP disimpan per semester. */
+  /** bilah muat tipis di atas layar (dipanggil berpasangan true/false) */
+  muat(on) {
+    this._nMuat = Math.max(0, (this._nMuat || 0) + (on ? 1 : -1));
+    let b = document.getElementById('muat-bar');
+    if (!b) { b = document.createElement('div'); b.id = 'muat-bar'; b.setAttribute('aria-hidden', 'true'); document.body.appendChild(b); }
+    b.classList.toggle('on', this._nMuat > 0);
+  },
+  /** Pemilih semester (direktori): ‹ [daftar] › + status */
   pilihSem(tambahan = '') {
-    const kini = Hitung.semester().key, k = Hitung.semLihat;
-    return `<div class="sem-bar"><label class="sem-pilih">${ikon('kalender', 'kecil')}<span>Semester</span>
-      <select data-ubah="gantiSem" aria-label="Pilih semester">${Hitung.semesterTersedia().map(x => `<option value="${x}" ${x === k ? 'selected' : ''}>${Hitung.semKey(x).nama}${x === kini ? ' · berjalan' : x > kini ? ' · berikutnya' : ''}${Hitung.adaPem(x) ? '' : Hitung.arsip(x) ? ' (arsip)' : ' (kosong)'}</option>`).join('')}</select></label>
-      ${k !== kini ? `<span class="pil peringatan">Melihat ${Hitung.semKey(k).nama}</span><button class="lnk" data-act="semKini">Kembali ke semester berjalan</button>` : '<span class="small muted">Semester berjalan</span>'}${tambahan}</div>`;
+    const kini = Hitung.semester().key, k = Hitung.semLihat, daftar = Hitung.semesterTersedia(), i = daftar.indexOf(k);
+    const geser = (arah, j, lbl) => { const ke = daftar[j];
+      return `<button class="sem-geser" data-act="semGeser" data-ke="${ke || ''}" ${ke ? '' : 'disabled'} aria-label="${lbl}" title="${ke ? lbl + ': ' + Hitung.semKey(ke).nama : lbl}">${arah}</button>`; };
+    const opsi = daftar.map(x => `<option value="${x}" ${x === k ? 'selected' : ''}>${Hitung.semKey(x).nama}${x === kini ? ' · berjalan' : x > kini ? ' · berikutnya' : ''}${Hitung.adaPem(x) ? '' : Hitung.arsip(x) ? ' (arsip)' : ' (kosong)'}</option>`).join('');
+    const status = k === kini ? '<span class="pil ok">● Berjalan</span>'
+      : `<span class="pil peringatan">${k > kini ? 'Semester berikutnya' : 'Semester lalu'}</span><button class="btn sek kecil" data-act="semKini">↺ Kembali ke semester berjalan</button>`;
+    return `<div class="sem-bar"><span class="sem-ik" aria-hidden="true">${ikon('kalender')}</span>
+      <div class="sem-isi"><small class="sem-lbl">Semester / tahun ajaran</small>
+        <div class="sem-pilih">${geser('‹', i + 1, 'Semester sebelumnya')}<select data-ubah="gantiSem" aria-label="Pilih semester">${opsi}</select>${geser('›', i - 1, 'Semester berikutnya')}</div></div>
+      <div class="sem-status">${status}${tambahan}</div></div>`;
   },
   /** Tanda kecil "Terakhir diubah oleh … · waktu" (diisi otomatis oleh basis data). */
   jejakUbah(o) {

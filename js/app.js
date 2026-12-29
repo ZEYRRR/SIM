@@ -18,7 +18,7 @@ const BAWAH = [['dashboard', 'Dashboard'], ['sdm', 'SDM'], ['sk', 'SK'], ['lpp',
 const App = {
   async mulai() {
     const intro = this.intro();
-    if (!intro) $('#app').innerHTML = `<div class="memuat"><img src="assets/logo-gold-sm.png" alt=""><p>Memuat SIM-SDM…</p></div>`;
+    if (!intro) $('#app').innerHTML = `<div class="memuat" role="status"><div class="mm-logo"><i class="mm-cincin" aria-hidden="true"></i><img src="assets/logo-gold-sm.png" alt=""></div><p class="mm-teks">Memuat SIM-SDM<span class="mm-titik" aria-hidden="true"><i></i><i></i><i></i></span></p><div class="mm-bilah" aria-hidden="true"><i></i></div><small>Dayah Ruhul Qur'ani Meulaboh</small></div>`;
     let h;
     try { h = await Store.init(); } catch (e) { h = { status: 'galat', pesan: e.message || String(e) }; }
     if (intro) await intro.siap;
@@ -338,7 +338,13 @@ document.addEventListener('click', e => {
   const f = Aksi[el.dataset.act]; if (!f) return console.warn('aksi?', el.dataset.act);
   e.preventDefault();
   if (Store.petugas && SEKJEN_SAJA.includes(el.dataset.act)) return UI.toast('Hanya Sekjen yang dapat melakukan ini', 'peringatan');
-  Promise.resolve(f(el, e)).catch(err => { console.error(err); UI.toast(err.message || String(err), 'bahaya'); });
+  const r = f(el, e);
+  if (r && typeof r.then === 'function') {
+    // tombol yang memicu proses lama menampilkan pemutar + bilah muat di atas layar
+    const t = setTimeout(() => { el.classList.add('sibuk'); el.setAttribute('aria-busy', 'true'); UI.muat(true); }, 180);
+    r.catch(err => { console.error(err); UI.toast(err.message || String(err), 'bahaya'); })
+      .finally(() => { clearTimeout(t); el.classList.remove('sibuk'); el.removeAttribute('aria-busy'); UI.muat(false); });
+  }
 });
 document.addEventListener('change', e => {
   const el = e.target.closest('[data-ubah]'); if (!el) return;
