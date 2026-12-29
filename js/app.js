@@ -195,6 +195,8 @@ const App = {
     if (!Store.siap) return;
     const [nama = 'dashboard', ...param] = location.hash.replace(/^#\/?/, '').split('/');
     const fn = Hal[nama] || Hal.dashboard;
+    const pakaiSem = nama === 'pemetaan' || nama === 'laporan' || (nama === 'dashboard' && param[0] === 'peta');
+    if (!pakaiSem && Hitung._semLihat) Hitung.semLihat = null;
     Hitung.reset();
     this.halKini = nama === 'dashboard' ? (param[0] || 'ringkasan') : nama;
     let h;

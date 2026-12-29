@@ -151,7 +151,7 @@ Aksi.skTerbit = async el => {
   let kg = D.kegiatan.find(g => g.id === k.kegiatan_id);
   if (!kg) kg = await Store.put('kegiatan', { nama: k.nama, tanggal: k.tgl_acara, tempat: '', ket: 'Dibuat dari SK ' + nomor });
   await Store.put('kegiatan', { ...kg, sk_id: k.id, tanggal: kg.tanggal || k.tgl_acara });
-  await Store.put('sk', { ...k, status: 'terbit', nomor, kegiatan_id: kg.id, terbit_pada: new Date().toISOString() });
+  await Store.put('sk', { ...k, status: 'terbit', nomor, nomor_v: 2, kegiatan_id: kg.id, terbit_pada: new Date().toISOString() });
   await Store.log('Terbitkan SK', `${nomor} ${k.nama}`);
   UI.toast('SK terbit · ' + nomor); location.hash = '#/sk/lihat/' + k.id;
 };

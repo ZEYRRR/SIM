@@ -185,6 +185,7 @@ const Store = {
     if (kol === 'meta') throw new Error('pakai putMeta');
     if (!obj.id) obj.id = uid(kol.slice(0, 2) + '_');
     obj.diubah = new Date().toISOString(); obj.diubah_oleh = this.namaSaya;
+    if (PEM_KOL.includes(kol) && !obj.sem) obj.sem = Hitung.semLihat;
     const arr = D[kol]; const i = arr.findIndex(x => x.id === obj.id);
     const lama = i >= 0 ? arr[i] : null;
     if (i >= 0) arr[i] = obj; else arr.push(obj);
@@ -194,6 +195,7 @@ const Store = {
   },
   async putMany(kol, list) {
     list.forEach(o => { if (!o.id) o.id = uid(kol.slice(0, 2) + '_'); o.diubah = new Date().toISOString(); o.diubah_oleh = this.namaSaya;
+      if (PEM_KOL.includes(kol) && !o.sem) o.sem = Hitung.semLihat;
       const i = D[kol].findIndex(x => x.id === o.id); if (i >= 0) D[kol][i] = o; else D[kol].push(o); });
     for (let i = 0; i < list.length; i += 400)
       await this._tulis(list.slice(i, i + 400).map(o => ({ koleksi: kol, id: o.id, data: o })));

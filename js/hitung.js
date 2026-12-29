@@ -11,6 +11,8 @@ const GOLONGAN = {
 };
 const STATUS_SDM = ['Tetap', 'Tidak Tetap', 'Musiman'];
 const TINGKAT = ['E', 'D', 'C', 'B', 'A']; // predikat mandat, dari terendah ke tertinggi
+const PEM_KOL = ['roster', 'halaqah', 'cabang', 'musyrif', 'bu']; // pemetaan tugas yang disimpan per semester
+const SEM_AWAL = '2026-1'; // data pemetaan lama (tanpa kolom sem) dianggap milik Ganjil 2026/2027
 const KET_PREDIKAT = { A: 'Sangat tinggi', B: 'Tinggi', C: 'Sedang', D: 'Cukup', E: 'Rendah' };
 const PREDIKAT_LAMA = { Pratama: 'E', Madya: 'D', Utama: 'B', Paripurna: 'A' }; // istilah lama -> predikat baru
 /* Peta Mandat dihitung dalam JP (jam pelajaran) per bulan, dari tiga sumber mengajar. */
@@ -89,6 +91,24 @@ const Hitung = {
   },
   tahunAjaran(d) { return this.semester(d).ta; },
 
+  /* ---------- pemetaan per semester ----------
+     Roster, halaqah, cabang LPP, pengasuhan, dan badan usaha disimpan per semester (kolom "sem", mis. "2026-1").
+     Data lama tanpa "sem" dianggap milik SEM_AWAL. semLihat = semester yang sedang dilihat (bawaan: semester berjalan). */
+  _semLihat: null,
+  get semLihat() { return this._semLihat || this.semester().key; },
+  set semLihat(k) { this._semLihat = k && k !== this.semester().key ? k : null; this.reset(); },
+  pem(kol, key = this.semLihat) { return (D[kol] || []).filter(x => (x.sem || SEM_AWAL) === key); },
+  adaPem(key) { return PEM_KOL.some(k => this.pem(k, key).length); },
+  /** semester yang bisa dipilih: dari data paling awal sampai semester berikutnya */
+  semesterTersedia() {
+    const kini = this.semester().key, ada = new Set([kini, SEM_AWAL]);
+    PEM_KOL.forEach(k => D[k].forEach(x => ada.add(x.sem || SEM_AWAL)));
+    D.arsip.forEach(a => /^\d{4}-[12]$/.test(a.id) && ada.add(a.id));
+    const urut = [...ada].sort(); const awal = urut[0];
+    const [t, s] = kini.split('-').map(Number), depan = s === 1 ? `${t}-2` : `${t + 1}-1`;
+    return this.daftarSemester(this.semKey(awal).mulai, depan).reverse();
+  },
+
   /* ---------- akses data ---------- */
   sdm(id) { return D.sdm.find(s => s.id === id); },
   aktif() { return D.sdm.filter(s => s.aktif !== false); },
@@ -144,41 +164,41 @@ const Hitung = {
 
   /* ---------- mandat sekarang (JP per bulan) ---------- */
   /** baris JP: madrasah (1 sel roster = 1 JP/pekan), halaqah tahfidz, cabang LPP. Visit asrama tidak dihitung. */
-  jadwal(id) {
+  jadwal(id, key = this.semLihat) {
     const J = this.A.jp, rows = [];
     const perUnit = {};
-    D.roster.filter(r => r.guru === id).forEach(r => { const k = r.unit || 'MA'; (perUnit[k] = perUnit[k] || { n: 0, mapel: new Set() }).n++; perUnit[k].mapel.add(r.mapel); });
+    this.pem('roster', key).filter(r => r.guru === id).forEach(r => { const k = r.unit || 'MA'; (perUnit[k] = perUnit[k] || { n: 0, mapel: new Set() }).n++; perUnit[k].mapel.add(r.mapel); });
     Object.entries(perUnit).forEach(([u, v]) => rows.push({ kat: 'madrasah', tugas: `Mengajar ${u === 'MTS' ? 'MTs' : u}`, ket: `${v.n} JP/pekan · ${[...v.mapel].join(', ')}`, jp: v.n * 4 }));
-    D.halaqah.filter(h => h.pembina === id).forEach(h => { const n = +h.sesi_pekan || 0;
+    this.pem('halaqah', key).filter(h => h.pembina === id).forEach(h => { const n = +h.sesi_pekan || 0;
       rows.push({ kat: 'tahfiz', tugas: `Halaqah ${h.nama}`, ket: `${n} kali masuk/pekan × ${J.tahfiz} JP`, jp: n * J.tahfiz * 4 }); });
-    D.cabang.filter(c => (c.pembina || []).includes(id)).forEach(c => { const n = +c.pertemuan_pekan || 0;
+    this.pem('cabang', key).filter(c => (c.pembina || []).includes(id)).forEach(c => { const n = +c.pertemuan_pekan || 0;
       rows.push({ kat: 'lpp', tugas: `LPP ${c.nama}`, ket: `${n} kali masuk/pekan × ${J.lpp} JP`, jp: n * J.lpp * 4 }); });
     return rows;
   },
   /** amanah yang sedang dipegang (tidak dihitung ke JP, hanya ditampilkan) */
-  amanahAktif(id) {
+  amanahAktif(id, key = this.semLihat) {
     const out = [];
     D.unit.filter(u => u.kepala === id).forEach(u => out.push('Kepala ' + u.nama));
     this.tugasAktif(id).forEach(t => out.push(t.nama));
-    D.musyrif.filter(m => m.sdm === id).forEach(m => out.push((m.peran === 'koordinator' ? 'Koordinator asrama ' : 'Musyrif asrama ') + m.asrama));
-    D.bu.forEach(b => { if (b.pj === id) out.push('PJ ' + b.nama); else if ((b.anggota || []).includes(id)) out.push('Petugas ' + b.nama); });
+    this.pem('musyrif', key).filter(m => m.sdm === id).forEach(m => out.push((m.peran === 'koordinator' ? 'Koordinator asrama ' : 'Musyrif asrama ') + m.asrama));
+    this.pem('bu', key).forEach(b => { if (b.pj === id) out.push('PJ ' + b.nama); else if ((b.anggota || []).includes(id)) out.push('Petugas ' + b.nama); });
     this.piketAktif(id).forEach(p => out.push(`Guru piket ${p.unit || ''} (${(p.hari || []).join(', ')})`.replace('  ', ' ')));
     return out;
   },
-  mandat(id) {
-    const rows = this.jadwal(id);
+  mandat(id, key = this.semLihat) {
+    const rows = this.jadwal(id, key);
     const per = {}; Object.keys(KAT).forEach(k => per[k] = 0);
     rows.forEach(r => per[r.kat] += r.jp);
     const jpBulan = Object.values(per).reduce((a, b) => a + b, 0);
     const tanpaJP = jpBulan === 0;
     return { rows, per, total: jpBulan, jpBulan, tanpaJP, jamKerjaTetap: tanpaJP, tingkat: this.tingkat(jpBulan),
-      jamBulan: jpBulan * this.A.jp.menit / 60, amanah: this.amanahAktif(id) };
+      jamBulan: jpBulan * this.A.jp.menit / 60, amanah: this.amanahAktif(id, key), sem: key };
   },
   tingkat(n) { const b = this.A.batas_jp; return n >= b.a ? 'A' : n >= b.b ? 'B' : n >= b.c ? 'C' : n >= b.d ? 'D' : 'E'; },
   /** rentang JP/bulan untuk satu predikat, mis. "48–72" */
   rentang(t) { const b = this.A.batas_jp; return { A: `≥ ${b.a}`, B: `${b.b}–${b.a}`, C: `${b.c}–${b.b}`, D: `${b.d}–${b.c}`, E: `< ${b.d}` }[t] || ''; },
   /** keaktifan kepanitiaan dalam satu semester: ketua 20, koordinator/sekretaris/bendahara/PJ 15, anggota 10 */
-  panitiaPoin(id, key = this.semester().key) {
+  panitiaPoin(id, key = this.semLihat) {
     const sm = this.semKey(key), P = this.A.poin;
     const list = this.panitiaSDM(id).filter(p => !p.batal && p.tanggal >= sm.mulai && p.tanggal <= sm.selesai)
       .map(p => ({ ...p, poin: +P[p.peran] || 0 }));
@@ -188,19 +208,23 @@ const Hitung = {
   /** teks singkat untuk profil: "2 kali" atau nama agendanya bila baru sekali */
   teksPanitia(pp) { return pp.n === 0 ? 'Belum terlibat' : pp.n === 1 ? `${pp.list[0].jabatan} · ${pp.list[0].nama}` : `${pp.n} kali terlibat`; },
   _cache: null,
-  semuaMandat() {
-    if (this._cache) return this._cache;
-    const m = {}; this.aktif().forEach(s => m[s.id] = this.mandat(s.id));
-    return (this._cache = m);
+  semuaMandat(key = this.semLihat) {
+    this._cache = this._cache || {};
+    if (this._cache[key]) return this._cache[key];
+    const m = {}; this.aktif().forEach(s => m[s.id] = this.mandat(s.id, key));
+    return (this._cache[key] = m);
   },
   reset() { this._cache = null; },
 
   /* ---------- riwayat per semester ---------- */
   arsip(key) { return D.arsip.find(a => a.id === key); },
+  /** JP/bulan satu SDM pada satu semester: arsip terkunci → dihitung dari pemetaan semester itu → arsip lama. */
   nilaiSemester(id, key) {
-    const kini = this.semester().key;
-    if (key === kini) { const m = this.semuaMandat()[id] || this.mandat(id); return { total: m.total, jp: m.jpBulan * 6, tingkat: m.tingkat, dariArsip: false }; }
     const a = this.arsip(key); const r = a && a.data && a.data[id];
+    if (!(a && a.terkunci && r) && (this.adaPem(key) || key === this.semester().key)) {
+      const m = (this.semuaMandat(key)[id]) || this.mandat(id, key);
+      return { total: m.total, jp: m.jpBulan * 6, tingkat: m.tingkat, dariArsip: false };
+    }
     if (!r) return null;
     // arsip baru menyimpan JP/bulan (skala 'jp'); arsip lama: JP semester ÷ 6
     const total = r.skala === 'jp' ? +r.total : r.jp != null ? +r.jp / 6 : +r.total || 0;
@@ -217,7 +241,7 @@ const Hitung = {
     return { pimpinan: list.filter(p => p.pimpinan).length, anggota: list.filter(p => !p.pimpinan).length, n: list.length };
   },
   tren(id) {
-    const kini = this.semester().key; const v0 = this.nilaiSemester(id, kini);
+    const kini = this.semLihat; const v0 = this.nilaiSemester(id, kini);
     const p = [1, 2].map(i => this.nilaiSemester(id, this.semSebelum(kini, i))).filter(Boolean);
     if (!v0 || !p.length) return { arah: 'baru', persen: 0 };
     const rata = p.reduce((a, b) => a + b.total, 0) / p.length;
@@ -236,8 +260,8 @@ const Hitung = {
     const list = [];
     D.tugas.filter(t => t.sdm === id).forEach(t => list.push(t.nama));
     D.unit.filter(u => u.kepala === id).forEach(u => list.push('Kepala ' + u.nama));
-    D.musyrif.filter(m => m.sdm === id && m.peran === 'koordinator').forEach(m => list.push('Koordinator asrama ' + m.asrama));
-    D.bu.filter(b => b.pj === id).forEach(b => list.push('PJ ' + b.nama));
+    D.musyrif.filter(m => m.sdm === id && m.peran === 'koordinator').forEach(m => list.includes('Koordinator asrama ' + m.asrama) || list.push('Koordinator asrama ' + m.asrama));
+    D.bu.filter(b => b.pj === id).forEach(b => list.includes('PJ ' + b.nama) || list.push('PJ ' + b.nama));
     D.riwayat.filter(r => r.sdm === id && r.jenis === 'jabatan').forEach(r => list.push(r.jabatan || r.kegiatan));
     this.panitiaSDM(id).filter(p => !p.batal && p.pimpinan).forEach(p => list.push(`${p.jabatan} ${p.nama}`));
     return list;
@@ -276,7 +300,7 @@ const Hitung = {
     const berjuara = baru.filter(l => /^Juara/.test(l.hasil));
     const tertinggi = lomba.filter(l => /^Juara/.test(l.hasil)).map(l => TINGKAT_LOMBA.indexOf(l.tingkat)).sort((a, b) => b - a)[0];
     return {
-      cabang: D.cabang.filter(c => (c.pembina || []).includes(id)), lomba, j1: juara(1), j2: juara(2), j3: juara(3),
+      cabang: this.pem('cabang').filter(c => (c.pembina || []).includes(id)), lomba, j1: juara(1), j2: juara(2), j3: juara(3),
       ikut12: baru.length, santri: baru.reduce((a, l) => a + (+l.jml_santri || 0), 0),
       persen: baru.length ? bulat(berjuara.length / baru.length * 100) : 0,
       tertinggi: tertinggi >= 0 ? TINGKAT_LOMBA[tertinggi] : '–',
@@ -286,10 +310,16 @@ const Hitung = {
   },
 
   /* ---------- nomor surat ---------- */
+  /** Nomor SK: 01.NNN.YTM-RQ/BB/TTTT — "01" tetap, NNN nomor urut (mulai lagi tiap tahun), BB bulan & TTTT tahun penetapan. */
+  urutSK(k) {
+    const n = String(k.nomor || ''), a = n.match(/^01\.(\d+)\.YTM/);
+    // nomor format lama (NN.123.YTM-RQ) tidak ikut dihitung; nomor format baru ditandai nomor_v 2 saat terbit
+    return a && (k.nomor_v === 2 || a[1] !== '123') ? +a[1] : 0;
+  },
   nomorSK(tanggal) {
     const d = tgl(tanggal) || hariIni(); const th = d.getFullYear();
-    const urut = Math.max(0, ...D.sk.filter(k => k.nomor && k.status !== 'draf' && String(k.nomor).endsWith('/' + th)).map(k => parseInt(k.nomor, 10) || 0)) + 1;
-    return `${String(urut).padStart(2, '0')}.123.YTM-RQ/${String(d.getMonth() + 1).padStart(2, '0')}/${th}`;
+    const urut = Math.max(0, ...D.sk.filter(k => k.nomor && k.status !== 'draf' && String(k.nomor).endsWith('/' + th)).map(k => this.urutSK(k))) + 1;
+    return `01.${String(urut).padStart(3, '0')}.YTM-RQ/${String(d.getMonth() + 1).padStart(2, '0')}/${th}`;
   },
   nomorUsulan(tanggal) {
     const d = tgl(tanggal) || hariIni(); const th = d.getFullYear();
@@ -334,7 +364,8 @@ const Hitung = {
 
   /* ---------- pengingat ---------- */
   pengingat() {
-    const out = [], now = hariIni();
+    const out = [], now = hariIni(), kini = this.semester();
+    if (!this.adaPem(kini.key)) out.unshift({ jenis: 'tugas', t: `Pemetaan tugas ${kini.nama} belum diisi: JP semester ini masih 0`, go: '#/pemetaan' });
     D.kegiatan.forEach(k => { const d = (tgl(k.tanggal) - now) / 864e5;
       if (d >= 0 && d <= 7) out.push({ jenis: 'kegiatan', t: `${k.nama}: ${d === 0 ? 'hari ini' : d === 1 ? 'besok (H-1)' : 'H-' + d}`, go: '#/kalender' }); });
     D.tugas.forEach(t => { if (this.statusTugas(t).k === 'segera') { const s = this.sdm(t.sdm); if (s && s.aktif !== false) out.push({ jenis: 'tugas', t: `Tugas "${t.nama}" ${s.nama} berakhir ${fmtTgl(t.selesai, 1)}`, go: '#/profil/' + s.id }); } });

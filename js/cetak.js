@@ -183,16 +183,47 @@ ${css}
     this.buka(this.dok(`${ringkas ? 'Profil' : 'Riwayat'} ${s.nama}`, isi));
   },
 
+  /* ---------------- Rekap kinerja lintas semester / tahun ajaran ---------------- */
+  /** tahun = rentang (tahun ajaran terakhir), mode 'sem' (per semester) atau 'ta' (per tahun ajaran) */
+  rekapKinerja(tahun = 2, mode = 'sem') {
+    const A = Hitung.A, kini = Hitung.semester().key, [t0] = kini.split('-').map(Number);
+    const semAll = Hitung.daftarSemester(`${t0 - tahun + 1}-08-01`, kini);
+    const periode = mode === 'ta'
+      ? [...new Set(semAll.map(k => k.split('-')[0]))].map(t => ({ label: `TA ${t}/${+t + 1}`, keys: semAll.filter(k => k.startsWith(t + '-')) }))
+      : semAll.map(k => ({ label: Hitung.semKey(k).pendek, keys: [k] }));
+    const nilai = (id, p) => {
+      const v = p.keys.map(k => Hitung.nilaiSemester(id, k)).filter(Boolean);
+      return { jp: v.length ? v.reduce((a, x) => a + x.total, 0) / v.length : null, poin: p.keys.reduce((a, k) => a + Hitung.panitiaPoin(id, k).poin, 0), n: p.keys.reduce((a, k) => a + Hitung.panitiaPoin(id, k).n, 0) };
+    };
+    const baris = Hitung.aktif().map(s => { const per = periode.map(p => nilai(s.id, p)), ada = per.filter(x => x.jp != null);
+      const rata = ada.length ? ada.reduce((a, x) => a + x.jp, 0) / ada.length : null;
+      const awal = ada[0]?.jp, akhir = ada[ada.length - 1]?.jp, tren = ada.length > 1 && awal ? (akhir - awal) / awal * 100 : null;
+      return { s, per, rata, poin: per.reduce((a, x) => a + x.poin, 0), n: per.reduce((a, x) => a + x.n, 0), tren }; })
+      .sort((a, b) => (b.rata || 0) - (a.rata || 0) || b.poin - a.poin || a.s.nama.localeCompare(b.s.nama));
+    const judul = `${mode === 'ta' ? 'per tahun ajaran' : 'per semester'} · ${periode[0].label} s.d. ${periode[periode.length - 1].label}`;
+    const isi = `<section class="hal lamp">${this.kop()}<div class="tengah tebal" style="font-size:13pt">REKAP KINERJA SDM LINTAS ${mode === 'ta' ? 'TAHUN AJARAN' : 'SEMESTER'}</div>
+      <div class="tengah kecil">${esc(judul)} · JP rata-rata per bulan (predikat) dan poin kepanitiaan · per ${fmtTgl(iso(hariIni()))}</div>
+      <table class="tb" style="margin-top:10px"><thead><tr><th rowspan="2">No</th><th rowspan="2">Nama</th>${periode.map(p => `<th colspan="2" class="tengah">${esc(p.label)}</th>`).join('')}<th colspan="3" class="tengah">Seluruh rentang</th></tr>
+        <tr>${periode.map(() => '<th>JP/bln</th><th>Poin</th>').join('')}<th>Rata JP</th><th>Poin (kali)</th><th>Tren JP</th></tr></thead><tbody>
+      ${baris.map((b, i) => `<tr><td class="tengah">${i + 1}</td><td>${esc(b.s.nama)}<div class="kecil">${GOLONGAN[b.s.golongan]?.nama || ''} · masuk ${b.s.tahun_masuk || '–'}</div></td>
+        ${b.per.map(x => `<td class="ka">${x.jp == null ? '–' : `${bulat(x.jp)} <b>${Hitung.tingkat(x.jp)}</b>`}</td><td class="ka">${x.poin || '–'}</td>`).join('')}
+        <td class="ka tebal">${b.rata == null ? '–' : `${bulat(b.rata)} ${Hitung.tingkat(b.rata)}`}</td><td class="ka">${b.poin} (${b.n})</td><td class="ka">${b.tren == null ? '–' : (b.tren > 0 ? '+' : '') + bulat(b.tren) + '%'}</td></tr>`).join('')}
+      </tbody></table>
+      <p class="kecil">JP/bln dihitung dari pemetaan tugas tiap semester (atau arsip semester yang terkunci); "–" berarti belum ada data semester itu.${mode === 'ta' ? ' Per tahun ajaran: JP = rata-rata semester ganjil & genap, poin = jumlah keduanya.' : ''} Predikat: ${TINGKAT.slice().reverse().map(t => `${t} ${Hitung.rentang(t).replace('<', '&lt;')}`).join(' · ')}. Poin panitia: ketua ${A.poin.ketua}, koordinator/sekretaris/bendahara/PJ ${A.poin.koord}, anggota ${A.poin.anggota}. Tren = perubahan JP periode pertama → terakhir yang berdata.</p>
+      ${this.ttdSekjen()}</section>`;
+    this.buka(this.dok('Rekap Kinerja SDM ' + judul, isi, { css: '.tb td,.tb th{font-size:8.3pt;padding:3px 4px}' }));
+  },
+
   /* ---------------- Rekap mandat ---------------- */
   rekapMandat() {
     const M = Hitung.semuaMandat(), A = Hitung.A;
     const list = Hitung.aktif().sort((a, b) => M[b.id].jpBulan - M[a.id].jpBulan || a.nama.localeCompare(b.nama));
-    const isi = `<section class="hal">${this.kop()}<div class="tengah tebal" style="font-size:13pt">REKAP JP & KEPANITIAAN SDM</div><div class="tengah kecil">${Hitung.semester().nama} · per ${fmtTgl(iso(hariIni()))} · JP per bulan (1 JP = ${A.jp.menit} menit)</div>
+    const isi = `<section class="hal">${this.kop()}<div class="tengah tebal" style="font-size:13pt">REKAP JP & KEPANITIAAN SDM</div><div class="tengah kecil">${Hitung.semKey(Hitung.semLihat).nama} · per ${fmtTgl(iso(hariIni()))} · JP per bulan (1 JP = ${A.jp.menit} menit)</div>
       <table class="tb" style="margin-top:10px"><thead><tr><th>No</th><th>Nama</th><th>Golongan / status</th><th>Madrasah</th><th>Tahfidz</th><th>LPP</th><th>JP/bulan</th><th>Predikat</th><th>Panitia</th><th>Poin</th><th>Masa kerja</th></tr></thead><tbody>
       ${list.map((s, i) => { const m = M[s.id], pp = Hitung.panitiaPoin(s.id); return `<tr><td class="tengah">${i + 1}</td><td>${esc(s.nama)}</td><td class="kecil">${GOLONGAN[s.golongan]?.nama || ''} / ${s.status}</td>${Object.keys(KAT).map(k => `<td class="ka">${m.per[k] ? bulat(m.per[k]) : '–'}</td>`).join('')}<td class="ka tebal">${m.tanpaJP ? '–' : bulat(m.jpBulan)}</td><td class="tengah">${m.tanpaJP ? 'Tanpa JP' : m.tingkat}</td><td class="tengah">${pp.n || '–'}</td><td class="ka">${pp.poin || '–'}</td><td class="kecil">${Hitung.teksKhidmat(s)}</td></tr>`; }).join('')}
       </tbody></table><p class="kecil">Predikat JP (JP/bulan): ${TINGKAT.slice().reverse().map(t => `${t} ${Hitung.rentang(t).replace('<', '&lt;')}`).join(' · ')}. Sekali masuk: madrasah ${A.jp.madrasah} JP, tahfidz ${A.jp.tahfiz} JP, LPP ${A.jp.lpp} JP. Poin panitia: ketua ${A.poin.ketua}, koordinator/sekretaris/bendahara/PJ ${A.poin.koord}, anggota ${A.poin.anggota}.</p>
       ${this.ttdSekjen()}</section>`;
-    this.buka(this.dok('Rekap JP ' + Hitung.semester().nama, isi, { css: '.tb td,.tb th{font-size:9pt}' }));
+    this.buka(this.dok('Rekap JP ' + Hitung.semKey(Hitung.semLihat).nama, isi, { css: '.tb td,.tb th{font-size:9pt}' }));
   },
   daftarUsulan() {
     const isi = `<section class="hal">${this.kop()}<div class="tengah tebal" style="font-size:13pt">DAFTAR SURAT USULAN AMANAH</div>

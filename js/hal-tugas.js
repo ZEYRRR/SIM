@@ -7,11 +7,32 @@ Hal.pemetaan = (tab) => {
   const f = { roster: pemRoster, halaqah: pemHalaqah, cabang: pemCabang, asrama: pemAsrama, bu: pemBU, unit: pemUnit }[UIPem.tab] || pemRoster;
   return { judul: 'Pemetaan Tugas', html: `${UI.hero('Pemetaan Tugas', 'Sumber perhitungan JP dan mandat. Semua dapat diubah Sekjen atau diunggah lewat Excel.', { eyebrow: 'Sumber daya', ayat: 'pemetaan',
     aksi: `<button class="btn sek" data-act="imporExcel" data-jenis="${UIPem.tab}">Impor Excel</button><button class="btn sek" data-act="unduhTemplate" data-jenis="${UIPem.tab}">${ikon('unduh', 'kecil')} Template</button>` })}
+    ${UI.pilihSem()}${pemKosong()}
     <div class="tabs gulir">${tabs.map(([k, t]) => `<a href="#/pemetaan/${k}" aria-selected="${UIPem.tab === k}">${t}</a>`).join('')}</div>${f()}` };
+};
+/** Banner saat pemetaan semester yang dilihat masih kosong: tawarkan salin dari semester terakhir yang berisi. */
+function pemKosong() {
+  const k = Hitung.semLihat; if (Hitung.adaPem(k)) return '';
+  const dari = Hitung.semesterTersedia().find(x => x < k && Hitung.adaPem(x));
+  return `<div class="banner peringatan"><span>Pemetaan tugas <b>${Hitung.semKey(k).nama}</b> masih kosong, sehingga JP semester ini 0.${dari ? ` Salin dari <b>${Hitung.semKey(dari).nama}</b> lalu sesuaikan yang berubah, atau impor dari Excel.` : ' Isi langsung atau impor dari Excel.'}</span>
+    ${dari ? `<button class="btn kecil emas" data-act="salinPemetaan" data-dari="${dari}">Salin dari ${Hitung.semKey(dari).pendek}</button>` : ''}</div>`;
+}
+Aksi.gantiSem = el => { Hitung.semLihat = el.value; App.segarkan(); };
+Aksi.semKini = () => { Hitung.semLihat = null; App.segarkan(); };
+Aksi.salinPemetaan = async el => {
+  const dari = el.dataset.dari, ke = Hitung.semLihat, nDari = Hitung.semKey(dari).nama, nKe = Hitung.semKey(ke).nama;
+  const jml = PEM_KOL.map(k => [k, Hitung.pem(k, dari).length]).filter(x => x[1]);
+  const NAMA = { roster: 'sel roster', halaqah: 'halaqah', cabang: 'cabang LPP', musyrif: 'musyrif', bu: 'badan usaha' };
+  if (!await UI.konfirmasi('Salin pemetaan tugas', `Pemetaan <b>${nDari}</b> (${jml.map(([k, n]) => `${n} ${NAMA[k]}`).join(', ')}) disalin ke <b>${nKe}</b>. Data ${nDari} tetap utuh; setelah disalin, ubah yang berbeda di semester baru.`, 'Salin')) return;
+  for (const [k] of jml) {
+    if (Hitung.pem(k, ke).length) continue;
+    await Store.putMany(k, Hitung.pem(k, dari).map(o => { const b = { ...o, sem: ke }; delete b.id; delete b.diubah; delete b.diubah_oleh; return b; }));
+  }
+  await Store.log('Salin pemetaan tugas', `${nDari} → ${nKe}`); UI.toast('Pemetaan disalin ke ' + nKe); App.segarkan(); App.lencana && App.lencana();
 };
 
 function pemRoster() {
-  const rows = D.roster.filter(r => r.unit === UIPem.unit);
+  const rows = Hitung.pem('roster').filter(r => r.unit === UIPem.unit);
   const kelasAll = [...new Set(rows.map(r => r.kelas))].sort();
   if (!UIPem.kelas || !kelasAll.includes(UIPem.kelas)) UIPem.kelas = kelasAll[0] || '';
   const maxJam = Math.max(8, ...rows.map(r => +r.jam || 0));
@@ -37,7 +58,7 @@ Aksi.tambahKelas = async () => {
   UIPem.kelas = k; await Store.put('roster', { unit: UIPem.unit, kelas: k, hari: 'Senin', jam: 1, guru: '', mapel: '(kosong)' }); App.segarkan();
 };
 Aksi.selRoster = async el => {
-  const { hari, jam } = el.dataset; const r = D.roster.find(x => x.unit === UIPem.unit && x.kelas === UIPem.kelas && x.hari === hari && +x.jam === +jam);
+  const { hari, jam } = el.dataset; const r = Hitung.pem('roster').find(x => x.unit === UIPem.unit && x.kelas === UIPem.kelas && x.hari === hari && +x.jam === +jam);
   const v = await UI.modal(`${UIPem.kelas} · ${hari} jam ke-${jam}`, `<form class="grid-form">${UI.field({ k: 'guru', t: 'Guru', tipe: 'pilih', opsi: UI.opsiSDM(), kosong: '— pilih —' }, r?.guru)}${UI.field({ k: 'mapel', t: 'Mata pelajaran' }, r?.mapel === '(kosong)' ? '' : r?.mapel)}</form>`,
     { tombol: [...(r ? [{ t: 'Kosongkan', kelas: 'sek bahaya', nilai: 'hapus' }] : []), { t: 'Batal', kelas: 'sek', nilai: false }, { t: 'Simpan', aksi: m => { const g = $('[name=guru]', m).value, mp = $('[name=mapel]', m).value.trim(); if (!g || !mp) { UI.toast('Guru & mapel wajib', 'peringatan'); return false; } return { guru: g, mapel: mp }; } }] });
   if (v === 'hapus') { await Store.del('roster', r.id); return App.segarkan(); }
@@ -48,7 +69,7 @@ Aksi.selRoster = async el => {
 function tabelSederhana(kol, cols, aksiTambah, judul) {
   return `<section class="kartu"><div class="kartu-h"><h2>${judul}</h2><button class="btn kecil" data-act="${aksiTambah}">${ikon('plus', 'kecil')} Tambah</button></div>
     <div class="tabel-wrap"><table class="tabel"><thead><tr>${cols.map(c => `<th>${c[0]}</th>`).join('')}<th></th></tr></thead><tbody>
-    ${D[kol].map(o => `<tr>${cols.map(c => `<td>${c[1](o)}</td>`).join('')}<td class="ka"><button class="lnk" data-act="ubahItem" data-kol="${kol}" data-id="${o.id}">Ubah</button></td></tr>`).join('') || `<tr><td colspan="${cols.length + 1}" class="muted">Belum ada data.</td></tr>`}
+    ${Hitung.pem(kol).map(o => `<tr>${cols.map(c => `<td>${c[1](o)}</td>`).join('')}<td class="ka"><button class="lnk" data-act="ubahItem" data-kol="${kol}" data-id="${o.id}">Ubah</button></td></tr>`).join('') || `<tr><td colspan="${cols.length + 1}" class="muted">Belum ada data.</td></tr>`}
     </tbody></table></div></section>`;
 }
 const FIELD_ITEM = {
@@ -64,7 +85,7 @@ const pemHalaqah = () => tabelSederhana('halaqah', [['Halaqah', o => esc(o.nama)
 const pemCabang = () => tabelSederhana('cabang', [['Cabang', o => esc(o.nama)], ['Pembina/pelatih', o => (o.pembina || []).map(UI.namaLink).join(', ') || '<span class="pil peringatan">belum ada</span>'], ['Masuk/pekan', o => o.pertemuan_pekan || 0], ['JP/bulan', o => (+o.pertemuan_pekan || 0) * 4 * Hitung.A.jp.lpp]], 'tambahItem" data-kol="cabang', `Cabang LPP · sekali masuk = ${Hitung.A.jp.lpp} JP`);
 const pemAsrama = () => ['Santriwan', 'Santriwati'].map(a => `<section class="kartu"><div class="kartu-h"><h2>Asrama ${a}</h2><button class="btn kecil" data-act="tambahItem" data-kol="musyrif" data-asrama="${a}">${ikon('plus', 'kecil')} Musyrif</button></div>
   <div class="tabel-wrap"><table class="tabel"><thead><tr><th>Musyrif/ah</th><th>Peran</th><th>Binaan</th><th></th></tr></thead><tbody>
-  ${D.musyrif.filter(m => m.asrama === a).sort((x, y) => (x.peran === 'koordinator' ? -1 : 1)).map(m => `<tr><td>${UI.namaLink(m.sdm)}</td><td>${m.peran === 'koordinator' ? UI.pil('Koordinator', 'emas') : 'Anggota'}</td><td class="small">${(m.binaan || []).map(esc).join(', ') || '–'}</td><td class="ka"><button class="lnk" data-act="ubahItem" data-kol="musyrif" data-id="${m.id}">Ubah</button></td></tr>`).join('') || '<tr><td colspan="4" class="muted">Belum ada.</td></tr>'}
+  ${Hitung.pem('musyrif').filter(m => m.asrama === a).sort((x, y) => (x.peran === 'koordinator' ? -1 : 1)).map(m => `<tr><td>${UI.namaLink(m.sdm)}</td><td>${m.peran === 'koordinator' ? UI.pil('Koordinator', 'emas') : 'Anggota'}</td><td class="small">${(m.binaan || []).map(esc).join(', ') || '–'}</td><td class="ka"><button class="lnk" data-act="ubahItem" data-kol="musyrif" data-id="${m.id}">Ubah</button></td></tr>`).join('') || '<tr><td colspan="4" class="muted">Belum ada.</td></tr>'}
   </tbody></table></div></section>`).join('');
 const pemBU = () => tabelSederhana('bu', [['Usaha', o => esc(o.nama)], ['Penanggung jawab', o => o.pj ? UI.namaLink(o.pj) : '<span class="pil peringatan">belum ditetapkan</span>'], ['Petugas', o => (o.anggota || []).map(UI.namaLink).join(', ') || '–'], ['Jam', o => esc(o.jam || '')]], 'tambahItem" data-kol="bu', 'Badan Usaha Dayah RQ') +
   `<p class="small muted">Kepala Badan Usaha (setara kepala unit) diatur di tab Unit & kepala; PJ tiap usaha di tabel ini. Keduanya tampil di Bagan Jabatan.</p>`;

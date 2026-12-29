@@ -177,6 +177,13 @@ const UI = {
   },
   namaLink(id) { const s = Hitung.sdm(id); return s ? `<a class="nmlink" href="#/profil/${s.id}">${esc(s.nama)}</a>` : '–'; },
   pil(t, k = '') { return `<span class="pil ${k}">${esc(t)}</span>`; },
+  /** Pemilih semester (direktori): pemetaan & JP disimpan per semester. */
+  pilihSem(tambahan = '') {
+    const kini = Hitung.semester().key, k = Hitung.semLihat;
+    return `<div class="sem-bar"><label class="sem-pilih">${ikon('kalender', 'kecil')}<span>Semester</span>
+      <select data-ubah="gantiSem" aria-label="Pilih semester">${Hitung.semesterTersedia().map(x => `<option value="${x}" ${x === k ? 'selected' : ''}>${Hitung.semKey(x).nama}${x === kini ? ' · berjalan' : x > kini ? ' · berikutnya' : ''}${Hitung.adaPem(x) ? '' : Hitung.arsip(x) ? ' (arsip)' : ' (kosong)'}</option>`).join('')}</select></label>
+      ${k !== kini ? `<span class="pil peringatan">Melihat ${Hitung.semKey(k).nama}</span><button class="lnk" data-act="semKini">Kembali ke semester berjalan</button>` : '<span class="small muted">Semester berjalan</span>'}${tambahan}</div>`;
+  },
   /** Tanda kecil "Terakhir diubah oleh … · waktu" (diisi otomatis oleh basis data). */
   jejakUbah(o) {
     if (!o || !o.diubah) return '';

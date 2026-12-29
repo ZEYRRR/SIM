@@ -81,12 +81,13 @@ async function prosesImpor(j, t, rows) {
     if (j === 'lomba') { const cb = D.cabang.find(c => c.nama.toLowerCase() === String(r[3]).trim().toLowerCase()); hasil.push({ nama: String(r[0]), tanggal: tglX(r[1]), tingkat: r[2] || 'Kabupaten', cabang: cb?.id || '', pembina: daftar(r[4]).map(x => S(x, i, 'pembina')).filter(Boolean).concat(!r[4] && cb ? cb.pembina : []), jml_santri: +r[5] || 0, hasil: r[6] || 'Terjadwal' }); }
     if (j === 'piket') { const sd = S(r[0], i, 'SDM'); if (sd) hasil.push({ sdm: sd, hari: daftar(r[1]), unit: r[2], sejak: tglX(r[3]), sampai: tglX(r[4]), ket: r[5] }); }
   });
-  const ok = await UI.modal(`Impor ${t.nama}`, `<p><b>${hasil.length}</b> baris siap diimpor${t.ganti ? ` dan akan <b>mengganti</b> ${D[j].length} data ${t.nama} yang ada` : ''}.</p>
+  const pem = PEM_KOL.includes(j), namaSem = Hitung.semKey(Hitung.semLihat).nama, lama = pem ? Hitung.pem(j) : D[j];
+  const ok = await UI.modal(`Impor ${t.nama}`, `<p><b>${hasil.length}</b> baris siap diimpor${pem ? ` ke semester <b>${namaSem}</b>` : ''}${t.ganti ? ` dan akan <b>mengganti</b> ${lama.length} data ${t.nama} ${pem ? 'semester itu' : 'yang ada'}` : ''}.${pem ? ' Semester lain tidak berubah.' : ''}</p>
     ${peringatan.length ? `<div class="banner peringatan"><div><b>Perhatian: tahun masuk SDM yang sudah ada akan berubah</b><ul>${peringatan.map(p => `<li>${esc(p)}</li>`).join('')}</ul></div></div>` : ''}
     ${galat.length ? `<div class="banner bahaya"><div><b>${galat.length} baris dilewati:</b><ul>${galat.slice(0, 30).map(g => `<li>${esc(g)}</li>`).join('')}</ul></div></div>` : ''}`,
     { tombol: [{ t: 'Batal', kelas: 'sek', nilai: false }, { t: peringatan.length ? 'Saya mengerti, impor' : 'Impor', nilai: true }] });
   if (!ok || !hasil.length) return;
-  if (t.ganti) for (const o of D[j].slice()) await Store.del(j, o.id);
+  if (t.ganti) for (const o of lama.slice()) await Store.del(j, o.id);
   if (j === 'sdm') hasil.forEach((o, i) => { if (!o.idrq) o.idrq = Hitung.idRQ(o.tahun_masuk, hasil.slice(0, i)); });
   await Store.putMany(j, hasil);
   if (j === 'lomba') for (const l of hasil) await sinkronPrestasiLomba(l);

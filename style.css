@@ -411,6 +411,8 @@ code{font-family:var(--f-mono);font-size:.88em;background:rgba(69,43,38,.08);pad
 .cetak-ov{position:fixed;inset:0;z-index:70;background:#e9e3d2;display:flex;flex-direction:column;animation:pudar .25s}
 .cetak-bar{display:flex;gap:8px;align-items:center;padding:8px 12px calc(8px);background:var(--cocoa);color:var(--emas2);flex-wrap:wrap}
 .cetak-bar .ib{color:#fff}
+.cetak-bar .btn.sek{background:transparent;color:#F3E4B2;border-color:rgba(243,228,178,.55)}
+.cetak-bar .btn.sek svg{color:#F3E4B2}
 .cetak-ov iframe{flex:1;border:0;width:100%}
 
 /* ---------- login & memuat ---------- */
@@ -1630,3 +1632,10 @@ a.bg-o:hover{background:var(--kartu2)}
 .tur-aksi .lnk{font-size:13px;color:var(--muted)}
 .tur.pergi{opacity:0;transition:opacity .25s}
 @media (prefers-reduced-motion:reduce){.tur-lubang,.tur-kartu{transition:none}}
+
+/* Pemilih semester (direktori pemetaan per semester) */
+.sem-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 14px;padding:10px 14px;background:var(--kartu);border:1px solid var(--garis);border-left:3px solid var(--emas);border-radius:12px}
+.sem-pilih{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--cocoa);flex:1 1 280px;min-width:0;max-width:440px}
+.sem-pilih svg{width:18px;height:18px;color:var(--emas)}
+.sem-pilih select{flex:1;min-width:0;max-width:100%;font-weight:600}
+[data-tema=gelap] .sem-pilih{color:var(--ink)}

@@ -2,8 +2,13 @@
 Hal.laporan = () => {
   const aktif = D.sdm.slice().sort((a, b) => a.nama.localeCompare(b.nama));
   const html = `${UI.hero('Laporan', 'Dokumen berkop RQ, siap dicetak atau disimpan sebagai PDF untuk diserahkan kepada Pimpinan.', { eyebrow: 'Lainnya', ayat: 'dashboard' })}
+  ${UI.pilihSem()}
   <div class="lap-grid">
-    <section class="kartu lap"><h2>Rekap JP & kepanitiaan seluruh SDM</h2><p class="small muted">Urut dari JP/bulan tertinggi: madrasah, tahfidz, LPP, predikat, poin panitia, masa kerja · ${Hitung.semester().nama}.</p><button class="btn" data-act="unduhRekap">${ikon('cetak', 'kecil')} Buka rekap</button></section>
+    <section class="kartu lap"><h2>Rekap JP & kepanitiaan seluruh SDM</h2><p class="small muted">Urut dari JP/bulan tertinggi: madrasah, tahfidz, LPP, predikat, poin panitia, masa kerja · <b>${Hitung.semKey(Hitung.semLihat).nama}</b> (ganti di pilihan semester di atas).</p><button class="btn" data-act="unduhRekap">${ikon('cetak', 'kecil')} Buka rekap</button></section>
+    <section class="kartu lap"><h2>Rekap kinerja lintas semester / tahun</h2><p class="small muted">Mengukur kinerja 2 tahun atau lebih: JP rata-rata, predikat, dan poin kepanitiaan setiap SDM per periode, beserta trennya.</p>
+      <div class="aksi-baris"><select id="lapRentang" aria-label="Rentang">${[1, 2, 3, 4, 5].map(n => `<option value="${n}" ${n === 2 ? 'selected' : ''}>${n} tahun terakhir</option>`).join('')}</select>
+        <select id="lapMode" aria-label="Tampilan"><option value="sem">Per semester</option><option value="ta">Per tahun ajaran</option></select></div>
+      <button class="btn" data-act="unduhKinerja">${ikon('cetak', 'kecil')} Buka rekap kinerja</button></section>
     <section class="kartu lap"><h2>Profil / riwayat lengkap per SDM</h2><p class="small muted">Untuk lampiran usulan naik pangkat atau amanah.</p>
       <select id="lapSDM">${aktif.map(s => `<option value="${s.id}">${esc(s.nama)}${s.aktif === false ? ' (keluar)' : ''}</option>`).join('')}</select>
       <div class="aksi-baris"><button class="btn sek" data-act="lapProfil">Profil ringkas</button><button class="btn" data-act="lapRiwayat">Riwayat lengkap</button></div></section>
@@ -15,6 +20,7 @@ Hal.laporan = () => {
     </tbody></table></div></section>`;
   return { judul: 'Laporan', html };
 };
+Aksi.unduhKinerja = () => Cetak.rekapKinerja(+$('#lapRentang').value, $('#lapMode').value);
 Aksi.lapProfil = () => Cetak.riwayat($('#lapSDM').value, true);
 Aksi.lapRiwayat = () => Cetak.riwayat($('#lapSDM').value);
 Aksi.cetakDaftarUsulan = () => Cetak.daftarUsulan();

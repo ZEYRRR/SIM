@@ -68,6 +68,14 @@ Data tersimpan di Supabase. Tiap 60 detik (dan setiap kali aplikasi dibuka kemba
 
 Catatan aktivitas yang ditampilkan di web hanya **365 hari terakhir** agar web tetap ringan; catatan lebih lama tetap tersimpan di Supabase.
 
+## Pemetaan per semester
+
+Roster MA/MTs, halaqah tahfidz, cabang LPP, pengasuhan, dan badan usaha disimpan **per semester**. Di Pemetaan Tugas, Peta Mandat, dan Laporan ada pilihan **Semester** (seperti direktori). Semester baru yang masih kosong bisa diisi dengan **Salin dari semester sebelumnya**, lalu disesuaikan; data semester lama tetap utuh. Impor Excel pemetaan hanya mengganti data semester yang sedang dipilih.
+
+Kinerja jangka panjang dilihat di **Laporan → Rekap kinerja lintas semester / tahun** (1–5 tahun, per semester atau per tahun ajaran): JP rata-rata, predikat, poin kepanitiaan, dan tren.
+
+**Nomor SK** otomatis: `01.NNN.YTM-RQ/BB/TTTT`. "01" tetap, NNN nomor urut (mulai 001 setiap tahun), BB bulan dan TTTT tahun penetapan.
+
 ## Tur aplikasi
 
 Saat pertama kali masuk, setiap akun disambut **tur singkat** (±1 menit) yang menyorot bagian penting aplikasi satu per satu: menu, Dashboard, Data SDM, Pemetaan Tugas, SK, Peta Mandat, Laporan, dan Pengaturan. Tur dapat **dilewati** kapan saja (tombol *Lewati tur* atau Esc) dan hanya muncul sekali per akun di setiap perangkat. Tur dapat diulang dari **Pengaturan → Tampilan → Tur aplikasi**, atau dari menu **Lainnya** di HP.
