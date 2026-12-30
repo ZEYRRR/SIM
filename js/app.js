@@ -9,16 +9,16 @@ document.head.insertAdjacentHTML('beforeend', `<style>${SEKJEN_SAJA.map(a => `bo
 const UIState = { tabDash: 'ringkasan', ayatIdx: 0 };
 
 const MENU = [
-  ['Utama', [['dashboard', 'Dashboard']]],
-  ['Sumber daya', [['sdm', 'Data SDM'], ['pemetaan', 'Pemetaan Tugas'], ['pendidikan', 'Pendidikan & Prestasi'], ['lpp', 'Capaian LPP'], ['kalender', 'Kalender & Kepanitiaan'], ['sk', 'SK Kepanitiaan']]],
-  ['Lainnya', [['laporan', 'Laporan'], ['pengaturan', 'Pengaturan']]]
+  ['', [['dashboard', 'Dashboard']]],
+  ['Kepegawaian', [['sdm', 'Data SDM'], ['pemetaan', 'Pemetaan Tugas'], ['pendidikan', 'Pendidikan & Prestasi'], ['lpp', 'Capaian LPP']]],
+  ['Kesekretariatan', [['kalender', 'Kalender & Kepanitiaan'], ['sk', 'SK Kepanitiaan'], ['laporan', 'Laporan'], ['pengaturan', 'Pengaturan']]]
 ];
 const BAWAH = [['dashboard', 'Dashboard'], ['sdm', 'SDM'], ['sk', 'SK'], ['lpp', 'LPP']];
 
 const App = {
   async mulai() {
     const intro = this.intro();
-    if (!intro) $('#app').innerHTML = `<div class="memuat" role="status"><div class="mm-logo"><i class="mm-cincin" aria-hidden="true"></i><img src="assets/logo-gold-sm.png" alt=""></div><p class="mm-teks">Memuat SIM-SDM<span class="mm-titik" aria-hidden="true"><i></i><i></i><i></i></span></p><div class="mm-bilah" aria-hidden="true"><i></i></div><small>Dayah Ruhul Qur'ani Meulaboh</small></div>`;
+    if (!intro) $('#app').innerHTML = this.kerangka();
     let h;
     try { h = await Store.init(); } catch (e) { h = { status: 'galat', pesan: e.message || String(e) }; }
     if (intro) await intro.siap;
@@ -26,31 +26,45 @@ const App = {
     if (intro) intro.selesai();
   },
 
-  /** Animasi pembuka logo RQ (sekali per sesi). Logo lalu "terbang" ke tempatnya di halaman login. */
+  /** Kerangka halaman (sebelum data siap): bentuk sidebar, kepala halaman, dan kartu. */
+  kerangka() {
+    const b = (n, c = '') => `<i class="kr ${c}"></i>`.repeat(n);
+    return `<div class="kerangka" role="status" aria-label="Memuat SIM-SDM"><div class="kr-sisi">${logoRQ()}</div><div class="kr-isi">${b(1, 'kr-hero')}<div class="kr-stat">${b(4)}</div><div class="kr-dua"><div class="kr-kartu">${b(7)}</div><div class="kr-kartu">${b(5)}</div></div></div></div>`;
+  },
+  /** Animasi pembuka (sekali per sesi): garis logo tergambar, terisi seperti air, nuqta muncul, lalu lengkung kubah terbuka. */
   intro() {
     let sudah = false; try { sudah = !!sessionStorage.getItem('rq-intro'); sessionStorage.setItem('rq-intro', '1'); } catch (e) { }
     if (sudah || gerakKurang()) return null;
     const el = document.createElement('div');
-    el.className = 'intro'; el.setAttribute('aria-hidden', 'true');
-    el.innerHTML = `<div class="in-latar"></div><span class="in-mandala"></span><span class="in-cahaya"></span>
-      <div class="in-tengah"><div class="in-logo"><img src="assets/logo-mark-gold.png" alt=""><i class="in-kilau"></i></div>
-        <div class="in-teks"><b>SIM-SDM</b><span>Dayah Ruhul Qur'ani · Meulaboh</span></div><i class="in-garis"></i></div>`;
+    el.className = 'rqi'; el.setAttribute('role', 'status'); el.setAttribute('aria-label', 'Memuat SIM-SDM');
+    el.innerHTML = `<span class="rqi-foto"></span><div class="rqi-t"><svg viewBox="0 0 566 904" aria-hidden="true"><defs><clipPath id="rqiAir"><path/></clipPath></defs>
+        <path class="rqi-garis" pathLength="1" d="${LOGO_RQ.badan}"/><path fill="#fff" fill-rule="evenodd" clip-path="url(#rqiAir)" d="${LOGO_RQ.badan}"/>${LOGO_RQ.nuqta.map((n, i) => `<path class="rqi-nq" style="animation-delay:${1.6 + i * .16}s" d="${n}"/>`).join('')}</svg>
+        <b>Dayah Ruhul Qur'ani</b><span>Sistem Informasi Sumber Daya Manusia</span><i class="rqi-bilah"><u></u></i><small>Memeriksa akun</small></div>
+      <p class="rqi-basmalah" lang="ar" dir="rtl">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</p>`;
     document.body.appendChild(el);
-    document.documentElement.classList.add('intro-jalan');
-    const siap = new Promise(r => setTimeout(r, 2300));
-    const selesai = async () => {
-      const logo = $('.in-logo', el), img = $('img', logo);
-      const tujuan = [$('.mv-logo'), $('.br-logo img')].find(t => t && t.offsetParent && t.getBoundingClientRect().height > 0);
-      if (tujuan && tujuan.decode) await Promise.race([tujuan.decode().catch(() => { }), new Promise(r => setTimeout(r, 400))]);
-      el.classList.add('pergi');
-      if (tujuan) {
-        const a = img.getBoundingClientRect(), b = tujuan.getBoundingClientRect();
-        tujuan.style.visibility = 'hidden';
-        logo.style.transform = `translate(${b.left - a.left}px, ${b.top - a.top}px) scale(${b.height / a.height})`;
-        setTimeout(() => { tujuan.style.visibility = ''; }, 1000);
-      } else logo.classList.add('hilang');
-      setTimeout(() => document.documentElement.classList.remove('intro-jalan'), 550);
-      setTimeout(() => el.remove(), 1150);
+    const air = $('#rqiAir path', el), teks = $('small', el), t0 = performance.now(); let hidup = true;
+    const halus = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2, porsi = (t, x, y) => Math.min(1, Math.max(0, (t - x) / (y - x)));
+    const gambar = w => {
+      const t = (w - t0) / 1000, f = halus(porsi(t, .7, 2)), y = 904 * (1 - f) + 30 * (1 - f) - 10, tg = 22 * (1 - f) + 3;
+      let d = `M-20 940L-20 ${y}`; for (let x = -20; x <= 590; x += 30) d += `L${x} ${(y + tg * Math.sin(x / 75 + t * 5)).toFixed(1)}`;
+      air.setAttribute('d', d + 'L590 940Z'); if (t > 1.3 && teks.textContent === 'Memeriksa akun') teks.textContent = 'Memuat data SDM';
+      if (hidup && t < 2.1) requestAnimationFrame(gambar);
+    };
+    requestAnimationFrame(gambar);
+    const siap = new Promise(r => setTimeout(r, 2400));
+    const selesai = () => {
+      hidup = false; teks.textContent = Store.siap ? 'Menyiapkan dashboard' : 'Menyiapkan halaman masuk'; el.classList.add('penuh');
+      setTimeout(() => {
+        el.classList.add('buka'); const m0 = performance.now(), W = innerWidth, H = innerHeight;
+        const buka = w => {
+          const p = Math.min(1, (w - m0) / 950), z = p * p * (1.6 - .6 * p), gh = z * Math.max(H, W * .62) * 3.6, gw = gh * .9;
+          if (p >= 1) return el.remove();
+          let n = 0; const jalur = GERBANG.replace(/-?\d*\.?\d+/g, v => (n++ % 2 ? H + gh * .03 - gh + v * gh : W / 2 - gw / 2 + v * gw).toFixed(1));
+          el.style.clipPath = `path(evenodd,"M0 0H${W}V${H}H0Z ${jalur}")`; requestAnimationFrame(buka);
+        };
+        requestAnimationFrame(buka);
+      }, 420);
+      setTimeout(() => el.remove(), 2500); // pengaman bila tab di latar belakang
     };
     return { siap, selesai };
   },
@@ -68,22 +82,15 @@ const App = {
   /* ---------- halaman login ---------- */
   halamanLogin(mode = 'sandi', h = {}) {
     const P = (D.meta.pengaturan && D.meta.pengaturan.yayasan) ? D.meta.pengaturan : Hitung.pengaturanBawaan();
-    const a = AYAT.dashboard;
-    $('#app').innerHTML = `<div class="lentera-login">${UI.tombolTema()}</div><main class="masuk-hal">
-      <section class="masuk-visual">
-        <div class="mv-foto" aria-hidden="true"></div>${UI.ornamen()}
-        <div class="mv-isi">
-          <img src="assets/logo-mark-gold.png" alt="Logo Dayah Ruhul Qur'ani" class="mv-logo">
-          <span class="eyebrow">Sistem Informasi Manajemen SDM</span>
-          <h1>Dayah Ruhul Qur'ani <i>Meulaboh</i></h1>
-          <p class="mv-slogan">Amanah tercatat, khidmat terjaga.</p>
-          <figure class="mv-ayat"><p class="ar" lang="ar" dir="rtl">${a.ar}</p><figcaption>“${esc(a.id)}”<span>${a.ref}</span></figcaption></figure>
-          <small class="mv-kaki">${esc(P.yayasan)} · Kabupaten Aceh Barat</small>
-        </div>
+    $('#app').innerHTML = `<button class="rql-tema" data-act="gantiTema" aria-label="Ganti mode terang atau gelap" title="Mode terang/gelap"><span class="ik-t">${ikon('bulan')}</span><span class="ik-g">${ikon('matahari')}</span></button><main class="rql">
+      <section class="rql-kiri">
+        <div class="rql-foto"><div class="rql-merek">${logoRQ()}<div><b>Dayah Ruhul Qur'ani</b><span>${esc(P.yayasan)}, Aceh Barat</span></div></div></div>
+        <div class="rql-pesan"><h1>Tata kelola SDM yang tertib, terukur, dan <em>amanah</em>.</h1>
+          <dl><div><dt>Data kepegawaian</dt><dd>Riwayat, status, dan masa khidmat setiap SDM.</dd></div><div><dt>Beban tugas</dt><dd>JP mengajar, tahfidz, dan LPP per semester.</dd></div><div><dt>Surat keputusan</dt><dd>Penyusunan hingga penerbitan SK kepanitiaan.</dd></div></dl></div>
       </section>
-      <section class="masuk-panel"><div class="masuk-kartu" id="mkartu"></div>
-        <figure class="masuk-ayat"><p class="ar" lang="ar" dir="rtl">${a.ar}</p><figcaption>“${esc(a.id)}”<span>${a.ref}</span></figcaption></figure>
-        <p class="masuk-catatan">${ikon('kunci', 'kecil')} Khusus Sekretariat Jenderal Dayah Ruhul Qur'ani. Data pribadi SDM hanya dimuat setelah masuk.</p></section>
+      <section class="rql-kanan">${logoRQ('rql-air')}<div class="rql-form" id="mkartu"></div>
+        <ul class="rql-peran"><li>${ikon('kunci')}<div><b>Sekretaris Jenderal</b><span>Menetapkan aturan dan menerbitkan SK.</span></div></li><li>${ikon('pena')}<div><b>Petugas sekretariat</b><span>Mencatat dan memperbarui data. Setiap perubahan tercatat atas nama pengguna.</span></div></li></ul>
+        <p class="rql-kaki">Sekretariat Jenderal Dayah Ruhul Qur'ani Meulaboh</p></section>
     </main>`;
     this.formLogin(mode, h);
   },
@@ -93,13 +100,13 @@ const App = {
     const kelasPesan = s => (s === 'ditolak' || s === 'galat') ? 'bahaya' : 'info';
     const pesan = h.pesan ? `<div class="m-pesan ${kelasPesan(h.status)}" role="alert">${esc(h.pesan)}</div>` : '';
     const judul = {
-      sandi: ["Assalamu'alaikum", 'Masuk SIM-SDM', 'Gunakan akun yang terdaftar: Sekretaris Jenderal atau petugas sekretariat.'],
+      sandi: ['', 'Masuk ke SIM-SDM', 'Gunakan akun yang terdaftar di Sekretariat Jenderal.'],
       tautan: ['Tanpa kata sandi', 'Masuk lewat email', 'Tautan masuk sekali pakai dikirim ke email akun Sekjen.'],
       lupa: ['Lupa kata sandi', 'Atur ulang', 'Masukkan email akun. Tautan untuk membuat kata sandi baru akan dikirim.'],
       baru: ['Hampir selesai', 'Kata sandi baru', 'Buat kata sandi baru minimal 8 karakter untuk akun ini.']
     }[mode];
     const ikEmail = '<svg class="ik m-ik" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>';
-    const fEmail = `<label class="m-fld"><span>Email</span><div class="m-inp">${ikEmail}<input type="email" id="mEmail" autocomplete="username" inputmode="email" placeholder="nama@gmail.com" value="${esc(email)}"></div></label>`;
+    const fEmail = `<label class="m-fld"><span>Alamat email</span><div class="m-inp">${ikEmail}<input type="email" id="mEmail" autocomplete="username" inputmode="email" placeholder="nama@gmail.com" value="${esc(email)}"></div></label>`;
     const fSandi = (id, lab, ac) => `<label class="m-fld"><span>${lab}</span><div class="m-inp">${ikon('kunci', 'm-ik')}<input type="password" id="${id}" autocomplete="${ac}" placeholder="••••••••"><button type="button" class="m-lihat" data-lihat="${id}" aria-label="Tampilkan kata sandi">Lihat</button></div></label>`;
     const isi = mode === 'sandi'
       ? fEmail + fSandi('mSandi', 'Kata sandi', 'current-password') + `<div class="m-baris"><span class="m-caps" id="mCaps" hidden>Caps Lock aktif</span></div>`
@@ -107,7 +114,7 @@ const App = {
       : fEmail;
     const tombol = { sandi: 'Masuk', tautan: 'Kirim tautan masuk', lupa: 'Kirim tautan atur ulang', baru: 'Simpan & masuk' }[mode];
     const alt = ''; // hanya email + kata sandi
-    k.innerHTML = `<div class="m-kepala"><img src="assets/logo-gold-sm.png" alt="" class="m-logo-hp"><span class="eyebrow">${judul[0]}</span><h2>${judul[1]}</h2><p>${judul[2]}</p></div>
+    k.innerHTML = `<div class="m-kepala"><h2>${judul[1]}</h2><p>${judul[2]}</p></div>
       ${pesan}<form id="mForm" novalidate>${isi}<button class="btn m-btn" type="submit">${tombol}</button></form>${alt}`;
     k.classList.remove('ganti'); void k.offsetWidth; k.classList.add('ganti');
 
@@ -171,25 +178,22 @@ const App = {
     if (v === 1) location.hash = '#/pengaturan';
   },
   bangunShell() {
-    const P = D.meta.pengaturan;
+    const P = D.meta.pengaturan, saya = Store.petugas ? Store.namaSaya : (P.sekjen || 'Sekretaris Jenderal');
+    document.body.classList.remove('laci');
     $('#app').innerHTML = `
-      <aside class="side">
-        <a class="sj" href="#/pengaturan" title="${Store.petugas ? 'Akun petugas input' : 'Identitas Sekjen · buka Pengaturan'}">
-          <span class="sj-ava">${UI.foto({ nama: Store.petugas ? Store.namaSaya : P.sekjen || 'Sekretaris Jenderal' }, 46)}</span>
-          <span class="sj-n"><span class="sj-jab">${Store.petugas ? 'Petugas input · Sekretariat' : 'Sekretaris Jenderal'}</span>
-            ${Store.petugas ? `<b>${esc(Store.namaSaya)}</b>` : `<b class="${P.sekjen ? '' : 'sj-belum'}">${esc(P.sekjen || 'Nama belum diisi')}</b>`}
-            <small class="sj-lembaga">Dayah Ruhul Qur'ani Meulaboh</small></span>
-        </a>
-        <nav>${MENU.map(([g, it]) => `<span class="nav-g">${g}</span>${it.map(([k, t]) => `<a class="nav" href="#/${k}" data-nav="${k}"><span class="nav-ik">${ikon(k)}</span><span class="nav-t">${t}</span><span class="nav-b" data-lencana="${k}" hidden></span></a>`).join('')}`).join('')}</nav>
-        <span class="side-mandala" aria-hidden="true"></span>
-        <div class="side-kaki">
-          <div class="sk-merek"><img src="assets/logo-mark-gold.png" alt="Logo RQ"><span><b>SIM-SDM</b><small>Manajemen SDM</small></span>
-            <button class="sk-tema" data-act="gantiTema" aria-label="Ganti mode terang atau gelap" title="Mode terang / gelap"><span class="ik-t">${ikon('bulan')}</span><span class="ik-g">${ikon('matahari')}</span></button>
-            <button class="sk-keluar" data-act="keluarAkun" aria-label="Keluar" title="Keluar">${ikon('keluar')}</button></div>
-        </div></aside>
-      <div class="utama">${Store.mode === 'contoh' ? `<div class="pita">Mode pengembangan lokal (tidak tampil di web resmi).</div>` : ''}${modeUji() ? `<a class="pita-uji" href="#/pengaturan"><b>Mode uji coba</b> · data boleh dihapus<span class="pu-ekor"> · matikan di Pengaturan sebelum dipakai resmi</span></a>` : ''}
+      <aside class="rqs" id="sisi" aria-label="Menu">
+        <a class="rqs-merek" href="#/dashboard">${logoRQ()}<span><b>SIM-SDM</b><small>Dayah Ruhul Qur'ani</small></span></a>
+        <nav>${MENU.map(([g, it]) => `${g ? `<span class="rqs-g">${g}</span>` : ''}${it.map(([k, t]) => `<a class="rqs-a" href="#/${k}" data-nav="${k}">${ikon(k)}<span>${t}</span><em data-lencana="${k}" hidden></em></a>`).join('')}`).join('')}</nav>
+        <div class="rqs-cepat"><span class="rqs-g">Tindakan cepat</span><button data-act="tambahSDM">${ikon('sdmTambah')}Tambah SDM</button><button data-act="skBaru">${ikon('skTambah')}Buat SK</button></div>
+        <div class="rqs-bawah">
+          <a class="rqs-sem" href="#/pemetaan" id="sisiSem"></a>
+          <div class="rqs-lain"><button data-act="gantiTema"><span class="ik-t">${ikon('bulan')}Mode gelap</span><span class="ik-g">${ikon('matahari')}Mode terang</span></button><button data-act="pasangApp" class="ml-pasang">${ikon('unduh')}Pasang</button><button data-act="mulaiTur">${ikon('bintang')}Tur</button></div>
+          <div class="rqs-kaki"><a href="#/pengaturan" title="Buka Pengaturan">${UI.foto({ nama: saya }, 42)}<span><b>${esc(saya)}</b><small>${Store.petugas ? 'Petugas input' : P.sekjen ? 'Sekretaris Jenderal' : 'Isi nama Sekjen'}</small></span></a>
+            <button data-act="keluarAkun" aria-label="Keluar" title="Keluar">${ikon('keluar')}</button></div>
+        </div></aside><div class="rqs-tirai" aria-hidden="true"></div>
+      <div class="utama">${Store.mode === 'contoh' ? `<div class="pita">Mode pengembangan lokal (tidak tampil di web resmi).</div>` : ''}${modeUji() ? `<a class="pita-uji" href="#/pengaturan"><b>Mode uji coba</b><span>data boleh dihapus</span><span class="pu-ekor">matikan di Pengaturan sebelum dipakai resmi</span></a>` : ''}
         <i class="jalur" aria-hidden="true"></i><main id="isi" tabindex="-1"></main></div>
-      <nav class="bnav"><svg class="bn-gel" aria-hidden="true"><defs><linearGradient id="gelGaris" x1="0" x2="1"><stop offset="0" stop-color="#D9B86A" stop-opacity="0"/><stop offset=".08" stop-color="#E8C979"/><stop offset=".92" stop-color="#E8C979"/><stop offset="1" stop-color="#D9B86A" stop-opacity="0"/></linearGradient><linearGradient id="gelIsi" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#E8C979" stop-opacity=".26"/><stop offset="1" stop-color="#E8C979" stop-opacity="0"/></linearGradient></defs><path class="gel-isi" fill="url(#gelIsi)"/><path class="gel-garis" fill="none" stroke="url(#gelGaris)"/></svg>${BAWAH.map(([k, t]) => `<a class="bn" href="#/${k}" data-nav="${k}"><span class="bn-ik">${ikon(k)}</span><span>${t}</span></a>`).join('')}<button class="bn" data-act="menuLain" data-nav="lainnya"><span class="bn-ik">${ikon('lainnya')}</span><span>Lainnya</span></button></nav>`;
+      <nav class="bnav" aria-label="Menu bawah">${BAWAH.map(([k, t]) => `<a class="bn" href="#/${k}" data-nav="${k}"><span class="bn-ik">${ikon(k)}</span><span>${t}</span></a>`).join('')}<button class="bn" data-act="menuLain" data-nav="lainnya" aria-controls="sisi" aria-expanded="false"><span class="bn-ik">${ikon('lainnya')}</span><span>Lainnya</span></button></nav>`;
   },
   route() {
     if (!Store.siap) return;
@@ -207,7 +211,7 @@ const App = {
     document.title = `${h.judul || 'SIM-SDM'} · Dayah Ruhul Qur'ani`;
     const aktif = h.menu || nama;
     $$('[data-nav]').forEach(a => a.toggleAttribute('aria-current', a.dataset.nav === aktif || (!BAWAH.some(b => b[0] === aktif) && a.dataset.nav === 'lainnya' && a.classList.contains('bn'))));
-    this.lencana(); Gelombang.ke();
+    this.lencana();
     const grup = MENU.find(([, it]) => it.some(([k]) => k === aktif)), item = grup && grup[1].find(([k]) => k === aktif);
     const jj = $('#jejak'); if (jj) jj.innerHTML = `${grup ? `<span>${grup[0]}</span>${ikon('kanan', 'kecil')}` : ''}<b>${esc(item ? item[1] : (h.judul || ''))}</b>`;
     if (h.setelah) setTimeout(h.setelah, 0);
@@ -217,15 +221,15 @@ const App = {
   /** kaki setiap halaman: ornamen geometri, nama lembaga, tanggal */
   kolofon() {
     const t = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
-    return `<footer class="hal-kaki"><span class="hk-orn" aria-hidden="true"></span><b>Dayah Ruhul Qur'ani Meulaboh</b><span>SIM-SDM · Sekretariat Jenderal · ${t}</span></footer>`;
+    return `<footer class="hal-kaki"><b>Dayah Ruhul Qur'ani Meulaboh</b><span>SIM-SDM · Sekretariat Jenderal · ${t}</span></footer>`;
   },
   /** isi halaman muncul berjenjang (kartu demi kartu), angka menghitung naik */
   animasiMasuk(isi) {
     isi.classList.remove('masuk');
     if (gerakKurang()) return;
-    const SEL = '.hero,.sapa,.kartu,.stat,.banner,.tabs,.saring,.hal-kaki,.sdm-grid>*,.sk-grid>*,.sdm-gol>*,.skv-kop,.langkah,.pratinjau,.lpp-grid>*,.tkgrid>*,.lap-grid>*,.angka5>*';
+    const SEL = '.rqh,.rq-bar,.statgrid,.ros-dua>*,.kal-dua>*,.skd-dua>*,.kartu,.stat,.banner,.tabs,.saring,.hal-kaki,.sdm-grid>*,.sk-grid>*,.sdm-gol>*,.skv-kop,.langkah,.pratinjau,.lpp-grid>*,.tkgrid>*,.lap-grid>*,.angka5>*';
     const semua = [...isi.querySelectorAll(SEL)];
-    const daun = semua.filter(e => e.matches('.hero,.sapa') || !semua.some(x => x !== e && e.contains(x)));
+    const daun = semua.filter(e => e.matches('.rqh,.statgrid') || !semua.some(x => x !== e && e.contains(x)));
     let n = 0;
     daun.forEach(e => { const r = e.getBoundingClientRect(); if (r.top > innerHeight + 200) return; e.style.setProperty('--i', Math.min(n++, 14)); e.classList.add('ms'); });
     [...isi.querySelectorAll('tbody tr')].slice(0, 14).forEach((tr, k) => { tr.style.setProperty('--i', k); tr.classList.add('ms-b'); });
@@ -240,12 +244,14 @@ const App = {
   },
   /** angka kecil di sidebar: hal yang perlu perhatian Sekjen */
   lencana() {
-    const now = hariIni();
     const n = {
-      sk: [D.sk.filter(k => k.status === 'draf').length, 'emas', 'SK draf']
+      sdm: [Hitung.aktif().length, '', 'SDM aktif', ''],
+      sk: [D.sk.filter(k => k.status === 'draf').length, 'emas', 'SK draf', ' draf']
     };
     $$('[data-lencana]').forEach(b => { const v = n[b.dataset.lencana]; const ada = v && v[0] > 0;
-      b.hidden = !ada; if (ada) { b.textContent = v[0]; b.className = 'nav-b ' + v[1]; b.title = `${v[0]} ${v[2]}`; } });
+      b.hidden = !ada; if (ada) { b.textContent = v[0] + v[3]; b.className = v[1]; b.title = `${v[0]} ${v[2]}`; } });
+    const s = $('#sisiSem'); if (s) { const kini = Hitung.semester(), isi = PEM_KOL.map(k => Hitung.pem(k, kini.key).length > 0), n = isi.filter(Boolean).length;
+      s.innerHTML = `<small>Semester berjalan</small><b>${kini.nama}</b><i>${isi.map(x => `<u class="${x ? 'on' : ''}"></u>`).join('')}</i><small>${n} dari ${isi.length} bagian pemetaan terisi</small>`; }
   },
   /** render ulang halaman yang sedang tampil tanpa naik ke atas */
   segarkan() { this._lewatGulir = true; this.route(); }
@@ -257,17 +263,27 @@ Aksi.keluarAkun = async () => {
   else UI.modal('Mode contoh', `<p>Web sedang berjalan dengan data contoh yang tersimpan di perangkat ini saja. Untuk memakai Supabase, isi <code>SUPABASE_URL</code> dan <code>SUPABASE_ANON_KEY</code> di file <code>js/config.js</code>.</p>`,
     { tombol: [{ t: 'Kembalikan data contoh awal', kelas: 'sek', aksi: async () => { if (await UI.konfirmasi('Reset', 'Semua perubahan di perangkat ini dihapus dan diganti data contoh awal.', 'Reset', 1)) { Store.resetContoh(); App.route(); } } }, { t: 'Tutup', nilai: 1 }] });
 };
-Aksi.menuLain = () => {
-  const P = D.meta.pengaturan;
-  UI.modal('Menu', `<a href="#/pengaturan" class="ml-sj" data-x>${UI.foto({ nama: Store.petugas ? Store.namaSaya : P.sekjen || 'Sekretaris Jenderal' }, 44)}<span><small>${Store.petugas ? 'Petugas input · Sekretariat' : 'Sekretaris Jenderal'}</small><b>${esc(Store.petugas ? Store.namaSaya : P.sekjen || 'Nama belum diisi')}</b><em>Dayah Ruhul Qur'ani Meulaboh</em></span></a><div class="menu-lain">${MENU.flatMap(([, it]) => it).filter(([k]) => !BAWAH.some(b => b[0] === k)).map(([k, t]) => `<a href="#/${k}" class="ml-it" data-x>${ikon(k)}<span>${t}</span></a>`).join('')}
-    <button class="ml-it ml-pasang" data-act="pasangApp" data-x>${ikon('unduh')}<span>Pasang aplikasi</span></button>
-    <button class="ml-it" data-act="mulaiTur" data-x>${ikon('bintang')}<span>Tur aplikasi</span></button>
-    <button class="ml-it" data-act="gantiTema" data-x><span class="ik-t">${ikon('bulan')}</span><span class="ik-g">${ikon('matahari')}</span><span class="ml-tema"></span></button>
-    <button class="ml-it" data-act="keluarAkun" data-x>${ikon('keluar')}<span>${Store.mode === 'cloud' ? 'Keluar' : 'Mode contoh'}</span></button></div>`);
+/** Di HP & tablet, "Lainnya" membuka sidebar yang sama seperti di laptop; ketuk lagi atau ketuk di luar untuk menutup. */
+const laci = buka => {
+  const on = document.body.classList.toggle('laci', buka), t = $('.bn[data-act=menuLain]');
+  if (t) t.setAttribute('aria-expanded', String(on));
+  if (on) $('#sisi').scrollTop = 0;
+  return on;
 };
+Aksi.menuLain = () => { laci(); };
+document.addEventListener('click', e => {
+  if (!document.body.classList.contains('laci') || e.target.closest('[data-act=menuLain]')) return;
+  const dalam = e.target.closest('.rqs');
+  if (!dalam || e.target.closest('.rqs a, .rqs [data-act]:not([data-act=gantiTema])')) laci(false);
+}, true);
+addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('laci')) laci(false); });
+{ // geser ke kiri untuk menutup
+  let x0 = null; addEventListener('touchstart', e => { x0 = document.body.classList.contains('laci') ? e.touches[0].clientX : null; }, { passive: true });
+  addEventListener('touchend', e => { if (x0 !== null && x0 - e.changedTouches[0].clientX > 60) laci(false); x0 = null; }, { passive: true });
+}
 Aksi.ayatBerikut = el => {
   UIState.ayatIdx = (UIState.ayatIdx + 1) % AYAT_DASH.length;
-  const box = el.closest('.hero-ayat'); if (!box) return;
+  const box = el.closest('.rqh-ayat'); if (!box) return;
   box.classList.add('keluar');
   setTimeout(() => { const t = document.createElement('div'); t.innerHTML = UI.ayatHero(AYAT_DASH[UIState.ayatIdx], { ganti: true }); box.replaceWith(t.firstElementChild); }, 220);
 };
@@ -333,7 +349,7 @@ Aksi.gantiTema = el => {
 
 document.addEventListener('click', e => {
   const g = e.target.closest('.ayat-ganti'); if (g) return Aksi.ayatBerikut(g);
-  const ha = e.target.closest('.hero-ayat'); if (ha && innerWidth < 700) { ha.classList.toggle('buka'); return; }
+  const ha = e.target.closest('.rqh-ayat'); if (ha && innerWidth < 700) { ha.classList.toggle('buka'); return; }
   const el = e.target.closest('[data-act]'); if (!el) return;
   const f = Aksi[el.dataset.act]; if (!f) return console.warn('aksi?', el.dataset.act);
   e.preventDefault();
@@ -384,44 +400,10 @@ const Migrasi = {
   },
 };
 
-/** HP/tablet: garis emas bercahaya di bilah bawah yang naik membentuk gundukan di tab aktif dan meluncur saat pindah. */
-const Gelombang = {
-  x: null, _raf: 0,
-  bentuk(cx, W, H) {
-    const b = H - 1.5, t = 3, hw = Math.min(33, W / 11), R = Math.min(22, H / 2), r = R - 1.5, f = v => v.toFixed(1);
-    const kiri = Math.max(R, cx - hw - 18), kanan = Math.min(W - R, cx + hw + 18);
-    const gundukan = `L${f(kiri)} ${f(b)}C${f(cx - hw + 2)} ${f(b)} ${f(cx - hw * .7)} ${t} ${f(cx)} ${t}C${f(cx + hw * .7)} ${t} ${f(cx + hw - 2)} ${f(b)} ${f(kanan)} ${f(b)}`;
-    return {
-      garis: `M1.5 ${f(H - R)}A${f(r)} ${f(r)} 0 0 0 ${f(R)} ${f(b)}${gundukan}L${f(W - R)} ${f(b)}A${f(r)} ${f(r)} 0 0 0 ${f(W - 1.5)} ${f(H - R)}`,
-      isi: `M${f(kiri)} ${f(b)}${gundukan.replace(/^L[^C]+/, '')}Z`,
-    };
-  },
-  gambar(cx) {
-    const nav = $('.bnav'), svg = nav && nav.querySelector('.bn-gel'); if (!svg) return;
-    const W = nav.clientWidth, H = nav.clientHeight; svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-    const d = this.bentuk(cx, W, H);
-    svg.querySelector('.gel-garis').setAttribute('d', d.garis); svg.querySelector('.gel-isi').setAttribute('d', d.isi);
-  },
-  ke(instan) {
-    const nav = $('.bnav'); if (!nav || !nav.offsetWidth) return;
-    const a = nav.querySelector('.bn[aria-current]') || nav.querySelector('.bn');
-    const tuju = a.offsetLeft + a.offsetWidth / 2;
-    cancelAnimationFrame(this._raf);
-    if (this.x == null || instan || gerakKurang()) { this.x = tuju; return this.gambar(tuju); }
-    const dari = this.x, t0 = performance.now(), lama = 620;
-    const jalan = now => {
-      const p = Math.min(1, (now - t0) / lama), e = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
-      this.x = dari + (tuju - dari) * e; this.gambar(this.x);
-      if (p < 1) this._raf = requestAnimationFrame(jalan);
-    };
-    this._raf = requestAnimationFrame(jalan);
-  },
-};
-addEventListener('resize', () => Gelombang.ke(true));
-// gundukan langsung bergerak saat tab diketuk (sebelum halaman selesai dimuat)
+// tab bawah langsung menyala saat diketuk (sebelum halaman selesai dimuat)
 document.addEventListener('pointerdown', e => {
   const b = e.target.closest('.bnav .bn'); if (!b || b.dataset.act) return;
-  $$('.bnav .bn').forEach(x => x.toggleAttribute('aria-current', x === b)); Gelombang.ke();
+  $$('.bnav .bn').forEach(x => x.toggleAttribute('aria-current', x === b));
 });
 
 window.addEventListener('DOMContentLoaded', () => App.mulai());

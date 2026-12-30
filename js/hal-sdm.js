@@ -8,7 +8,7 @@ Hal.sdm = () => {
     .filter(s => (!UISdm.gol || s.golongan === UISdm.gol) && (!UISdm.status || s.status === UISdm.status))
     .filter(s => !UISdm.q || `${s.nama} ${s.idrq} ${s.tugas_utama}`.toLowerCase().includes(UISdm.q.toLowerCase()))
     .sort((a, b) => a.nama.localeCompare(b.nama));
-  const html = `${UI.hero('Data SDM', `${Hitung.aktif().length} SDM aktif · ${D.sdm.filter(s => s.aktif === false).length} keluar/mutasi (riwayat tetap tersimpan).`, { eyebrow: 'Sumber daya', ayat: 'sdm',
+  const html = `${UI.hero('Data SDM', `${Hitung.aktif().length} SDM aktif, ${D.sdm.filter(s => s.aktif === false).length} keluar atau mutasi`, { ayat: 'sdm',
       aksi: `<button class="btn emas" data-act="tambahSDM">${ikon('plus', 'kecil')} Tambah SDM</button><button class="btn sek" data-act="imporExcel" data-jenis="sdm">Impor Excel</button><button class="btn sek" data-act="eksporSDM">${ikon('unduh', 'kecil')} Ekspor</button>` })}
   <div class="saring">
     <label class="cari">${ikon('cari', 'kecil')}<input type="search" id="cariSDM" placeholder="Cari nama, ID RQ, tugas…" value="${esc(UISdm.q)}"></label>
@@ -129,11 +129,11 @@ Hal.profil = (id) => {
   <section class="kartu"><div class="kartu-h"><h2>Perjalanan per semester</h2><small class="muted">sejak masuk · geser untuk melihat semester lama</small></div>
     <div class="grid2 rapat">
       <div><h3 class="sub">JP per semester <span class="tren-l ${tJP.t === 'Meningkat' ? 'naik' : tJP.t === 'Menurun' ? 'turun' : ''}">${tJP.t} ${tJP.p ? (tJP.p > 0 ? '+' : '') + tJP.p + '%' : ''}</span></h3>
-        <div class="gulir-x ke-akhir">${UI.kolom(seri.map(x => ({ label: x.sem.pendek, nilai: [{ v: x.v ? x.v.jp : 0, warna: '#13306E' }], teks: x.v ? bulat(x.v.jp) : '–' })), { satuan: 'JP' })}</div>
+        <div class="gulir-x ke-akhir">${UI.kolom(seri.map(x => ({ label: x.sem.pendek, nilai: [{ v: x.v ? x.v.jp : 0, warna: '#1557F0' }], teks: x.v ? bulat(x.v.jp) : '–' })), { satuan: 'JP' })}</div>
         <small class="muted">JP mengajar madrasah, tahfidz & LPP per semester (JP/bulan × 6), 1 JP = ${Hitung.A.jp.menit} menit.</small></div>
       <div><h3 class="sub">Kepanitiaan per semester <span class="tren-l ${tP > 0 ? 'naik' : tP < 0 ? 'turun' : ''}">${tP > 0 ? '+' : ''}${tP} kegiatan</span></h3>
-        <div class="gulir-x ke-akhir">${UI.kolom(seri.map(x => ({ label: x.sem.pendek, nilai: [{ v: x.panitia.pimpinan, warna: '#B8923A' }, { v: x.panitia.anggota, warna: '#3E6B2F' }], teks: x.panitia.n || '' })), { satuan: 'kegiatan' })}</div>
-        <div class="legenda"><span><i style="background:#B8923A"></i>Pimpinan panitia</span><span><i style="background:#3E6B2F"></i>Anggota/seksi</span><span class="muted">SK dibatalkan tidak dihitung</span></div></div>
+        <div class="gulir-x ke-akhir">${UI.kolom(seri.map(x => ({ label: x.sem.pendek, nilai: [{ v: x.panitia.pimpinan, warna: '#F6B92B' }, { v: x.panitia.anggota, warna: '#12966A' }], teks: x.panitia.n || '' })), { satuan: 'kegiatan' })}</div>
+        <div class="legenda"><span><i style="background:#F6B92B"></i>Pimpinan panitia</span><span><i style="background:#12966A"></i>Anggota/seksi</span><span class="muted">SK dibatalkan tidak dihitung</span></div></div>
     </div>
     <div class="catatan-piket"><div class="kartu-h"><h3 class="sub">Catatan tambahan · Guru piket</h3><button class="lnk" data-act="tambahPiket" data-sdm="${s.id}">+ Piket</button></div>
       ${D.piket.filter(p => p.sdm === s.id).map(p => `<div class="piket-b"><span><b>${(p.hari || []).join(', ')}</b> · ${esc(p.unit || '')} · sejak ${fmtTgl(p.sejak, 1)}${p.sampai ? ' s.d. ' + fmtTgl(p.sampai, 1) : ''} ${esc(p.ket || '')}</span><span><button class="lnk" data-act="ubahPiket" data-id="${p.id}">Ubah</button> <button class="lnk bahaya" data-act="hapusPiket" data-id="${p.id}">Hapus</button></span></div>`).join('') || '<p class="small muted">Tidak ada tugas piket. Piket dihitung ke mandat, tidak ke grafik JP.</p>'}</div>
@@ -171,9 +171,9 @@ function medali(c) {
 }
 
 const JENIS_PERISTIWA = {
-  mulai: ['Mulai khidmat', '#13306E', '◆'], status: ['Status', '#3E6B2F', '★'], jabatan: ['Jabatan & amanah', '#B8923A', '▲'], 'jabatan-selesai': ['Selesai amanah', '#8A7A5A', '▽'],
-  naik: ['Naik predikat mandat', '#6B4C8A', '↑'], panitia: ['Kepanitiaan', '#3E6B2F', '●'], prestasi: ['Prestasi', '#D94137', '✦'], pendidikan: ['Pendidikan', '#3F5E6B', '▣'],
-  usulan: ['Usulan amanah', '#C98A00', '✉'], keluar: ['Keluar/mutasi', '#B42F26', '■'], lain: ['Lainnya', '#7D6253', '•']
+  mulai: ['Mulai khidmat', '#1557F0', '◆'], status: ['Status', '#12966A', '★'], jabatan: ['Jabatan & amanah', '#F6B92B', '▲'], 'jabatan-selesai': ['Selesai amanah', '#7C8DB5', '▽'],
+  naik: ['Naik predikat mandat', '#6B4C8A', '↑'], panitia: ['Kepanitiaan', '#12966A', '●'], prestasi: ['Prestasi', '#C22F4E', '✦'], pendidikan: ['Pendidikan', '#0790EB', '▣'],
+  usulan: ['Usulan amanah', '#E09A00', '✉'], keluar: ['Keluar/mutasi', '#C22F4E', '■'], lain: ['Lainnya', '#7C8DB5', '•']
 };
 const SARING_RIWAYAT = { semua: null, jabatan: ['jabatan', 'jabatan-selesai', 'naik', 'usulan'], panitia: ['panitia'], prestasi: ['prestasi'], pendidikan: ['pendidikan'], status: ['mulai', 'status', 'keluar'] };
 

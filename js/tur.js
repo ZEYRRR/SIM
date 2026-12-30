@@ -12,16 +12,16 @@ const Tur = {
     return [
       { judul: `Ahlan wa sahlan, ${nama}`, ikon: 'dashboard',
         isi: `Selamat datang di <b>SIM-SDM Dayah Ruhul Qur'ani</b>. Tur singkat ini (±1 menit) mengenalkan bagian-bagian penting aplikasi.${ptg ? ' Anda masuk sebagai <b>Petugas input</b>.' : ''}` },
-      { rute: '#/dashboard', sel: hp ? '.bnav' : '.side nav', judul: 'Menu utama',
-        isi: hp ? 'Menu utama ada di bawah layar. Menu lain (Pemetaan, Kalender, Laporan, Pengaturan) dibuka dari tombol <b>Lainnya</b>.'
+      { rute: '#/dashboard', sel: hp ? '.bnav' : '.rqs nav', judul: 'Menu utama',
+        isi: hp ? 'Menu utama ada di bawah layar. Menu lain (Pemetaan, Kalender, Laporan, Pengaturan) ada di menu samping, dibuka dari tombol <b>Lainnya</b>.'
           : 'Semua halaman ada di menu kiri: Dashboard, data sumber daya, Laporan, dan Pengaturan. Angka kecil menandakan ada yang perlu diperhatikan.' },
       { rute: '#/dashboard', sel: '#isi > .tabs', judul: 'Dashboard',
         isi: '<b>Ringkasan</b> kondisi SDM hari ini, <b>Peta Mandat</b> (JP, kepanitiaan, masa kerja, bagan jabatan), dan <b>Kesiapan Amanah</b>.' },
-      { rute: '#/sdm', sel: '[data-act=tambahSDM]', judul: 'Data SDM',
+      { rute: '#/sdm', sel: '#isi [data-act=tambahSDM]', judul: 'Data SDM',
         isi: 'Tambah ustadz/ustadzah dan tenaga kependidikan di sini. Ketuk kartu seseorang untuk membuka profil lengkap: identitas, pendidikan, riwayat, prestasi.' },
       { rute: '#/pemetaan', sel: '#isi .tabs', judul: 'Pemetaan Tugas',
         isi: 'Isi roster MA/MTs, halaqah tahfidz, cabang LPP, pengasuhan, dan badan usaha. <b>Semua JP dihitung dari sini</b>, jadi jaga agar sesuai kenyataan.' },
-      { rute: '#/sk', sel: '[data-act=skBaru]', judul: 'SK Kepanitiaan',
+      { rute: '#/sk', sel: '#isi [data-act=skBaru]', judul: 'SK Kepanitiaan',
         isi: ptg ? 'Susun <b>draf SK</b> dalam 3 langkah: identitas, susunan panitia, periksa. Penerbitan SK dilakukan oleh Sekjen.'
           : 'Susun SK dalam 3 langkah lalu <b>Terbitkan</b>. Nomor terkunci otomatis dan panitia langsung masuk ke poin kepanitiaan.' },
       { rute: '#/dashboard/peta', sel: '.peta-bag', judul: 'Peta Mandat',
@@ -31,8 +31,8 @@ const Tur = {
       { rute: '#/pengaturan', sel: ptg ? '.peran-k' : '.tpl', judul: ptg ? 'Akun Anda' : 'Impor Excel & cadangan',
         isi: ptg ? 'Di sini tertulis apa saja yang dapat Anda kerjakan. Impor Excel dan cadangan data juga ada di halaman ini.'
           : 'Unduh <b>template Excel</b>, isi data asli, lalu impor. Di halaman ini juga ada cadangan data, aturan JP, dan pengelolaan akun.' },
-      { rute: '#/pengaturan', sel: hp ? '.bn[data-act=menuLain]' : '.side-kaki', judul: 'Tema & keluar',
-        isi: hp ? 'Lewat <b>Lainnya</b> Anda dapat mengganti mode terang/gelap, memasang aplikasi, dan keluar.'
+      { rute: '#/pengaturan', sel: hp ? '.bn[data-act=menuLain]' : '.rqs-lain', judul: 'Tema & keluar',
+        isi: hp ? 'Ketuk <b>Lainnya</b> untuk membuka menu samping: semua halaman, mode terang/gelap, pasang aplikasi, dan keluar. Ketuk lagi atau ketuk di luar untuk menutup.'
           : 'Ganti mode terang/gelap dan keluar dari akun lewat tombol di bawah menu.' },
       { rute: '#/dashboard', judul: 'Siap digunakan', ikon: 'bintang', akhir: 1,
         isi: 'Tur selesai. Tur dapat diulang kapan saja dari <b>Pengaturan → Tampilan → Tur aplikasi</b>. Panduan lengkap tersedia dalam berkas PDF dari Sekjen.' }

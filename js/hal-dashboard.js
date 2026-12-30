@@ -7,18 +7,19 @@ Hal.dashboard = (tab, bag) => {
   const t = UIState.tabDash;
   const tabs = [['ringkasan', 'Ringkasan'], ['peta', 'Peta Mandat'], ['kesiapan', 'Kesiapan Amanah']];
   const isi = t === 'peta' ? petaMandat(bag) : t === 'kesiapan' ? kesiapanAmanah() : ringkasan();
-  return { judul: 'Dashboard', menu: 'dashboard', html: `<div class="tabs" role="tablist">${tabs.map(([k, n]) => `<a role="tab" href="#/dashboard/${k}" aria-selected="${k === t}">${n}</a>`).join('')}</div>${isi.html}`, setelah: isi.setelah };
+  const bar = `<div class="tabs" role="tablist">${tabs.map(([k, n]) => `<a role="tab" href="#/dashboard/${k}" aria-selected="${k === t}">${n}</a>`).join('')}</div>`;
+  // kepala halaman selalu paling atas, disusul tab dashboard
+  let kepala = ''; const badan = isi.html.replace(/<section class="rqh[\s\S]*?<\/section>/, x => { kepala = x; return ''; });
+  return { judul: 'Dashboard', menu: 'dashboard', html: `${kepala}${bar}${badan}`, setelah: isi.setelah };
 };
 
 function sapaan() {
-  const jam = new Date().getHours();
-  const waktu = jam < 11 ? 'Selamat pagi' : jam < 15 ? 'Selamat siang' : jam < 18 ? 'Selamat sore' : 'Selamat malam';
   let hijri = '';
   try { hijri = new Intl.DateTimeFormat('id-ID-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date()).replace(/ H$/, '') + ' H'; } catch (e) { }
-  return `<section class="sapa anim"><span class="sapa-foto" aria-hidden="true"></span><div class="sapa-isi">
-    <div><span class="eyebrow">${waktu}</span><h1>Assalamu'alaikum, ${esc(D.meta.pengaturan.sekjen || 'Sekjen')}</h1><p>Sekretaris Jenderal · ${Hitung.semester().nama}${D.meta.pengaturan.sekjen ? '' : ` · <a href="#/pengaturan" class="sapa-isi-nama">Isi nama Sekjen ›</a>`}</p></div>
-    <div class="sapa-info"><b id="jam" class="jam">--.--</b><span>${new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span><span class="hijri">${hijri}</span><span id="cuaca" class="cuaca">Memuat cuaca…</span></div>
-  </div>${UI.ayatHero(AYAT_DASH[UIState.ayatIdx], { ganti: true })}</section>`;
+  const P = D.meta.pengaturan, nama = Store.petugas ? Store.namaSaya : P.sekjen;
+  return UI.hero("Assalamu'alaikum", `${esc(nama || 'Sekretaris Jenderal')} · ${Hitung.semester().nama}${Store.petugas || P.sekjen ? '' : ` · <a href="#/pengaturan">Isi nama Sekjen</a>`}
+    <small><span id="jam" class="jam">--.--</span> · ${new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}${hijri ? ' · ' + hijri : ''}<span id="cuaca" class="cuaca">Memuat cuaca…</span></small>`,
+    { ayat: AYAT_DASH[UIState.ayatIdx], ganti: true, kelas: 'sapaan' });
 }
 function jalankanJam() {
   const f = () => { const j = $('#jam'); if (!j) return clearInterval(App._jam); const d = new Date(); j.textContent = `${String(d.getHours()).padStart(2, '0')}.${String(d.getMinutes()).padStart(2, '0')}`; };
@@ -46,7 +47,8 @@ function ringkasan() {
   const nonMusim = aktif.filter(s => s.status !== 'Musiman');
   const siap = nonMusim.filter(s => kes[s.id].skor >= 5);
   const pari = aktif.filter(s => M[s.id].tingkat === 'A');
-  const pari2 = pari.filter(s => !M[s.id].tanpaJP), prat = aktif.filter(s => M[s.id].tingkat === 'E' && !M[s.id].tanpaJP);
+  const pari2 = pari.filter(s => !M[s.id].tanpaJP);
+  const draf = D.sk.filter(k => k.status === 'draf');
   const top = aktif.filter(s => !M[s.id].tanpaJP).sort((a, b) => M[b.id].total - M[a.id].total).slice(0, 10);
   const maks = Math.max(...top.map(s => M[s.id].total), 1);
   const kandidat = nonMusim.filter(s => kes[s.id].skor >= 4).sort((a, b) => kes[b.id].skor - kes[a.id].skor || M[b.id].total - M[a.id].total).slice(0, 6);
@@ -60,13 +62,13 @@ function ringkasan() {
   const html = `${sapaan()}
   ${pengingat.length ? `<div class="pengingat anim">${pengingat.slice(0, 5).map(p => `<a href="${p.go}" class="pg pg-${p.jenis}">${esc(p.t)}</a>`).join('')}</div>` : ''}
   <div class="statgrid">
-    <a class="stat anim" href="#/sdm"><span>SDM aktif</span><b>${aktif.length}</b><small>${D.sdm.length - aktif.length} keluar/mutasi tersimpan</small></a>
-    <a class="stat anim ok" href="#/dashboard/kesiapan"><span>Siap diamanahkan</span><b>${siap.length}</b><small>skor kesiapan 5/5</small></a>
-    <a class="stat anim emas" href="#/dashboard/peta"><span>Predikat JP A</span><b>${pari2.length}</b><small>≥ ${Hitung.A.batas_jp.a} JP/bulan</small></a>
-    <a class="stat anim info" href="#/dashboard/peta"><span>Predikat JP E</span><b>${prat.length}</b><small>&lt; ${Hitung.A.batas_jp.d} JP/bulan (selain yang tidak mengajar)</small></a>
+    <a class="stat" href="#/sdm"><span>SDM aktif</span><b>${aktif.length}</b><small>${D.sdm.length - aktif.length} keluar atau mutasi</small></a>
+    <a class="stat" href="#/dashboard/kesiapan"><span>Siap menerima amanah</span><b>${siap.length}</b><small>skor kesiapan 5/5</small></a>
+    <a class="stat" href="#/dashboard/peta"><span>Beban tugas tinggi</span><b>${pari2.length}</b><small>Predikat A, ${Hitung.A.batas_jp.a} JP ke atas</small></a>
+    <a class="stat sorot" href="#/sk"><span>SK menunggu penetapan</span><b>${draf.length}</b><small>${esc(draf[0]?.nama || 'Tidak ada draf SK')}</small></a>
   </div>
   <div class="grid2">
-    <section class="kartu anim"><div class="kartu-h"><h2>JP tertinggi per bulan</h2><a class="lnk" href="#/dashboard/peta">Peta Mandat ›</a></div>
+    <section class="kartu anim"><div class="kartu-h"><h2>Beban tugas tertinggi</h2><a class="lnk" href="#/dashboard/peta">Peta Mandat ›</a></div>
       ${top.map(s => `<a class="pm-b mini" href="#/profil/${s.id}"><span class="pm-n">${esc(s.nama)}</span>${UI.batang(M[s.id], maks)}<span class="pm-v">${bulat(M[s.id].total)}</span></a>`).join('')}${UI.legenda()}</section>
     <section class="kartu anim"><div class="kartu-h"><h2>Kandidat amanah</h2><a class="lnk" href="#/dashboard/kesiapan">Semua ›</a></div>
       ${kandidat.length ? kandidat.map(s => { const k = kes[s.id]; return `<div class="kand">${UI.foto(s, 42)}<div class="kand-i"><a href="#/profil/${s.id}" class="nmlink">${esc(s.nama)}</a>
@@ -92,7 +94,7 @@ function statusUsulan(u) {
 
 /* ---------------- Peta Mandat: 4 bagian ---------------- */
 const BAGIAN_PETA = [['jp', '1 · JP Mengajar'], ['panitia', '2 · Kepanitiaan'], ['masa', '3 · Masa Kerja'], ['bagan', '4 · Bagan Jabatan']];
-const WARNA_PERAN = { ketua: 'var(--k-jabatan,#B8923A)', koord: 'var(--k-jadwal,#13306E)', anggota: 'var(--k-panitia,#3E6B2F)' };
+const WARNA_PERAN = { ketua: 'var(--k-jabatan,#F6B92B)', koord: 'var(--k-jadwal,#1557F0)', anggota: 'var(--k-panitia,#12966A)' };
 
 function petaMandat(bag) {
   if (bag && BAGIAN_PETA.some(b => b[0] === bag)) UIPeta.bag = bag;
@@ -117,7 +119,7 @@ function petaJP() {
   const maks = Math.max(1, ...list.map(s => M[s.id].jpBulan));
   const kini = Hitung.semKey(Hitung.semLihat), ars = Hitung.arsip(kini.key);
   const totalKat = k => mengajar.reduce((a, s) => a + M[s.id].per[k], 0);
-  const html = `${UI.hero('Peta Mandat', `JP mengajar tiap SDM per bulan di madrasah, tahfidz, dan LPP. ${kini.nama}.`, { eyebrow: 'Dashboard', ayat: 'peta',
+  const html = `${UI.hero('Peta Mandat', `Beban mengajar tiap SDM, ${kini.nama}`, { ayat: 'peta',
       aksi: `<button class="btn emas" data-act="arsipSemester">${ikon('kunci', 'kecil')} ${ars && ars.terkunci ? 'Semester terkunci' : 'Arsipkan & kunci semester'}</button><button class="btn sek" data-act="unduhRekap">${ikon('unduh', 'kecil')} Unduh rekap</button>` })}
   <div class="tkgrid">${TINGKAT.slice().reverse().map(t => `<button class="tkk tkk-${t.toLowerCase()} ${UIPeta.tingkat === t ? 'on' : ''}" data-act="petaTingkat" data-t="${t}"><span>Predikat ${t}</span><b>${hitungTk[t]}</b><small>${KET_PREDIKAT[t]} · ${Hitung.rentang(t)} JP</small></button>`).join('')}
     <button class="tkk tkk-jkt ${UIPeta.tingkat === 'jkt' ? 'on' : ''}" data-act="petaTingkat" data-t="jkt"><span>Tanpa JP</span><b>${tanpa.length}</b><small>tidak mengajar</small></button></div>
@@ -154,7 +156,7 @@ function petaPanitia() {
   const belum = aktif.filter(s => !PP[s.id].n);
   const maks = Math.max(1, ...ikut.map(s => PP[s.id].poin));
   const jml = k => ikut.reduce((a, s) => a + PP[s.id][k], 0);
-  const html = `${UI.hero('Keaktifan Kepanitiaan', `Poin keterlibatan setiap SDM dalam kepanitiaan · ${sm.nama}. SK yang dibatalkan tidak dihitung.`, { eyebrow: 'Peta Mandat', ayat: 'peta' })}
+  const html = `${UI.hero('Keaktifan Kepanitiaan', `Poin keterlibatan tiap SDM, ${sm.nama}`, { ayat: 'peta' })}
   <div class="tkgrid">
     <div class="tkk tkk-a"><span>Ketua panitia</span><b>${jml('ketua')}</b><small>${P.ketua} poin per kegiatan</small></div>
     <div class="tkk tkk-b"><span>Koordinator · Sekretaris · Bendahara · PJ</span><b>${jml('koord')}</b><small>${P.koord} poin per kegiatan</small></div>
@@ -193,11 +195,11 @@ function petaMasa() {
   const maks = Math.max(1, ...Object.values(masa));
   const kel = [['≥ 10 tahun', x => x >= 10, 'tkk-a'], ['5–10 tahun', x => x >= 5 && x < 10, 'tkk-b'], ['2–5 tahun', x => x >= 2 && x < 5, 'tkk-c'], ['< 2 tahun', x => x < 2, 'tkk-e']];
   const rata = aktif.length ? Object.values(masa).reduce((a, b) => a + b, 0) / aktif.length : 0;
-  const html = `${UI.hero('Masa Kerja', `Lama berkhidmat setiap SDM aktif, diurutkan dari yang terlama hingga yang terbaru. Rata-rata ${bulat(rata, 1)} tahun.`, { eyebrow: 'Peta Mandat', ayat: 'peta' })}
+  const html = `${UI.hero('Masa Kerja', `Lama berkhidmat SDM aktif, rata-rata ${bulat(rata, 1)} tahun`, { ayat: 'peta' })}
   <div class="tkgrid">${kel.map(([t, f, c]) => `<div class="tkk ${c}"><span>${t}</span><b>${aktif.filter(s => f(masa[s.id])).length}</b><small>SDM aktif</small></div>`).join('')}</div>
   <div class="saring"><select data-ubah="petaGol" aria-label="Golongan"><option value="">Semua golongan</option>${Object.entries(GOLONGAN).map(([k, g]) => `<option value="${k}" ${UIPeta.gol === k ? 'selected' : ''}>${g.nama}</option>`).join('')}</select></div>
   <section class="kartu"><div class="pm-list">${aktif.map((s, i) => `<a class="pm-b" href="#/profil/${s.id}">${UI.foto(s, 34)}<span class="pm-n"><b>${i + 1}. ${esc(s.nama)}</b><small>${esc(s.tugas_utama || GOLONGAN[s.golongan]?.nama || '')}</small></span>
-      ${UI.batangSeg([{ v: masa[s.id], warna: 'var(--k-jabatan,#B8923A)', t: Hitung.teksKhidmat(s) }], maks)}
+      ${UI.batangSeg([{ v: masa[s.id], warna: 'var(--k-jabatan,#F6B92B)', t: Hitung.teksKhidmat(s) }], maks)}
       <span class="pm-sp"><small class="muted">sejak ${fmtTgl(Hitung.tglMasuk(s), 1)}</small></span>
       <span class="pm-v"><b>${Hitung.teksKhidmat(s).replace(/ th .*/, '')}</b><small>${/th/.test(Hitung.teksKhidmat(s)) ? 'th ' + Hitung.teksKhidmat(s).replace(/^.* th /, '') : ''}</small></span>${UI.pil(s.status, s.status === 'Tetap' ? 'ok' : 'info')}</a>`).join('') || UI.kosong('Belum ada SDM aktif.')}</div></section>`;
   return { html };
@@ -288,7 +290,7 @@ function petaBagan() {
   const atas = tingkat.map((n, i) => `<div class="bg-lv" style="--t:${i * LANGKAH}ms"><div class="bg-n ${kelasPuncak(i)}" style="--t:${i * LANGKAH}ms">${tombolUbah(n)}<span class="bg-j">${esc(n.jabatan)}</span>${i === 0 ? '<span class="bg-logo" aria-hidden="true"></span>' : ''}${pemegangHTML(n)}</div></div>`).join('');
   const lvUnit = tingkat.length * LANGKAH;
   const unit = kini.map((n, k) => kartu(n, lvUnit + 250 + k * 110, 'bg-unit')).join('');
-  const html = `${UI.hero('Bagan Jabatan', "Susunan jabatan Dayah Ruhul Qur'ani. Ketuk ikon pena untuk mengubah, atau tambah jabatan baru.", { eyebrow: 'Peta Mandat', ayat: 'peta',
+  const html = `${UI.hero('Bagan Jabatan', 'Susunan jabatan dayah', { ayat: 'peta',
       aksi: `<button class="btn emas" data-act="tambahJabatan">${ikon('plus', 'kecil')} Tambah jabatan</button><button class="btn sek" data-act="putarBagan">Putar animasi</button>` })}
   <section class="kartu bagan-k"><div class="bagan ${anim ? 'anim-bagan' : ''}" id="bagan">
     ${atas}${kini.length ? `<div class="bg-lv bg-unit-lv" style="--t:${lvUnit}ms">${unit}</div>` : ''}
@@ -403,7 +405,7 @@ function kesiapanAmanah() {
   const n = {}; lab.forEach(l => n[l] = list.filter(s => K[s.id].label === l).length);
   if (UIKes.label) list = list.filter(s => K[s.id].label === UIKes.label);
   list.sort((a, b) => K[b.id].skor - K[a.id].skor || M[b.id].total - M[a.id].total);
-  const html = `${UI.hero('Kesiapan Amanah', 'Siapa yang layak naik status, diberi tugas tambahan, atau jabatan. Tenaga musiman tidak ditampilkan.', { eyebrow: 'Dashboard', ayat: 'kesiapan',
+  const html = `${UI.hero('Kesiapan Amanah', 'Kelayakan naik status dan memegang jabatan', { ayat: 'kesiapan',
       aksi: `<button class="btn sek" data-act="aturSyarat">Atur syarat</button>` })}
   <div class="tkgrid">${lab.map((l, i) => `<button class="tkk ks${i} ${UIKes.label === l ? 'on' : ''}" data-act="kesLabel" data-t="${l}"><span>${l}</span><b>${n[l]}</b><small>${['skor 5/5', 'skor 4', 'skor 3', 'skor ≤ 2'][i]}</small></button>`).join('')}</div>
   <div class="saring"><select data-ubah="kesGol"><option value="">Semua golongan</option>${Object.entries(GOLONGAN).map(([k, g]) => `<option value="${k}" ${UIKes.gol === k ? 'selected' : ''}>${g.nama}</option>`).join('')}</select>

@@ -38,6 +38,7 @@ const IKON = {
   unduh: '<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>', cari: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
   wa: '<path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/>', tutup: '<path d="M6 6l12 12M18 6L6 18"/>', kiri: '<path d="M15 5l-7 7 7 7"/>', kanan: '<path d="M9 5l7 7-7 7"/>',
   kunci: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', keluar: '<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>',
+  sdmTambah: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5M19 7v6M16 10h6"/>', skTambah: '<path d="M13 3H6v18h13v-9"/><path d="M9 13h6M9 17h4M18 3v6M15 6h6"/>',
   matahari: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
   bulan: '<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',
   bintang: '<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1L3.2 9.4l6.1-.8z"/>'
@@ -63,11 +64,21 @@ LAMBANG.dashboard = LAMBANG.ringkasan; LAMBANG.profil = LAMBANG.sdm;
 const lambang = k => { const s = LAMBANG[k]; if (!s) return '';
   return `<span class="hero-lmb lmb-${k}" aria-hidden="true"><svg viewBox="0 0 48 48">${s.replace(/<(path|rect|circle)(?![^>]*class="lb-sapu)/g, '<$1 pathLength="1"')}</svg></span>`; };
 
-/** Foto suasana dayah di kotak judul menu; menu lain memakai ornamen geometri. */
-/** foto kotak judul: tiap halaman berbeda (dashboard memakai foto masjid, halaman masuk foto senja) */
-const FOTO_HAL = { peta: 'gedung-sm.jpg', kesiapan: 'foto-saf.jpg', sdm: 'foto-santri.jpg', pemetaan: 'foto-madrasah.jpg', pendidikan: 'foto-kajian.jpg',
-  lpp: 'foto-santri-dekat.jpg', kalender: 'foto-senja-kubah.jpg', sk: 'foto-madrasah-sayap.jpg', laporan: 'foto-kajian-mihrab.jpg',
-  keputusan: 'foto-saf-barisan.jpg', pengaturan: 'foto-senja.jpg' };
+/** Foto di tengah kepala halaman: [berkas, posisi tegak]. */
+const FOTO_HAL = { ringkasan: ['rq-masjid.jpg', 33], peta: ['rq-apel-halaman.jpg', 38], kesiapan: ['rq-apel-panggung.jpg', 62], sdm: ['rq-apel-panggung.jpg', 62], pemetaan: ['rq-apel-halaman.jpg', 38],
+  pendidikan: ['foto-kajian.jpg', 45], lpp: ['foto-santri-dekat.jpg', 40], kalender: ['rq-apel-panggung.jpg', 62], sk: ['rq-masjid.jpg', 33], laporan: ['foto-madrasah.jpg', 50],
+  pengaturan: ['rq-masjid.jpg', 33] };
+/** Logo RQ sebagai garis vektor: badan (Ra & Qaf) dan dua nuqta. */
+const LOGO_RQ = { badan: 'M286.5 901.3C317.8 899.4 348.3 893.0 375.5 882.6C377.9 881.7 381.2 880.4 382.8 879.8C390.3 876.9 408.7 868.0 417.8 862.7C429.5 856.0 447.0 844.2 454.0 838.2C455.7 836.7 458.6 834.3 460.4 832.9C472.3 823.5 491.6 802.9 503.2 787.3C509.1 779.4 519.2 764.3 521.1 760.4C521.6 759.5 523.1 756.8 524.5 754.4C529.4 745.9 535.1 733.8 539.5 722.8C540.7 719.7 542.3 715.7 543.0 714.0C550.8 694.4 558.7 661.2 561.5 635.8C561.8 633.3 562.3 629.3 562.5 627.0C562.8 624.7 563.2 620.0 563.3 616.5C563.5 613.0 563.8 607.0 564.0 603.1C564.4 594.7 564.3 573.0 563.7 566.2C563.5 563.6 563.0 557.4 562.6 552.3C562.3 547.3 561.6 540.5 561.2 537.3C560.7 534.1 560.3 530.3 560.2 528.8C560.0 527.4 559.7 524.9 559.3 523.3C559.0 521.8 558.6 519.4 558.5 518.0C558.2 514.4 556.0 502.4 554.1 493.7C553.7 491.6 552.9 487.7 552.3 485.0C551.3 479.9 550.7 478.7 549.2 478.2C547.4 477.6 548.9 476.3 519.3 504.6C515.0 508.8 509.3 514.2 506.7 516.7C504.0 519.1 498.0 524.8 493.4 529.3C488.8 533.8 482.1 540.2 478.6 543.5C469.9 551.7 469.5 552.3 470.5 557.0C470.8 558.4 471.3 562.1 471.7 565.2C472.0 568.3 472.5 572.3 472.8 574.2C473.3 577.7 473.8 583.0 474.3 591.3C474.5 594.2 474.8 598.6 475.0 601.2C475.6 608.2 475.0 636.4 474.2 639.7C474.1 640.1 473.8 643.2 473.5 646.4C472.5 658.9 469.3 676.4 465.8 688.6C453.1 733.5 431.6 767.9 397.3 798.4C380.0 813.8 352.2 830.8 331.0 839.0C328.7 839.9 325.4 841.2 323.7 841.9C317.6 844.4 300.5 849.9 296.0 850.8C294.4 851.1 290.8 852.0 288.0 852.7C278.1 855.2 261.6 857.6 244.8 859.1C237.3 859.7 212.2 859.6 206.5 858.9C203.9 858.6 199.3 858.1 196.2 857.8C193.0 857.5 188.3 857.0 185.7 856.5C183.0 856.1 180.1 855.6 179.2 855.5C165.3 853.7 136.6 845.5 122.8 839.4C121.2 838.7 118.3 837.4 116.5 836.7C114.7 835.9 109.5 833.4 105.0 831.2C83.7 820.5 64.1 806.8 45.4 789.5C25.4 770.8 48.0 803.6 69.9 825.0C100.6 855.0 137.5 876.3 181.3 889.5C201.9 895.6 227.2 900.0 250.3 901.4C254.6 901.7 281.9 901.6 286.5 901.3ZM244.8 825.6C270.5 823.2 290.0 818.5 313.0 809.1C333.6 800.6 355.2 786.9 370.0 772.8C371.6 771.4 373.6 769.5 374.6 768.7C378.2 765.6 388.8 753.6 394.4 746.2C411.7 723.3 424.4 696.4 429.8 671.2C432.0 661.2 432.9 656.2 433.3 652.7C433.5 650.9 434.1 647.2 434.5 644.5C435.5 638.4 437.2 624.9 437.5 620.8C437.6 619.2 437.9 615.5 438.2 612.7C438.8 606.9 438.7 592.2 438.1 584.5C437.9 582.1 437.5 577.8 437.3 574.8C437.1 571.9 436.7 568.2 436.5 566.7C436.2 565.1 435.6 561.0 435.2 557.5C432.8 539.1 425.4 512.0 418.3 495.7C417.4 493.6 415.9 490.3 415.1 488.3C392.0 435.1 347.8 396.8 302.5 390.9C237.6 382.3 179.5 427.8 150.0 510.4C143.8 527.8 138.2 554.0 136.5 574.0C136.2 577.2 135.8 581.0 135.6 582.3C133.3 599.9 137.6 657.5 141.6 663.0C143.4 665.4 132.6 665.1 245.8 665.4C352.1 665.6 349.4 665.6 350.5 667.1C352.6 670.1 343.5 688.9 333.4 702.5C319.6 721.0 293.5 738.5 270.5 744.8C261.5 747.2 259.4 747.7 254.7 748.7C251.8 749.2 247.2 749.9 244.5 750.2C241.8 750.4 238.1 750.8 236.4 751.0C232.4 751.4 223.2 751.4 218.4 751.0C208.9 750.1 204.3 749.6 202.2 749.1C200.9 748.8 198.1 748.3 196.0 747.8C165.5 741.5 134.2 722.0 115.8 697.8C96.1 672.0 87.6 647.1 83.6 604.2C82.2 588.1 82.2 561.2 83.7 548.2C84.4 541.7 85.7 532.0 86.2 529.3C86.5 527.8 87.0 524.8 87.3 522.7C90.1 506.3 99.4 475.1 106.2 459.5C107.0 457.5 108.5 454.1 109.3 452.0C114.9 438.5 126.0 415.6 135.8 397.3C137.5 394.1 140.8 387.8 143.2 383.3C145.6 378.8 149.8 371.1 152.6 366.2C155.3 361.2 158.4 355.5 159.5 353.5C160.5 351.6 162.0 349.0 162.7 347.8C163.4 346.6 164.6 344.4 165.4 342.9C166.1 341.4 167.4 339.0 168.2 337.7C177.6 321.1 193.8 287.2 201.5 268.2C207.3 253.7 214.5 232.5 217.1 221.7C217.6 219.7 218.5 216.1 219.2 213.7C222.4 201.3 225.7 180.9 227.3 163.7C228.4 152.4 228.1 121.3 226.8 110.7C226.5 108.4 226.1 104.8 225.8 102.7C225.4 99.1 225.2 97.4 223.8 89.3C221.8 77.3 219.2 65.7 214.8 50.4C211.1 37.6 201.0 10.8 199.2 9.4C197.5 8.0 197.3 10.2 198.3 18.2C199.4 26.5 200.3 35.8 200.7 42.3C200.9 45.7 201.2 51.0 201.4 54.0C201.8 60.2 201.4 70.4 200.0 88.2C197.4 120.0 185.4 165.3 171.7 194.5C170.9 196.2 169.5 199.3 168.6 201.5C164.1 212.4 149.1 240.3 138.4 257.7C132.8 266.7 131.0 269.5 121.3 284.2C112.6 297.2 108.6 303.0 100.1 314.8C98.5 317.0 95.2 321.8 92.7 325.3C90.3 328.9 87.8 332.4 87.2 333.2C85.3 335.5 73.8 352.6 68.2 361.5C41.1 404.2 24.7 441.1 13.5 484.7C9.5 500.1 5.3 525.3 4.6 538.2C4.5 541.3 4.1 545.7 3.8 548.0C3.0 554.0 3.0 589.9 3.8 596.8C4.1 599.4 4.5 604.3 4.7 607.7C4.9 611.1 5.3 616.1 5.7 618.8C6.0 621.6 6.5 625.6 6.8 627.7C9.3 646.8 14.6 671.0 18.7 681.3C19.2 682.7 20.4 686.0 21.3 688.6C35.3 728.4 68.3 769.7 102.7 790.5C104.4 791.6 106.5 792.9 107.3 793.4C112.9 797.3 127.7 804.8 138.7 809.4C150.9 814.4 170.3 820.1 182.7 822.2C184.4 822.5 186.8 822.9 187.9 823.2C190.9 823.9 203.2 825.3 210.0 825.7C213.2 825.9 215.9 826.1 216.0 826.2C216.4 826.6 239.5 826.0 244.8 825.6ZM226.5 592.5C224.7 591.9 223.8 590.7 223.4 588.6C218.8 563.4 222.2 538.3 233.3 516.0C236.4 509.8 241.1 502.9 245.4 498.3C246.4 497.3 248.8 494.7 250.8 492.5C255.3 487.7 261.0 482.8 268.8 477.0C275.7 472.0 279.0 468.9 281.4 465.4C283.9 461.7 285.0 461.7 287.5 465.4C290.5 469.7 293.3 472.4 299.7 476.9C309.7 484.0 318.6 492.5 327.3 503.4C332.2 509.5 338.7 522.5 341.2 530.8C341.8 532.9 342.8 536.3 343.4 538.5C344.1 540.7 344.7 543.4 344.8 544.5C345.0 545.6 345.3 548.2 345.7 550.3C347.2 559.6 347.1 575.0 345.5 584.8C344.6 590.0 344.3 590.9 342.5 592.1C341.3 593.1 229.0 593.4 226.5 592.5Z',
+  nuqta: ['M303.3 356.5C304.2 356.0 346.7 313.6 347.9 311.9C349.0 310.4 348.9 308.7 347.6 307.1C344.6 303.6 302.5 261.9 301.4 261.5C298.9 260.4 297.7 261.5 266.9 292.8C252.2 307.8 252.3 307.7 253.2 310.0C253.7 311.2 297.3 355.2 299.2 356.4C300.4 357.1 302.0 357.2 303.3 356.5Z', 'M301.6 256.2C303.1 255.4 346.5 211.6 347.0 210.4C347.8 208.3 348.0 208.5 323.7 184.3C299.5 160.0 299.7 160.2 297.6 161.0C296.3 161.5 252.2 205.4 251.6 206.7C250.7 209.0 250.1 208.3 275.1 233.3C300.6 258.8 299.1 257.5 301.6 256.2Z'] };
+const logoRQ = (c = '') => `<svg class="logo-rq ${c}" viewBox="0 0 566 904" aria-hidden="true"><path fill-rule="evenodd" d="${LOGO_RQ.badan}"/>${LOGO_RQ.nuqta.map(n => `<path class="nq" d="${n}"/>`).join('')}</svg>`;
+/** Lengkung kubah dari ruang kosong huruf Qaf, dipakai sebagai bingkai inisial. */
+document.addEventListener('DOMContentLoaded', () => document.body.insertAdjacentHTML('afterbegin', `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><clipPath id="gerbang" clipPathUnits="objectBoundingBox"><path d="${GERBANG}"/></clipPath></svg>`));
+const GERBANG = 'M.028 1Q0 .894 0 .788C0 .47 .206 .273 .381 .152C.437 .114 .484 .068 .5 0C.516 .068 .563 .114 .619 .152C.794 .273 1 .47 1 .788Q1 .894 .972 1Z';
+/** Tanggal Hijriah (Ummul Qura): { hari, bulan, tahun } */
+const _hij = (() => { try { return new Intl.DateTimeFormat('id-ID-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return null; } })();
+const hijriah = t => { const o = { hari: '', bulan: '', tahun: '' }; if (!_hij) return o;
+  _hij.formatToParts(t).forEach(p => { if (p.type === 'day') o.hari = p.value; if (p.type === 'month') o.bulan = p.value; if (p.type === 'year') o.tahun = p.value.replace(/\D/g, ''); }); return o; };
 const UI = {
   toast(pesan, jenis = 'ok') {
     const t = document.createElement('div'); t.className = 'toast ' + jenis; t.textContent = pesan;
@@ -142,18 +153,16 @@ const UI = {
     const a = AYAT[k]; if (!a) return '';
     return `<div class="ayat ${gelap ? 'gelap' : ''}" data-ayat="${k}"><span class="ar" lang="ar" dir="rtl">${a.ar}</span><span class="tr">“${esc(a.id)}”</span><span class="ref">${a.ref}</span>${gelap ? `<button class="ayat-ganti" aria-label="Ayat berikutnya">›</button>` : ''}</div>`;
   },
-  /** ayat di dalam hero: pita kaca bergaris emas, ringkas */
+  /** ayat di kepala halaman: Arab, terjemahan, rujukan (di HP terjemahan tampil saat diketuk) */
   ayatHero(k, { ganti } = {}) {
     const a = AYAT[k]; if (!a) return '';
-    const bintang = '<svg class="ha-bintang" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.6 4.2L19 4.9l-1.3 4.5L22 12l-4.3 2.6L19 19.1l-4.4-1.3L12 22l-2.6-4.2L5 19.1l1.3-4.5L2 12l4.3-2.6L5 4.9l4.4 1.3z"/><circle cx="12" cy="12" r="3.2"/></svg>';
-    return `<figure class="hero-ayat" data-ayat="${k}">
-      <p class="ha-ar" lang="ar" dir="rtl">${a.ar}</p>${bintang}
-      <figcaption class="ha-tr"><span>${esc(a.id)}</span><cite>${a.ref}</cite></figcaption>
-      ${ganti ? '<button class="ayat-ganti" aria-label="Ayat berikutnya" title="Ayat berikutnya">›</button>' : ''}</figure>`;
+    return `<figure class="rqh-ayat" data-ayat="${k}"><p class="ar" lang="ar" dir="rtl">${a.ar}</p>
+      <figcaption><span>“${esc(a.id)}”</span> <cite>${a.ref}</cite></figcaption>${ganti ? '<button class="ayat-ganti" aria-label="Ayat berikutnya" title="Ayat berikutnya">›</button>' : ''}</figure>`;
   },
-  hero(judul, sub, { eyebrow = '', aksi = '', ayat = '' } = {}) {
-    const lmb = lambang(App.halKini), foto = FOTO_HAL[App.halKini];
-    return `<section class="hero anim ${lmb ? 'ada-lmb' : ''} ${foto ? 'ada-foto' : ''}">${foto ? `<span class="hero-foto" style="background-image:url(assets/${foto})" aria-hidden="true"></span>` : UI.ornamen()}<i class="hero-sinar" aria-hidden="true"></i><div class="hero-isi"><div class="hero-judul">${lmb}<div>${eyebrow ? `<span class="eyebrow">${eyebrow}</span>` : ''}<h1>${judul}</h1>${sub ? `<p>${sub}</p>` : ''}</div></div>${aksi ? `<div class="hero-aksi">${aksi}</div>` : ''}</div>${ayat ? UI.ayatHero(ayat) : ''}</section>`;
+  /** Kepala halaman ringkas: judul di kiri, foto di tengah, ayat di kanan; di bawahnya baris tab & tombol. */
+  hero(judul, sub, { aksi = '', ayat = '', tabs = '', kelas = '', ganti = false } = {}) {
+    const [foto, y] = FOTO_HAL[App.halKini] || FOTO_HAL.ringkasan;
+    return `<section class="rqh ${kelas}"><span class="rqh-foto" style="background-image:url(assets/${foto});background-position:50% ${y}%" aria-hidden="true"></span><div class="rqh-kiri"><h1>${judul}</h1>${sub ? `<div class="rqh-sub">${sub}</div>` : ''}</div>${ayat ? UI.ayatHero(ayat, { ganti }) : ''}</section>${aksi || tabs ? `<div class="rq-bar">${tabs}${aksi ? `<div class="rq-aksi">${aksi}</div>` : ''}</div>` : ''}`;
   },
   /** Lentera di pojok kanan atas: menyala = mode gelap, padam = mode terang. */
   tombolTema() {
@@ -198,12 +207,10 @@ const UI = {
     const kini = Hitung.semester().key, k = Hitung.semLihat, daftar = Hitung.semesterTersedia(), i = daftar.indexOf(k);
     const geser = (arah, j, lbl) => { const ke = daftar[j];
       return `<button class="sem-geser" data-act="semGeser" data-ke="${ke || ''}" ${ke ? '' : 'disabled'} aria-label="${lbl}" title="${ke ? lbl + ': ' + Hitung.semKey(ke).nama : lbl}">${arah}</button>`; };
-    const opsi = daftar.map(x => `<option value="${x}" ${x === k ? 'selected' : ''}>${Hitung.semKey(x).nama}${x === kini ? ' · berjalan' : x > kini ? ' · berikutnya' : ''}${Hitung.adaPem(x) ? '' : Hitung.arsip(x) ? ' (arsip)' : ' (kosong)'}</option>`).join('');
-    const status = k === kini ? '<span class="pil ok">● Berjalan</span>'
+    const opsi = daftar.map(x => `<option value="${x}" ${x === k ? 'selected' : ''}>${Hitung.semKey(x).nama}${x === kini ? ' ' : x > kini ? ' · berikutnya' : ''}${Hitung.adaPem(x) ? '' : Hitung.arsip(x) ? ' (arsip)' : ' (kosong)'}</option>`).join('');
+    const status = k === kini ? '<span class="pil ok">Berjalan</span>'
       : `<span class="pil peringatan">${k > kini ? 'Semester berikutnya' : 'Semester lalu'}</span><button class="btn sek kecil" data-act="semKini">↺ Kembali ke semester berjalan</button>`;
-    return `<div class="sem-bar"><span class="sem-ik" aria-hidden="true">${ikon('kalender')}</span>
-      <div class="sem-isi"><small class="sem-lbl">Semester / tahun ajaran</small>
-        <div class="sem-pilih">${geser('‹', i + 1, 'Semester sebelumnya')}<select data-ubah="gantiSem" aria-label="Pilih semester">${opsi}</select>${geser('›', i - 1, 'Semester berikutnya')}</div></div>
+    return `<div class="sem-bar"><div class="sem-pilih">${geser('‹', i + 1, 'Semester sebelumnya')}<select data-ubah="gantiSem" aria-label="Pilih semester">${opsi}</select>${geser('›', i - 1, 'Semester berikutnya')}</div>
       <div class="sem-status">${status}${tambahan}</div></div>`;
   },
   /** Tanda kecil "Terakhir diubah oleh … · waktu" (diisi otomatis oleh basis data). */
@@ -238,7 +245,7 @@ const UI = {
     return `<svg class="spark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><polyline fill="none" style="stroke:${warna}" stroke-width="1.6" stroke-linejoin="round" points="${pts.map(p => p.join(',')).join(' ')}"/><circle cx="${last[0]}" cy="${last[1]}" r="2.4" style="fill:${warna}"/></svg>`;
   },
   cincin(skor, uk = 64) {
-    const r = uk / 2 - 5, c = 2 * Math.PI * r, warna = skor >= 5 ? '#3E6B2F' : skor === 4 ? '#B8923A' : skor === 3 ? '#3F5E6B' : '#B42F26';
+    const r = uk / 2 - 5, c = 2 * Math.PI * r, warna = skor >= 5 ? '#12966A' : skor === 4 ? '#F6B92B' : skor === 3 ? '#0790EB' : '#C22F4E';
     return `<svg class="cincin" width="${uk}" height="${uk}" viewBox="0 0 ${uk} ${uk}"><circle cx="${uk / 2}" cy="${uk / 2}" r="${r}" fill="none" style="stroke:var(--cincin-latar,rgba(0,0,0,.1))" stroke-width="6"/>
       <circle cx="${uk / 2}" cy="${uk / 2}" r="${r}" fill="none" stroke="${warna}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${c * skor / 5} ${c}" transform="rotate(-90 ${uk / 2} ${uk / 2})"/>
       <text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" font-size="${uk * .28}" font-weight="700" fill="currentColor">${skor}/5</text></svg>`;

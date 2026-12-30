@@ -1,7 +1,7 @@
 /* Laporan · Pengaturan */
 Hal.laporan = () => {
   const aktif = D.sdm.slice().sort((a, b) => a.nama.localeCompare(b.nama));
-  const html = `${UI.hero('Laporan', 'Dokumen berkop RQ, siap dicetak atau disimpan sebagai PDF untuk diserahkan kepada Pimpinan.', { eyebrow: 'Lainnya', ayat: 'dashboard' })}
+  const html = `${UI.hero('Laporan', 'Dokumen berkop resmi untuk Pimpinan', { ayat: 'dashboard' })}
   ${UI.pilihSem()}
   <div class="lap-grid">
     <section class="kartu lap"><h2>Rekap JP & kepanitiaan seluruh SDM</h2><p class="small muted">Urut dari JP/bulan tertinggi: madrasah, tahfidz, LPP, predikat, poin panitia, masa kerja · <b>${Hitung.semKey(Hitung.semLihat).nama}</b> (ganti di pilihan semester di atas).</p><button class="btn" data-act="unduhRekap">${ikon('cetak', 'kecil')} Buka rekap</button></section>
@@ -37,7 +37,7 @@ Hal.pengaturan = () => {
   const log = D.log.slice().sort((a, b) => String(b.waktu).localeCompare(a.waktu)).slice(0, 80);
   const contoh = KOLEKSI.reduce((n, k) => n + D[k].filter(x => x.contoh).length, 0);
   const uji = modeUji(), jml = KOLEKSI.filter(k => k !== 'unit' && k !== 'keputusan').reduce((n, k) => n + D[k].length, 0);
-  const html = `${UI.hero('Pengaturan', 'Identitas & kop dokumen, aturan mandat, cadangan data, impor Excel, dan catatan aktivitas.', { eyebrow: 'Lainnya' })}
+  const html = `${UI.hero('Pengaturan', 'Identitas, aturan, cadangan, dan akun', { ayat: 'sk', })}
   ${Store.petugas ? `<section class="kartu peran-k"><div class="kartu-h"><h2>Akun Anda</h2>${UI.pil('Petugas input', 'info')}</div>
     <p class="small">Masuk sebagai <b>${esc(Store.namaSaya)}</b>${Store.namaAkun && Store.user?.email ? ` (${esc(Store.user.email)})` : ''}. Petugas dapat <b>menambah, mengubah, dan menghapus</b> data SDM, pemetaan tugas, kegiatan, prestasi, lomba, dan draf SK, serta impor Excel.</p>
     <p class="small muted">Yang tetap dilakukan Sekjen: menerbitkan/membatalkan SK, aturan JP & predikat, usulan amanah, arsip semester, identitas lembaga, pulihkan cadangan, dan pengelolaan akun. Setiap perubahan Anda tercatat atas nama Anda.</p></section>` : ''}

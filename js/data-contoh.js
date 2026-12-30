@@ -92,8 +92,18 @@ const DataContoh = {
     const roster = []; const kelasMA = ['X-A', 'X-B', 'XI-A', 'XI-B', 'XII-A', 'XII-B'], kelasMTS = ['VII-A', 'VII-B', 'VIII-A', 'VIII-B', 'IX-A', 'IX-B'];
     const guruJP = { 2: ['MA', 'Bahasa Arab', 18], 4: ['MA', 'Akidah', 4], 5: ['MA', 'Matematika', 30], 6: ['MTS', 'Fiqh', 6], 7: ['MA', 'Geografi', 16], 8: ['MTS', 'Bahasa Inggris', 20],
       13: ['MA', 'Fisika', 14], 15: ['MA', 'Kimia', 12], 16: ['MTS', 'Fiqh', 22], 17: ['MTS', 'Sejarah', 18], 24: ['MA', 'Bahasa Indonesia', 30], 25: ['MTS', 'BK', 8], 10: ['MTS', 'Biologi', 10] };
-    Object.entries(guruJP).forEach(([g, [u, mapel, n]]) => { for (let k = 0; k < n; k++) {
-      roster.push({ id: `rs_${g}_${k}`, unit: u, kelas: (u === 'MA' ? kelasMA : kelasMTS)[k % 6], hari: HARI[k % 6], jam: 1 + Math.floor(k / 6), guru: id(g), mapel, contoh: true }); } });
+    // sebar ke pertemuan 3, 2, atau 1 JP; satu kelas maupun satu guru tidak pernah bentrok jam
+    const terpakai = new Set(), POLA = [3, 2, 1, 2, 3, 1];
+    Object.entries(guruJP).forEach(([g, [u, mapel, n]], gi) => { const kls = u === 'MA' ? kelasMA : kelasMTS; let k = 0, tahan = 0;
+      while (k < n && tahan++ < 400) {
+        const p = Math.min(n - k, POLA[(tahan + gi) % 6]), kelas = kls[(tahan + gi) % 6], hari = HARI[(tahan * 5 + gi * 2 + Math.floor(tahan / 6)) % 6], maks = hari === 'Jumat' ? 4 : 8;
+        for (let j = 1; j + p - 1 <= maks; j++) {
+          const jam = Array.from({ length: p }, (_, x) => j + x);
+          if (jam.some(x => terpakai.has(`${kelas}|${hari}|${x}`) || terpakai.has(`${g}|${hari}|${x}`))) continue;
+          jam.forEach(x => { terpakai.add(`${kelas}|${hari}|${x}`); terpakai.add(`${g}|${hari}|${x}`);
+            roster.push({ id: `rs_${g}_${k++}`, unit: u, kelas, hari, jam: x, guru: id(g), mapel, contoh: true }); });
+          break;
+        } } });
     const halaqah = [
       { id: 'hq_1', nama: 'Abu Bakar', pembina: id(3), sesi_pekan: 6 }, { id: 'hq_2', nama: 'Umar', pembina: id(18), sesi_pekan: 10 },
       { id: 'hq_3', nama: 'Khadijah', pembina: id(10), sesi_pekan: 5 }, { id: 'hq_4', nama: 'Utsman', pembina: id(9), sesi_pekan: 8 }

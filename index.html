@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SIM-SDM · Dayah Ruhul Qur'ani</title>
 <meta name="description" content="Sistem Informasi Manajemen SDM Dayah Ruhul Qur'ani Meulaboh: peta mandat, riwayat khidmat, kesiapan amanah, dan SK kepanitiaan.">
-<meta name="theme-color" content="#452B26">
+<meta name="theme-color" content="#0A1A4F">
 <script>
 /* Tema: 'terang' | 'gelap' | '' (ikuti perangkat). Diterapkan sebelum halaman tampil. */
 (function () {
@@ -15,7 +15,7 @@
     aktif: function () { var p = this.pilihan(); return p || (mq && mq.matches ? 'gelap' : 'terang'); },
     terapkan: function () {
       var t = this.aktif(); document.documentElement.setAttribute('data-tema', t);
-      var m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t === 'gelap' ? '#17100E' : '#452B26';
+      var m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t === 'gelap' ? '#081236' : '#0A1A4F';
     },
     atur: function (p) { try { localStorage.setItem('rq-tema', p || ''); } catch (e) {} this.terapkan(); }
   };
@@ -49,29 +49,29 @@ addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); Pasan
 addEventListener('appinstalled', function () { Pasang.ev = null; Pasang.terpasang = true; document.documentElement.classList.remove('bisa-pasang'); });
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
 </script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amiri&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261230a">
+<link rel="preload" href="assets/huruf/public-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/huruf/newsreader-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=20261230b">
+<link rel="stylesheet" href="rq.css?v=20261230b">
 </head>
 <body>
 <div id="app"></div>
 <div id="toasts" aria-live="polite"></div>
 <noscript>SIM-SDM memerlukan JavaScript.</noscript>
 <script src="js/vendor/supabase.js?v=2.119.0"></script>
-<script src="js/config.js?v=20261230a"></script>
-<script src="js/hitung.js?v=20261230a"></script>
-<script src="js/store.js?v=20261230a"></script>
-<script src="js/ui.js?v=20261230a"></script>
-<script src="js/data-contoh.js?v=20261230a"></script>
-<script src="js/app.js?v=20261230a"></script>
-<script src="js/hal-dashboard.js?v=20261230a"></script>
-<script src="js/hal-sdm.js?v=20261230a"></script>
-<script src="js/hal-tugas.js?v=20261230a"></script>
-<script src="js/hal-sk.js?v=20261230a"></script>
-<script src="js/hal-lain.js?v=20261230a"></script>
-<script src="js/excel.js?v=20261230a"></script>
-<script src="js/cetak.js?v=20261230a"></script>
-<script src="js/tur.js?v=20261230a"></script>
+<script src="js/config.js?v=20261230b"></script>
+<script src="js/hitung.js?v=20261230b"></script>
+<script src="js/store.js?v=20261230b"></script>
+<script src="js/ui.js?v=20261230b"></script>
+<script src="js/data-contoh.js?v=20261230b"></script>
+<script src="js/app.js?v=20261230b"></script>
+<script src="js/hal-dashboard.js?v=20261230b"></script>
+<script src="js/hal-sdm.js?v=20261230b"></script>
+<script src="js/hal-tugas.js?v=20261230b"></script>
+<script src="js/hal-sk.js?v=20261230b"></script>
+<script src="js/hal-lain.js?v=20261230b"></script>
+<script src="js/excel.js?v=20261230b"></script>
+<script src="js/cetak.js?v=20261230b"></script>
+<script src="js/tur.js?v=20261230b"></script>
 </body>
 </html>
