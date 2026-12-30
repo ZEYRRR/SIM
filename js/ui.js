@@ -185,7 +185,7 @@ const UI = {
   foto(s, uk = 40) {
     if (s && s.foto) return `<img class="ava" style="width:${uk}px;height:${uk}px" src="${s.foto}" alt="">`;
     const ini = String(s?.nama || '?').replace(/^(Tgk\.|Ustadzah|Ustadz|Bapak|Ibu|Saudara)\s+/i, '').split(/[\s,]+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
-    return `<span class="ava ini ${s?.jk === 'P' ? 'p' : ''}" style="width:${uk}px;height:${uk}px;font-size:${uk * .36}px">${esc(ini)}</span>`;
+    return `<span class="ava ini ${s?.jk === 'P' ? 'p' : ''}" style="width:${uk}px;height:${uk}px;font-size:${Math.max(12, uk * .36)}px">${esc(ini)}</span>`;
   },
   namaLink(id) { const s = Hitung.sdm(id); return s ? `<a class="nmlink" href="#/profil/${s.id}">${esc(s.nama)}</a>` : '–'; },
   pil(t, k = '') { return `<span class="pil ${k}">${esc(t)}</span>`; },

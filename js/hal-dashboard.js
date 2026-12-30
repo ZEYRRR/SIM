@@ -17,9 +17,10 @@ function sapaan() {
   let hijri = '';
   try { hijri = new Intl.DateTimeFormat('id-ID-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date()).replace(/ H$/, '') + ' H'; } catch (e) { }
   const P = D.meta.pengaturan, nama = Store.petugas ? Store.namaSaya : P.sekjen;
-  return UI.hero("Assalamu'alaikum", `${esc(nama || 'Sekretaris Jenderal')} · ${Hitung.semester().nama}${Store.petugas || P.sekjen ? '' : ` · <a href="#/pengaturan">Isi nama Sekjen</a>`}
+  const jam = new Date().getHours(), waktu = jam < 4 ? 'malam' : jam < 11 ? 'pagi' : jam < 15 ? 'siang' : jam < 18 ? 'sore' : 'malam';
+  return UI.hero("Assalamu'alaikum", `Selamat ${waktu}, ${esc(nama || 'Sekretaris Jenderal')} · ${Hitung.semester().nama}${Store.petugas || P.sekjen ? '' : ` <a href="#/pengaturan">Isi nama Sekjen</a>`}
     <small><span id="jam" class="jam">--.--</span> · ${new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}${hijri ? ' · ' + hijri : ''}<span id="cuaca" class="cuaca">Memuat cuaca…</span></small>`,
-    { ayat: AYAT_DASH[UIState.ayatIdx], ganti: true, kelas: 'sapaan' });
+    { ayat: AYAT_DASH[UIState.ayatIdx], ganti: true, kelas: 'sapaan waktu-' + waktu });
 }
 function jalankanJam() {
   const f = () => { const j = $('#jam'); if (!j) return clearInterval(App._jam); const d = new Date(); j.textContent = `${String(d.getHours()).padStart(2, '0')}.${String(d.getMinutes()).padStart(2, '0')}`; };
@@ -41,6 +42,8 @@ async function muatCuaca() {
   } catch (e) { el.textContent = 'Cuaca tidak tersedia'; }
 }
 
+const ikonGerbang = k => `<i class="st-ik" aria-hidden="true">${ikon(k)}</i>`;
+Aksi.bukaAgenda = el => { const k = D.kegiatan.find(x => x.id === el.dataset.id), d = tgl(k.tanggal); UIKal.bulan = `${d.getFullYear()}-${d.getMonth()}`; UIKal.pilih = iso(k.tanggal); location.hash = '#/kalender'; };
 function ringkasan() {
   const aktif = Hitung.aktif(), M = Hitung.semuaMandat();
   const kes = {}; aktif.forEach(s => kes[s.id] = Hitung.kesiapan(s.id));
@@ -56,16 +59,23 @@ function ringkasan() {
   const naik = tren.filter(x => x.t.arah === 'naik').sort((a, b) => b.t.persen - a.t.persen).slice(0, 5);
   const turun = tren.filter(x => x.t.arah === 'turun').sort((a, b) => a.t.persen - b.t.persen).slice(0, 5);
   const usulan = D.usulan.filter(u => ['diusulkan', 'disetujui', 'ditunda'].includes(u.status));
-  const pengingat = Hitung.pengingat();
+  const agenda = D.kegiatan.filter(k => tgl(k.selesai || k.tanggal) >= hariIni()).sort((a, b) => a.tanggal.localeCompare(b.tanggal)).slice(0, 3);
+  const perhatian = [...draf.map(k => ({ jenis: 'sk', t: `${k.nama || 'Draf SK'}: SK masih draf, menunggu ${skValidasi(k).every(c => c.ok) ? 'penetapan' : 'dilengkapi'}`, go: '#/sk/edit/' + k.id })), ...Hitung.pengingat().filter(p => p.jenis !== 'kegiatan')];
   const barisTren = ({ s, t }) => `<a class="tren-b" href="#/profil/${s.id}">${UI.foto(s, 32)}<span class="tb-n">${esc(s.nama)}<small>${M[s.id].tingkat} · ${bulat(M[s.id].total)} JP/bulan</small></span>${UI.spark(Hitung.seriSemester(s.id, 6).map(x => x.v ? x.v.total : null), { warna: t.arah === 'naik' ? 'var(--ok)' : 'var(--bad)' })}<b class="${t.arah}">${t.persen > 0 ? '+' : ''}${t.persen}%</b></a>`;
   const golHit = Object.keys(GOLONGAN).map(g => [g, aktif.filter(s => s.golongan === g)]);
   const html = `${sapaan()}
-  ${pengingat.length ? `<div class="pengingat anim">${pengingat.slice(0, 5).map(p => `<a href="${p.go}" class="pg pg-${p.jenis}">${esc(p.t)}</a>`).join('')}</div>` : ''}
   <div class="statgrid">
-    <a class="stat" href="#/sdm"><span>SDM aktif</span><b>${aktif.length}</b><small>${D.sdm.length - aktif.length} keluar atau mutasi</small></a>
-    <a class="stat" href="#/dashboard/kesiapan"><span>Siap menerima amanah</span><b>${siap.length}</b><small>skor kesiapan 5/5</small></a>
-    <a class="stat" href="#/dashboard/peta"><span>Beban tugas tinggi</span><b>${pari2.length}</b><small>Predikat A, ${Hitung.A.batas_jp.a} JP ke atas</small></a>
-    <a class="stat sorot" href="#/sk"><span>SK menunggu penetapan</span><b>${draf.length}</b><small>${esc(draf[0]?.nama || 'Tidak ada draf SK')}</small></a>
+    <a class="stat" href="#/sdm">${ikonGerbang('sdm')}<span>SDM aktif</span><b>${aktif.length}</b><small>${D.sdm.length - aktif.length} keluar atau mutasi</small></a>
+    <a class="stat" href="#/dashboard/kesiapan">${ikonGerbang('lpp')}<span>Siap menerima amanah</span><b>${siap.length}</b><small>skor kesiapan 5/5</small></a>
+    <a class="stat" href="#/dashboard/peta">${ikonGerbang('pemetaan')}<span>Beban tugas tinggi</span><b>${pari2.length}</b><small>Predikat A, ${Hitung.A.batas_jp.a} JP ke atas</small></a>
+    <a class="stat ${draf.length ? "sorot" : ""}" href="#/sk">${ikonGerbang('sk')}<span>SK menunggu penetapan</span><b>${draf.length}</b><small>${esc(draf[0]?.nama || 'Tidak ada draf SK')}</small></a>
+  </div>
+  <div class="grid2 dash-agenda">
+    <section class="kartu"><div class="kartu-h"><h2>Agenda terdekat</h2><a class="lnk" href="#/kalender">Kalender ›</a></div>
+      ${agenda.map(k => { const d = tgl(k.tanggal), hj = hijriah(d), s = Math.round((d - hariIni()) / 864e5), sk = D.sk.find(x => x.id === k.sk_id && x.status !== 'batal');
+        return `<button class="ag" data-act="bukaAgenda" data-id="${k.id}"><span class="ag-t"><b>${d.getDate()}</b><small>${BULAN[d.getMonth()].slice(0, 3)}</small></span><span class="grow"><b>${esc(k.nama)}</b><small>${HARI[(d.getDay() + 6) % 7]}${hj.hari ? `, ${hj.hari} ${hj.bulan} ${hj.tahun} H` : ''}</small><small>${sk ? 'SK ' + STATUS_SK[sk.status][0].toLowerCase() : 'Belum ada panitia'}</small></span><em class="${s <= 7 ? 'dekat' : ''}">${s < 0 ? 'Berlangsung' : s === 0 ? 'Hari ini' : s === 1 ? 'Besok' : s + ' hari lagi'}</em></button>`; }).join('') || UI.kosong('Belum ada kegiatan mendatang.')}</section>
+    <section class="kartu"><div class="kartu-h"><h2>Perlu perhatian</h2>${perhatian.length ? `<small class="muted">${perhatian.length} hal</small>` : ''}</div>
+      ${perhatian.slice(0, 4).map(p => `<a class="ph-b" href="${p.go}"><span class="ph-t ${p.jenis}">${ikon({ sk: 'sk', cadangan: 'unduh', tugas: 'pemetaan' }[p.jenis] || 'kalender')}</span><span class="grow">${esc(p.t)}</span>${ikon('kanan', 'kecil')}</a>`).join('') || '<p class="ph-beres"><b>Semua tertib.</b> Tidak ada hal yang perlu ditindaklanjuti saat ini.</p>'}</section>
   </div>
   <div class="grid2">
     <section class="kartu anim"><div class="kartu-h"><h2>Beban tugas tertinggi</h2><a class="lnk" href="#/dashboard/peta">Peta Mandat ›</a></div>
@@ -93,7 +103,7 @@ function statusUsulan(u) {
 }
 
 /* ---------------- Peta Mandat: 4 bagian ---------------- */
-const BAGIAN_PETA = [['jp', '1 · JP Mengajar'], ['panitia', '2 · Kepanitiaan'], ['masa', '3 · Masa Kerja'], ['bagan', '4 · Bagan Jabatan']];
+const BAGIAN_PETA = [['jp', 'JP Mengajar'], ['panitia', 'Kepanitiaan'], ['masa', 'Masa Kerja'], ['bagan', 'Bagan Jabatan']];
 const WARNA_PERAN = { ketua: 'var(--k-jabatan,#F6B92B)', koord: 'var(--k-jadwal,#1557F0)', anggota: 'var(--k-panitia,#12966A)' };
 
 function petaMandat(bag) {

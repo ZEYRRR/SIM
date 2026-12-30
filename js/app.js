@@ -206,7 +206,7 @@ const App = {
     let h;
     try { h = fn(...param.map(decodeURIComponent)); }
     catch (e) { console.error(e); h = { html: `<div class="banner bahaya">Terjadi kesalahan: ${esc(e.message)}</div>` }; }
-    const isi = $('#isi'); isi.innerHTML = h.html + this.kolofon(); isi.dataset.hal = this.halKini; this.animasiMasuk(isi);
+    const isi = $('#isi'); isi.innerHTML = h.html + this.kolofon(); labelTabel(isi); isi.dataset.hal = this.halKini; this.animasiMasuk(isi);
     const jl = $('.jalur'); if (jl) { jl.classList.remove('jalan'); void jl.offsetWidth; jl.classList.add('jalan'); }
     document.title = `${h.judul || 'SIM-SDM'} · Dayah Ruhul Qur'ani`;
     const aktif = h.menu || nama;
@@ -221,7 +221,7 @@ const App = {
   /** kaki setiap halaman: ornamen geometri, nama lembaga, tanggal */
   kolofon() {
     const t = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
-    return `<footer class="hal-kaki"><b>Dayah Ruhul Qur'ani Meulaboh</b><span>SIM-SDM · Sekretariat Jenderal · ${t}</span></footer>`;
+    return `<footer class="hal-kaki"><span class="hk-garis" aria-hidden="true">${logoRQ()}</span><b>Dayah Ruhul Qur'ani Meulaboh</b><span>SIM-SDM · Sekretariat Jenderal · ${t}</span></footer>`;
   },
   /** isi halaman muncul berjenjang (kartu demi kartu), angka menghitung naik */
   animasiMasuk(isi) {
@@ -412,4 +412,10 @@ window.addEventListener('DOMContentLoaded', () => App.mulai());
 async function simpan(kol, obj, pesan = 'Tersimpan', log) {
   await Store.put(kol, obj); if (log) await Store.log(log[0], log[1]);
   UI.toast(pesan); App.segarkan(); return obj;
+}
+
+/** Beri nama kolom pada setiap sel, supaya di HP baris tabel tampil sebagai kartu yang terbaca utuh. */
+function labelTabel(akar) {
+  $$('.tabel', akar).forEach(t => { const kol = $$('thead th', t).map(x => x.textContent.trim()); if (!kol.length) return; t.classList.add('lipat');
+    $$('tbody tr', t).forEach(tr => [...tr.children].forEach((td, i) => { if (td.colSpan > 1) td.classList.add('lebar'); else if (kol[i]) td.dataset.l = kol[i]; })); });
 }
