@@ -62,7 +62,7 @@ function skKop(k, aksi = '') {
 }
 function skLihat(id) {
   const k = D.sk.find(x => x.id === id); if (!k) return { html: UI.kosong('SK tidak ditemukan.') };
-  return { judul: 'SK ' + (k.nomor || 'draf'), menu: 'sk', html: `${skKop(k, `<div class="aksi-baris"><button class="btn emas" data-act="skCetak" data-id="${k.id}">${ikon('cetak', 'kecil')} Cetak / simpan PDF</button><button class="btn sek" data-act="skUnduh" data-id="${k.id}">${ikon('unduh', 'kecil')} Unduh HTML</button>
+  return { judul: 'SK ' + (k.nomor || 'draf'), menu: 'sk', html: `${skKop(k, `<div class="aksi-baris"><button class="btn emas" data-act="skCetak" data-id="${k.id}">${ikon('cetak', 'kecil')} Cetak</button><button class="btn" data-act="skPDF" data-id="${k.id}">${ikon('unduh', 'kecil')} Simpan PDF</button><button class="btn sek" data-act="skUnduh" data-id="${k.id}">${ikon('unduh', 'kecil')} Unduh HTML</button>
       ${k.status !== 'batal' && (Store.penuh || k.status === 'draf' || k.status === 'arsip') ? `<a class="btn sek" href="#/sk/edit/${k.id}">Ubah</a>` : ''}</div>`)}
     ${UI.jejakUbah(k)}
     ${k.status === 'batal' ? `<div class="banner bahaya">SK ini dibatalkan pada ${fmtTgl(k.tgl_batal)}. Alasan: ${esc(k.alasan_batal)}</div>` : ''}
@@ -70,6 +70,7 @@ function skLihat(id) {
     setelah: () => { const f = $('#skFrame'); f.srcdoc = Cetak.skHTML(k); f.onload = () => { try { f.contentDocument.documentElement.style.background = 'transparent'; f.style.height = f.contentDocument.documentElement.scrollHeight + 20 + 'px'; } catch (e) { } }; } };
 }
 Aksi.skCetak = el => Cetak.buka(Cetak.skHTML(D.sk.find(x => x.id === el.dataset.id)), true);
+Aksi.skPDF = el => { const k = D.sk.find(x => x.id === el.dataset.id); return Cetak.simpanPDF(Cetak.skHTML(k), `SK ${k.nomor || 'draf'} ${k.nama}`, el); };
 Aksi.skUnduh = el => { const k = D.sk.find(x => x.id === el.dataset.id); UI.unduh(`SK ${(k.nomor || 'draf').replace(/\//g, '-')} ${k.nama}.html`, Cetak.skHTML(k), 'text/html'); };
 
 /* ---------------- editor ---------------- */

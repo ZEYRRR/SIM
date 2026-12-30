@@ -51,7 +51,7 @@ ${css}
   /** tampilkan pratinjau di overlay; tombol cetak membuka tab baru siap print */
   buka(html, langsung) {
     const ov = document.createElement('div'); ov.className = 'cetak-ov';
-    ov.innerHTML = `<div class="cetak-bar"><b>Pratinjau dokumen</b><span class="grow"></span><button class="btn emas kecil" data-c="cetak">${ikon('cetak', 'kecil')} Cetak / simpan PDF</button><button class="btn sek kecil" data-c="unduh">${ikon('unduh', 'kecil')} HTML</button><button class="ib" data-c="tutup" aria-label="Tutup">${ikon('tutup')}</button></div><iframe title="Pratinjau dokumen"></iframe>`;
+    ov.innerHTML = `<div class="cetak-bar"><b>Pratinjau dokumen</b><span class="grow"></span><button class="btn emas kecil" data-c="cetak">${ikon('cetak', 'kecil')} Cetak</button><button class="btn sek kecil" data-c="pdf">${ikon('unduh', 'kecil')} Simpan PDF</button><button class="btn sek kecil" data-c="unduh">${ikon('unduh', 'kecil')} HTML</button><button class="ib" data-c="tutup" aria-label="Tutup">${ikon('tutup')}</button></div><iframe title="Pratinjau dokumen"></iframe>`;
     document.body.appendChild(ov); document.body.classList.add('ada-modal');
     const fr = $('iframe', ov); fr.srcdoc = html;
     const judul = (html.match(/<title>([^<]*)/) || [])[1] || 'dokumen';
@@ -62,8 +62,86 @@ ${css}
     ov.addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return;
       if (b.dataset.c === 'tutup') { ov.remove(); document.body.classList.remove('ada-modal'); }
       if (b.dataset.c === 'cetak') cetak();
+      if (b.dataset.c === 'pdf') this.simpanPDF(html, judul, b);
       if (b.dataset.c === 'unduh') UI.unduh(judul.replace(/[\\/:*?"<>|]/g, '-') + '.html', html, 'text/html'); });
     if (langsung) setTimeout(cetak, 300);
+  },
+
+  /* ---------------- simpan PDF (berkas langsung terunduh, tanpa dialog cetak) ---------------- */
+  _muat(src) {
+    this._pustaka = this._pustaka || {};
+    return this._pustaka[src] = this._pustaka[src] || new Promise((ok, gagal) => {
+      const s = document.createElement('script'); s.src = src; s.onload = ok;
+      s.onerror = () => { delete this._pustaka[src]; s.remove(); gagal(new Error('Pustaka PDF gagal dimuat, periksa sambungan internet')); };
+      document.head.appendChild(s);
+    });
+  },
+  async simpanPDF(html, nama, tombol) {
+    if (this._sibukPDF) return;
+    this._sibukPDF = true; if (tombol) tombol.disabled = true;
+    UI.toast('Menyiapkan PDF…');
+    try {
+      const blob = await this.pdf(html);
+      UI.unduh(nama.replace(/…+/g, 'draf').replace(/ · /g, ' ').replace(/[\\/:*?"<>|]/g, '-').trim() + '.pdf', blob, 'application/pdf');
+      UI.toast('PDF tersimpan di folder unduhan');
+    } catch (e) { console.warn('PDF', e); UI.toast('PDF gagal dibuat: ' + e.message, 'bahaya'); }
+    finally { this._sibukPDF = false; if (tombol) tombol.disabled = false; }
+  },
+  /** ubah dokumen HTML menjadi Blob PDF A4; tiap .hal mulai di halaman baru, .lamp mendatar */
+  async pdf(html) {
+    await this._muat('js/vendor/jspdf.umd.min.js?v=4.2.1');
+    const fr = document.createElement('iframe');
+    fr.setAttribute('aria-hidden', 'true'); fr.tabIndex = -1;
+    fr.style.cssText = 'position:fixed;left:-10000px;top:0;width:1300px;height:1200px;border:0';
+    try {
+      await new Promise(ok => { fr.onload = ok; fr.srcdoc = html; document.body.appendChild(fr); });
+      const d = fr.contentDocument, w = fr.contentWindow, MM = 96 / 25.4, SKALA = 2.5;
+      // margin kertas diberikan oleh PDF, jadi bagian dokumen dibuat selebar area isi saja
+      const st = d.createElement('style');
+      st.textContent = 'html{background:#fff}.hal,.hal.lamp{margin:0;padding:0;min-height:0;box-shadow:none;width:172mm}.hal.lamp{width:269mm}.hal>:last-child{margin-bottom:0}';
+      d.head.appendChild(st);
+      // html2canvas dijalankan DI DALAM bingkai agar memakai huruf dokumen, bukan huruf pengganti
+      await new Promise((ok, gagal) => { const s = d.createElement('script'); s.src = 'js/vendor/html2canvas.min.js?v=1.4.1'; s.onload = ok; s.onerror = () => gagal(new Error('Pustaka PDF gagal dimuat, periksa sambungan internet')); d.head.appendChild(s); });
+      await Promise.race([d.fonts.ready, new Promise(ok => setTimeout(ok, 5000))]);
+      const air = [...d.querySelectorAll('.air')].map(a => ({ teks: a.textContent, warna: w.getComputedStyle(a).color, font: w.getComputedStyle(a).fontFamily, px: parseFloat(w.getComputedStyle(a).fontSize) }));
+      d.querySelectorAll('.air').forEach(a => a.remove());
+      let doc = null;
+      for (const hal of d.querySelectorAll('.hal')) {
+        const lamp = hal.classList.contains('lamp');
+        const K = lamp ? { arah: 'landscape', W: 297, H: 210, x: 14, y: 14, w: 269, h: 182 } : { arah: 'portrait', W: 210, H: 297, x: 20, y: 16, w: 172, h: 265 };
+        const kotak = hal.getBoundingClientRect(), tinggi = kotak.height, lebar = kotak.width, penuh = K.h * MM;
+        const rel = r => [r.top - kotak.top, r.bottom - kotak.top];
+        // bagian yang tidak boleh terpotong: baris teks, gambar, baris tabel, blok tanda tangan
+        const utuh = [];
+        hal.querySelectorAll('img,.tb tr,.ttd,.ttd2,[style*="break-inside"]').forEach(e => { const r = rel(e.getBoundingClientRect()); if (r[1] - r[0] < penuh * .8) utuh.push(r); });
+        const jalan = d.createTreeWalker(hal, w.NodeFilter.SHOW_TEXT), rg = d.createRange();
+        while (jalan.nextNode()) if (jalan.currentNode.data.trim()) { rg.selectNodeContents(jalan.currentNode); for (const r of rg.getClientRects()) utuh.push(rel(r)); }
+        const kepala = [...hal.querySelectorAll('.tb')].filter(t => t.tHead).map(t => ({ t: rel(t.getBoundingClientRect()), h: rel(t.tHead.getBoundingClientRect()) }));
+        const potret = (y, h) => w.html2canvas(hal, { scale: SKALA, backgroundColor: '#ffffff', logging: false, useCORS: true, x: 0, y, width: lebar, height: h, windowWidth: 1300 });
+        for (let y = 0; y < tinggi - 2;) {
+          const kp = kepala.find(k => y > k.h[1] + 1 && y < k.t[1] - 2), hk = kp ? kp.h[1] - kp.h[0] : 0;
+          let akhir = Math.min(tinggi, y + penuh - hk);
+          if (akhir < tinggi) {
+            let c = akhir, geser = true;
+            while (geser) { geser = false; for (const [a, b] of utuh) if (a < c - .5 && b > c + .5) { c = a; geser = true; } }
+            if (c > y + 20) akhir = c;
+          }
+          if (doc) doc.addPage('a4', K.arah); else doc = new jspdf.jsPDF({ unit: 'mm', format: 'a4', orientation: K.arah, compress: true });
+          const pasang = (cv, atas, h) => doc.addImage(cv.toDataURL('image/jpeg', .92), 'JPEG', K.x, atas, K.w, h / MM);
+          if (kp) pasang(await potret(kp.h[0], hk), K.y, hk);
+          pasang(await potret(y, akhir - y), K.y + hk / MM, akhir - y);
+          for (const a of air) { // cap DRAF / DIBATALKAN di setiap halaman
+            const cv = d.createElement('canvas'); cv.width = K.W * MM * 1.5; cv.height = K.H * MM * 1.5;
+            const g = cv.getContext('2d'); g.translate(cv.width / 2, cv.height / 2); g.rotate(-20 * Math.PI / 180);
+            g.font = `700 ${a.px * 1.5}px ${a.font}`; g.fillStyle = a.warna; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(a.teks, 0, 0);
+            doc.addImage(cv.toDataURL('image/png'), 'PNG', 0, 0, K.W, K.H);
+          }
+          y = akhir;
+        }
+      }
+      doc.setProperties({ title: d.title });
+      return doc.output('blob');
+    } finally { fr.remove(); }
   },
 
   /* ---------------- SK ---------------- */
@@ -77,8 +155,8 @@ ${css}
       'Akta Pendirian Yayasan Tibers Meulaboh Nomor 72 tanggal 30 Oktober 2018.'];
     const ttd = `<div class="ttd"><div><table class="kv"><tr><td style="width:42%">Ditetapkan di</td><td>: ${esc(k.tempat || 'Aceh Barat')}</td></tr><tr><td>Pada tanggal</td><td>: ${tglTetap}</td></tr></table>
       <div style="margin-top:6px">${esc(k.ttd_jabatan || P.jabatan_pimpinan)},</div><div class="sp"></div><b class="garis">${esc(k.ttd_nama || P.ttd_sk)}</b></div></div>`;
-    const batal = k.status === 'batal' ? `<div style="position:fixed;top:40%;left:0;right:0;text-align:center;font:700 64pt 'Source Sans 3',sans-serif;color:rgba(180,47,38,.18);transform:rotate(-20deg);pointer-events:none">DIBATALKAN</div>` : '';
-    const draf = k.status === 'draf' ? `<div style="position:fixed;top:42%;left:0;right:0;text-align:center;font:700 72pt 'Source Sans 3',sans-serif;color:rgba(0,0,0,.07);transform:rotate(-20deg);pointer-events:none">DRAF</div>` : '';
+    const batal = k.status === 'batal' ? `<div class="air" style="position:fixed;top:40%;left:0;right:0;text-align:center;font:700 64pt 'Source Sans 3',sans-serif;color:rgba(180,47,38,.18);transform:rotate(-20deg);pointer-events:none">DIBATALKAN</div>` : '';
+    const draf = k.status === 'draf' ? `<div class="air" style="position:fixed;top:42%;left:0;right:0;text-align:center;font:700 72pt 'Source Sans 3',sans-serif;color:rgba(0,0,0,.07);transform:rotate(-20deg);pointer-events:none">DRAF</div>` : '';
     const isiSus = (k.susunan || []).map((r, i) => {
       const nama = [...(r.sdm || []).map(id => esc(nm(id))), ...(r.luar || []).map(esc)];
       const san = (r.santri || []).map(esc);

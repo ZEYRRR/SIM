@@ -270,7 +270,7 @@ const Keputusan = {
     'Tenaga tanpa JP (staf, satpam, dapur) hanya ditandai, belum punya ukuran sendiri.',
     'Beberapa pemegang jabatan di bagan belum diisi (Pembina Yayasan, Pimpinan Dayah, Bendahara, Sarpras, Sekretaris Pengasuhan, Kepala Dapur, Kepala Badan Usaha).',
     'Jenjang pangkat resmi belum ada; kesiapan amanah memakai 5 syarat umum.',
-    'Ekspor Word/PDF langsung belum tersedia; gunakan Cetak → Simpan sebagai PDF.',
+    'Ekspor Word belum tersedia; PDF dapat diunduh langsung lewat tombol Simpan PDF.',
     'Teks ayat & terjemahan belum diperiksa ustadz.'
   ]
 };
