@@ -50,10 +50,10 @@ Aksi.skContoh = async el => {
   UISK.langkah = 1; UI.toast('Susunan & jobdesk disalin, nama dikosongkan'); location.hash = '#/sk/edit/' + k.id;
 };
 const skKeDaftar = () => { if (/^#\/sk\/?$/.test(location.hash)) App.segarkan(); else location.hash = '#/sk'; App.lencana(); };
-Aksi.skHapusDraf = async el => { if (await UI.konfirmasi('Hapus draf', 'Hapus draf SK ini?', 'Hapus', 1)) { const k = D.sk.find(x => x.id === el.dataset.id); await Store.del('sk', k.id); const kg = D.kegiatan.find(g => g.sk_id === k.id); if (kg) await Store.put('kegiatan', { ...kg, sk_id: '' }); skKeDaftar(); } };
+Aksi.skHapusDraf = async el => { if (await UI.konfirmasi('Hapus draf', 'Hapus draf SK ini? Masih bisa dikembalikan dari Tempat sampah selama 30 hari.', 'Hapus', 1)) { const k = D.sk.find(x => x.id === el.dataset.id); await Store.del('sk', k.id); const kg = D.kegiatan.find(g => g.sk_id === k.id); if (kg) await Store.put('kegiatan', { ...kg, sk_id: '' }); skKeDaftar(); } };
 Aksi.skHapusUji = async el => {
   const k = D.sk.find(x => x.id === el.dataset.id); if (!k || !modeUji()) return;
-  if (!await UI.konfirmasi('Hapus SK', `SK <b>${esc(k.nomor || k.nama)}</b> akan dihapus permanen (mode uji coba). Kegiatan di Kalender tetap ada tanpa panitia.`, 'Hapus permanen', 1)) return;
+  if (!await UI.konfirmasi('Hapus SK', `SK <b>${esc(k.nomor || k.nama)}</b> akan dihapus. Kegiatan di Kalender tetap ada tanpa panitia. SK bisa dikembalikan dari Tempat sampah selama 30 hari.`, 'Hapus', 1)) return;
   try { await Store.hapusPaksa('sk', k); const kg = D.kegiatan.find(g => g.sk_id === k.id); if (kg) await Store.put('kegiatan', { ...kg, sk_id: '' }); }
   catch (e) { return UI.toast('Gagal menghapus: ' + (e.message || e), 'bahaya'); }
   await Store.log('Hapus SK (uji coba)', `${k.nomor || ''} ${k.nama}`); UI.toast('SK dihapus'); skKeDaftar();

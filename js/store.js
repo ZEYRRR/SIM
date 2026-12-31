@@ -1,6 +1,8 @@
 /* Penyimpanan data: Supabase (mode resmi) atau localStorage (mode contoh). */
 const KOLEKSI = ['unit', 'sdm', 'pendidikan', 'tugas', 'piket', 'riwayat', 'roster', 'halaqah', 'cabang',
-  'musyrif', 'bu', 'kegiatan', 'sk', 'prestasi', 'lomba', 'usulan', 'arsip', 'keputusan', 'log', 'surat', 'rapat'];
+  'musyrif', 'bu', 'kegiatan', 'sk', 'prestasi', 'lomba', 'usulan', 'arsip', 'keputusan', 'log', 'surat', 'rapat', 'sampah'];
+/** lama data terhapus disimpan di tempat sampah */
+const HARI_SAMPAH = 30;
 const LS_KEY = 'rq-simsdm-v1';
 
 const D = { meta: { pengaturan: {}, aturan: {} } };
@@ -185,8 +187,8 @@ const Store = {
     if (kol === 'meta') throw new Error('pakai putMeta');
     if (!obj.id) obj.id = uid(kol.slice(0, 2) + '_');
     obj.diubah = new Date().toISOString(); obj.diubah_oleh = this.namaSaya;
-    if (PEM_KOL.includes(kol) && !obj.sem) obj.sem = Hitung.semLihat;
     const arr = D[kol]; const i = arr.findIndex(x => x.id === obj.id);
+    if (PEM_KOL.includes(kol) && !obj.sem) obj.sem = i >= 0 ? SEM_AWAL : Hitung.semLihat; // data lama tanpa tanda = semester awal
     const lama = i >= 0 ? arr[i] : null;
     if (i >= 0) arr[i] = obj; else arr.push(obj);
     try { await this._tulis([{ koleksi: kol, id: obj.id, data: obj }]); }
@@ -195,8 +197,8 @@ const Store = {
   },
   async putMany(kol, list) {
     list.forEach(o => { if (!o.id) o.id = uid(kol.slice(0, 2) + '_'); o.diubah = new Date().toISOString(); o.diubah_oleh = this.namaSaya;
-      if (PEM_KOL.includes(kol) && !o.sem) o.sem = Hitung.semLihat;
-      const i = D[kol].findIndex(x => x.id === o.id); if (i >= 0) D[kol][i] = o; else D[kol].push(o); });
+      const i = D[kol].findIndex(x => x.id === o.id);
+      if (PEM_KOL.includes(kol) && !o.sem) o.sem = i >= 0 ? SEM_AWAL : Hitung.semLihat; if (i >= 0) D[kol][i] = o; else D[kol].push(o); });
     for (let i = 0; i < list.length; i += 400)
       await this._tulis(list.slice(i, i + 400).map(o => ({ koleksi: kol, id: o.id, data: o })));
   },
@@ -204,7 +206,42 @@ const Store = {
     D.meta[id] = data;
     await this._tulis([{ koleksi: 'meta', id, data }]);
   },
-  async del(kol, id) {
+  /** Tempat sampah: salinan disimpan DULU, baru datanya dihapus. Penghapusan dari satu tindakan memakai grup yang sama. */
+  _grup: null,
+  _bungkus(kol, data, lain = {}) {
+    this._grup = this._grup || uid('gr_');
+    return { id: uid('sm_'), kol, data, judul: judulSampah(kol, data), grup: this._grup, dihapus: new Date().toISOString(), oleh: this.namaSaya, ...lain };
+  },
+  /** simpan versi lama catatan yang ikut berubah karena penghapusan (mis. nama dicabut dari SK) */
+  async sampahUbah(kol, lama, baru) { await this.put('sampah', this._bungkus(kol, lama, { ubah: 1, cap: baru.diubah })); },
+  /** hapus banyak sekaligus; isi lama masuk tempat sampah dalam satu grup */
+  async delMany(kol, ids) {
+    ids = ids.filter(id => D[kol].some(x => x.id === id)); if (!ids.length) return;
+    if (kol !== 'sampah' && kol !== 'log') await this.putMany('sampah', D[kol].filter(x => ids.includes(x.id)).map(o => this._bungkus(kol, o)));
+    if (this.mode === 'cloud') {
+      this._menulis++;
+      try {
+        for (let i = 0; i < ids.length; i += 100) {
+          const bag = ids.slice(i, i + 100), { error } = await this.sb.from('rq_data').delete().eq('koleksi', kol).in('id', bag);
+          if (error) throw error;
+          D[kol] = D[kol].filter(x => !bag.includes(x.id)); this._tandai(bag.map(id => kol + '|' + id));
+        }
+      } finally { this._menulis--; }
+    } else { D[kol] = D[kol].filter(x => !ids.includes(x.id)); this.jadwalSimpanLokal(); }
+  },
+  /** buang isi tempat sampah yang lewat 30 hari */
+  async rapikanSampah() {
+    const batas = new Date(Date.now() - HARI_SAMPAH * 864e5).toISOString(), lama = D.sampah.filter(x => x.dihapus < batas).map(x => x.id);
+    if (lama.length) try { await this.delMany('sampah', lama); } catch (e) { console.warn('sampah', e); }
+  },
+  /** langsung: tanpa tempat sampah (data turunan/latihan) · data: isi asli bila catatan sempat diubah sebelum dihapus */
+  async del(kol, id, { langsung, data } = {}) {
+    if (!D[kol].some(x => x.id === id)) return;
+    const smp = langsung || kol === 'sampah' || kol === 'log' ? null : await this.put('sampah', this._bungkus(kol, data || D[kol].find(x => x.id === id)));
+    try { await this._del(kol, id); }
+    catch (e) { if (smp) await this._del('sampah', smp.id).catch(() => { }); throw e; }
+  },
+  async _del(kol, id) {
     const i = D[kol].findIndex(x => x.id === id); if (i < 0) return;
     const lama = D[kol][i];
     D[kol].splice(i, 1);
@@ -260,10 +297,10 @@ const Store = {
   },
   /** Mode uji coba: hapus walau SK sudah terbit / arsip terkunci (dibuka dulu agar lolos pengaman basis data). */
   async hapusPaksa(kol, o) {
-    if (!o) return;
+    if (!o) return; const data = o;
     if (kol === 'sk' && o.status !== 'draf') o = await this.put('sk', { ...o, status: 'draf' });
     if (kol === 'arsip' && o.terkunci) o = await this.put('arsip', { ...o, terkunci: false, alasan_buka: 'Hapus (mode uji coba)' });
-    await this.del(kol, o.id);
+    await this.del(kol, o.id, { data });
   },
   /** Mode uji coba: kosongkan seluruh isi koleksi yang dipilih sekaligus. */
   async kosongkan(kols) {

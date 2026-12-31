@@ -10,7 +10,7 @@ Hal.dashboard = (tab, bag) => {
   const bar = `<div class="tabs" role="tablist">${tabs.map(([k, n]) => `<a role="tab" href="#/dashboard/${k}" aria-selected="${k === t}">${n}</a>`).join('')}</div>`;
   // kepala halaman selalu paling atas, disusul tab dashboard
   let kepala = ''; const badan = isi.html.replace(/<section class="rqh[\s\S]*?<\/section>/, x => { kepala = x; return ''; });
-  return { judul: 'Dashboard', menu: 'dashboard', html: `${kepala}${bar}${badan}`, setelah: isi.setelah };
+  return { judul: 'Dashboard', menu: 'dashboard', html: `${kepala}<button class="cari-buka" data-act="bukaCari">${ikon('cari', 'kecil')} Cari nama, SK, surat, rapat…</button>${bar}${badan}`, setelah: isi.setelah };
 };
 
 function sapaan() {

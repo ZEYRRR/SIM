@@ -4,7 +4,7 @@ const Aksi = {};
 /** Tindakan yang hanya boleh dilakukan akun Sekjen. Akun Petugas input tidak melihat tombolnya,
     dan basis data juga menolaknya (lihat supabase/schema.sql bagian penjaga data). */
 const SEKJEN_SAJA = ['tambahAkses', 'sandiAkses', 'cabutAkses', 'ubahAkses', 'ubahIdentitasLembaga', 'ujiAlih', 'ujiKosongkan', 'ujiIsiContoh',
-  'hapusContoh', 'pulihkan', 'aturMandat', 'aturSyarat', 'arsipSemester', 'usulkan', 'kelolaUsulan', 'skTerbit', 'skBatal', 'skHapusUji'];
+  'hapusContoh', 'pulihkan', 'aturMandat', 'aturSyarat', 'arsipSemester', 'usulkan', 'kelolaUsulan', 'skTerbit', 'skBatal', 'skHapusUji', 'sampahBuang', 'sampahKosongkan'];
 document.head.insertAdjacentHTML('beforeend', `<style>${SEKJEN_SAJA.map(a => `body.peran-petugas [data-act="${a}"],body.peran-petugas [data-ubah="${a}"]`).join(',')},body.peran-petugas [data-sekjen]{display:none!important}</style>`);         // aksi tombol: data-act="nama" → Aksi.nama(el, e)
 const UIState = { tabDash: 'ringkasan', ayatIdx: 0 };
 
@@ -79,7 +79,7 @@ const App = {
   },
   lanjut(h) {
     if (h.status === 'siap') {
-      Store.siap = true;
+      Store.siap = true; setTimeout(() => Store.rapikanSampah(), 4000);
       if (location.search) history.replaceState(null, '', location.pathname + location.hash);
       this.bangunShell(); this.route(); if (Store.mode === 'cloud' && Store.kosong && Store.penuh) this.tawarkanAwal();
       if (Store.penuh) Migrasi.predikat().catch(e => console.warn('migrasi', e));
@@ -192,12 +192,13 @@ const App = {
     $('#app').innerHTML = `
       <aside class="rqs" id="sisi" aria-label="Menu">${siluetRQ()}
         <a class="rqs-merek" href="#/dashboard">${logoRQ()}<span><b>SIM-SDM</b><small>Dayah Ruhul Qur'ani</small></span></a>
-        <nav>${MENU.map(([g, it]) => `${g ? `<span class="rqs-g">${g}</span>` : ''}${it.map(([k, t]) => `<a class="rqs-a" href="#/${k}" data-nav="${k}">${ikon(k)}<span>${t}</span><em data-lencana="${k}" hidden></em></a>`).join('')}`).join('')}</nav>
+        <button class="rqs-cari" data-act="bukaCari" data-tip="Cari (Ctrl+K)">${ikon('cari')}<span>Cari</span><kbd>Ctrl K</kbd></button>
+        <nav>${MENU.map(([g, it]) => `${g ? `<span class="rqs-g">${g}</span>` : ''}${it.map(([k, t]) => `<a class="rqs-a" href="#/${k}" data-nav="${k}" data-tip="${t}">${ikon(k)}<span>${t}</span><em data-lencana="${k}" hidden></em></a>`).join('')}`).join('')}</nav>
         <div class="rqs-cepat"><span class="rqs-g">Tindakan cepat</span><button data-act="tambahSDM">${ikon('sdmTambah')}Tambah SDM</button><button data-act="skBaru">${ikon('skTambah')}Buat SK</button></div>
         <div class="rqs-bawah">
           <a class="rqs-sem" href="#/pemetaan" id="sisiSem"></a>
           <div class="rqs-lain">${UI.tombolTema()}<button data-act="pasangApp" class="ml-pasang">${ikon('unduh')}Pasang</button><button data-act="mulaiTur">${ikon('bintang')}Tur</button></div>
-          <div class="rqs-kaki"><a href="#/pengaturan" title="Buka Pengaturan">${UI.foto({ nama: saya }, 42)}<span><b>${esc(saya)}</b><small>${Store.petugas ? 'Petugas input' : P.sekjen ? 'Sekretaris Jenderal' : 'Isi nama Sekjen'}</small></span></a>
+          <div class="rqs-kaki"><a href="#/pengaturan" title="Buka Pengaturan" data-tip="${esc(saya)}">${UI.foto({ nama: saya }, 42)}<span><b>${esc(saya)}</b><small>${Store.petugas ? 'Petugas input' : P.sekjen ? 'Sekretaris Jenderal' : 'Isi nama Sekjen'}</small></span></a>
             <button data-act="keluarAkun" aria-label="Keluar" title="Keluar">${ikon('keluar')}</button></div>
         </div></aside><button class="rqs-gagang" data-act="sisiAlih" aria-controls="sisi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 6l-6 6 6 6"/><path d="M18.5 6l-6 6 6 6"/></svg></button><div class="rqs-tirai" aria-hidden="true"></div>
       <div class="utama">${Store.mode === 'contoh' ? `<div class="pita">Mode pengembangan lokal (tidak tampil di web resmi).</div>` : ''}${modeUji() ? `<a class="pita-uji" href="#/pengaturan"><b>Mode uji coba</b><span>data boleh dihapus</span><span class="pu-ekor">matikan di Pengaturan sebelum dipakai resmi</span></a>` : ''}
@@ -364,6 +365,7 @@ document.addEventListener('click', e => {
   const g = e.target.closest('.ayat-ganti'); if (g) return Aksi.ayatBerikut(g);
   const ha = e.target.closest('.rqh-ayat'); if (ha && innerWidth < 700) { ha.classList.toggle('buka'); return; }
   const el = e.target.closest('[data-act]'); if (!el) return;
+  Store._grup = null; // penghapusan dari tindakan baru = kelompok baru di tempat sampah
   const f = Aksi[el.dataset.act]; if (!f) return console.warn('aksi?', el.dataset.act);
   e.preventDefault();
   if (Store.petugas && SEKJEN_SAJA.includes(el.dataset.act)) return UI.toast('Hanya Sekjen yang dapat melakukan ini', 'peringatan');
@@ -467,35 +469,43 @@ function labelTabel(akar) {
     $$('tbody tr', t).forEach(tr => [...tr.children].forEach((td, i) => { if (td.colSpan > 1) td.classList.add('lebar'); else if (kol[i]) td.dataset.l = kol[i]; })); });
 }
 
-/* ---------------- sidebar laptop: buka/tutup ----------------
-   Tepi kanan ditarik dari gagangnya: melengkung ke dalam saat menutup, menggembung saat membuka, lalu bergoyang halus. */
+/* ---------------- sidebar laptop: penuh / jalur ikon ----------------
+   Panelnya tidak bergeser: tepi kanannya yang ditarik. Melengkung ke dalam saat mengecil, menggembung saat melebar, lalu bergoyang halus; ikon tetap di tempat. */
 const Sisi = {
   get tutup() { return document.body.classList.contains('sisi-tutup'); },
-  tanda() { const g = $('.rqs-gagang'); if (!g) return; const t = this.tutup ? 'Buka menu' : 'Tutup menu'; g.setAttribute('aria-expanded', !this.tutup); g.setAttribute('aria-label', t); g.title = t + ' (Ctrl+B)'; },
+  tanda() { const g = $('.rqs-gagang'); if (!g) return; const t = this.tutup ? 'Lebarkan menu' : 'Kecilkan menu'; g.setAttribute('aria-expanded', !this.tutup); g.setAttribute('aria-label', t); g.title = t + ' (Ctrl+B)'; },
   atur(tutup, gerak = true) {
     if (tutup === this.tutup) return;
-    const el = $('#sisi'), g = $('.rqs-gagang'), W = 262, H = innerHeight;
-    cancelAnimationFrame(this._raf); (this._isi || []).forEach(a => a.cancel()); this._isi = [];
+    const el = $('#sisi'), g = $('.rqs-gagang'), W = 262, R = 68, H = innerHeight;
+    cancelAnimationFrame(this._raf); (this._isi || []).forEach(a => a.cancel()); this._isi = []; this.tip();
     document.body.classList.toggle('sisi-tutup', tutup); this.tanda();
     try { localStorage.setItem('rq-sisi', tutup ? '0' : '1'); } catch (e) { }
     if (!el || !g || !gerak || gerakKurang() || innerWidth < 1000) return;
     el.classList.add('gerak'); document.body.classList.add('sisi-gerak');
-    this._isi = $$('.rqs-merek,.rqs-g,.rqs-a,.rqs-cepat button,.rqs-bawah>*', el).map((x, i) => x.animate(
-      tutup ? [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(-26px)' }] : [{ opacity: 0, transform: 'translateX(-34px)' }, { opacity: 1, transform: 'none' }],
-      { duration: tutup ? 240 : 420, delay: tutup ? i * 7 : 130 + i * 20, easing: 'cubic-bezier(.2,.8,.2,1)', fill: tutup ? 'forwards' : 'backwards' }));
-    const t0 = performance.now(), lama = tutup ? 620 : 760;
+    this._isi = $$('.rqs-merek>span,.rqs-cari>span,.rqs-cari kbd,.rqs-g,.rqs-a>span,.rqs-a em,.rqs-cepat button,.rqs-sem,.rqs-lain>*:not(.lentera),.lt-teks,.rqs-kaki a>span:last-child,.rqs-kaki button', el).map((x, i) => x.animate(
+      tutup ? [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(-16px)' }] : [{ opacity: 0, transform: 'translateX(-22px)' }, { opacity: 1, transform: 'none' }],
+      { duration: tutup ? 220 : 400, delay: tutup ? i * 4 : 110 + i * 12, easing: 'cubic-bezier(.2,.8,.2,1)', fill: tutup ? 'forwards' : 'backwards' }));
+    const t0 = performance.now(), lama = tutup ? 620 : 720;
     const langkah = kini => {
       const p = Math.min(1, Math.max(0, (kini - t0) / lama)), e = tutup ? (p < .5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2) : 1 - (1 - p) ** 3.4;
-      const x = -W * (tutup ? e : 1 - e), b = (tutup ? 1 : -1) * 96 * (1 - p) * Math.sin(Math.PI * 1.7 * p);
-      const s = b > 0 ? W : W + b, m = b > 0 ? W - b : W;
-      el.style.transform = `translateX(${x}px)`; g.style.left = `${Math.max(0, x + m)}px`;
+      const x = R + (W - R) * (tutup ? 1 - e : e), b = (tutup ? 1 : -1) * 84 * (1 - p) * Math.sin(Math.PI * 1.7 * p);
+      const s = Math.max(R - 12, b > 0 ? x : x + b), m = Math.max(R - 12, b > 0 ? x - b : x);
+      g.style.left = `${m}px`;
       el.style.clipPath = `path("M0 0H${s}C${s} ${H * .26} ${m} ${H * .28} ${m} ${H / 2}S${s} ${H * .74} ${s} ${H}H0Z")`;
       if (p < 1) { this._raf = requestAnimationFrame(langkah); return; }
-      el.style.transform = el.style.clipPath = g.style.left = ''; el.classList.remove('gerak'); document.body.classList.remove('sisi-gerak'); this._isi.forEach(a => a.cancel()); this._isi = [];
+      el.style.clipPath = g.style.left = ''; el.classList.remove('gerak'); document.body.classList.remove('sisi-gerak'); this._isi.forEach(a => a.cancel()); this._isi = [];
     };
     langkah(t0);
+  },
+  /** nama menu di samping ikon saat menu dikecilkan */
+  tip(el) {
+    let t = $('#sisiTip'); if (!el || !this.tutup || innerWidth < 1000) { if (t) t.hidden = true; return; }
+    if (!t) { t = document.createElement('div'); t.id = 'sisiTip'; t.setAttribute('aria-hidden', 'true'); document.body.appendChild(t); }
+    const r = el.getBoundingClientRect(); t.textContent = el.dataset.tip; t.style.top = `${r.top + r.height / 2}px`; t.hidden = false;
   }
 };
+['pointerover', 'focusin'].forEach(n => document.addEventListener(n, e => Sisi.tip(e.target.closest && e.target.closest('.rqs [data-tip]'))));
+document.addEventListener('click', () => Sisi.tip(), true);
 try { if (localStorage.getItem('rq-sisi') === '0') document.body.classList.add('sisi-tutup'); } catch (e) { }
 Aksi.sisiAlih = () => Sisi.atur(!Sisi.tutup);
 addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'b' && innerWidth >= 1000 && $('.rqs-gagang') && !$('.modal-bg')) { e.preventDefault(); Sisi.atur(!Sisi.tutup); } });

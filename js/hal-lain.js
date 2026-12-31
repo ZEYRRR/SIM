@@ -36,7 +36,7 @@ Hal.pengaturan = () => {
   const P = D.meta.pengaturan, A = Hitung.A;
   const log = D.log.slice().sort((a, b) => String(b.waktu).localeCompare(a.waktu)).slice(0, 80);
   const contoh = KOLEKSI.reduce((n, k) => n + D[k].filter(x => x.contoh).length, 0);
-  const uji = modeUji(), jml = KOLEKSI.filter(k => k !== 'unit' && k !== 'keputusan').reduce((n, k) => n + D[k].length, 0);
+  const uji = modeUji(), jml = KOLEKSI.filter(k => k !== 'unit' && k !== 'keputusan' && k !== 'sampah').reduce((n, k) => n + D[k].length, 0);
   const html = `${UI.hero('Pengaturan', 'Identitas, aturan, cadangan, dan akun', { ayat: 'sk', })}
   ${Store.petugas ? `<section class="kartu peran-k"><div class="kartu-h"><h2>Akun Anda</h2>${UI.pil('Petugas input', 'info')}</div>
     <p class="small">Masuk sebagai <b>${esc(Store.namaSaya)}</b>${Store.namaAkun && Store.user?.email ? ` (${esc(Store.user.email)})` : ''}. Petugas dapat <b>menambah, mengubah, dan menghapus</b> data SDM, pemetaan tugas, kegiatan, prestasi, lomba, dan draf SK, serta impor Excel.</p>
@@ -66,6 +66,8 @@ Hal.pengaturan = () => {
   <section class="kartu"><h2>Impor Excel</h2><p class="small">Unduh template, isi (kolom * wajib), lalu impor.</p>
     <div class="tpl">${Object.entries(TEMPLATE).map(([k, t]) => `<div><b>${t.nama}</b><span><button class="lnk" data-act="unduhTemplate" data-jenis="${k}">Template</button> · <button class="lnk" data-act="imporExcel" data-jenis="${k}">Impor</button></span></div>`).join('')}</div></section>
   </div>
+  <section class="kartu"><div class="kartu-h"><h2>Tempat sampah</h2><a class="btn kecil sek" href="#/sampah">Buka${D.sampah.length ? ` (${grupSampah().length})` : ''}</a></div>
+    <p class="small">Data yang dihapus disimpan ${HARI_SAMPAH} hari dan bisa dikembalikan.</p></section>
   <section class="kartu"><div class="kartu-h"><h2>Tampilan</h2>${Pasang.terpasang ? '<span class="pil ok">Terpasang sebagai aplikasi</span>' : `<button class="btn kecil emas" data-act="pasangApp">${ikon('unduh', 'kecil')} Pasang aplikasi</button>`}</div>
     <div class="aksi-baris" style="margin:0 0 10px"><button class="btn sek kecil" data-act="mulaiTur">${ikon('bintang', 'kecil')} Tur aplikasi</button>${UI.tombolTenang()}</div>
     <p class="small muted"><b>Otomatis</b> mengikuti pengaturan perangkat.</p>
@@ -146,7 +148,7 @@ Aksi.ujiAlih = async () => {
 };
 Aksi.ujiKosongkan = async () => {
   const v = await UI.form('Kosongkan semua data', [
-    { t: 'Semua SDM, riwayat, pendidikan, pemetaan tugas, kegiatan, SK, surat, rapat, lomba, prestasi, usulan, arsip semester, dan catatan aktivitas akan <b>dihapus permanen</b>. Pengaturan, unit, daftar keputusan, dan akun masuk tetap ada.', tipe: 'info' },
+    { t: 'Semua SDM, riwayat, pendidikan, pemetaan tugas, kegiatan, SK, surat, rapat, lomba, prestasi, usulan, arsip semester, catatan aktivitas, dan isi Tempat sampah akan <b>dihapus permanen</b>. Pengaturan, unit, daftar keputusan, dan akun masuk tetap ada.', tipe: 'info' },
     { k: 'kata', t: 'Ketik HAPUS untuk melanjutkan', wajib: 1, lebar: 'penuh' }]);
   if (!v) return;
   if (String(v.kata).trim().toUpperCase() !== 'HAPUS') return UI.toast('Belum dikosongkan: ketik HAPUS', 'peringatan');
@@ -164,7 +166,7 @@ Aksi.hapusContoh = async () => {
   if (!await UI.konfirmasi('Hapus data contoh', 'Semua catatan bertanda <b>data contoh</b> (SDM, riwayat, arsip, SK, lomba, dll.) akan dihapus permanen. Data yang Anda masukkan sendiri tidak terhapus. Sebaiknya cadangkan dulu.', 'Hapus data contoh', 1)) return;
   let n = 0;
   for (const k of KOLEKSI) for (const o of D[k].filter(x => x.contoh)) {
-    try { if (k === 'arsip' && o.terkunci) await Store.put('arsip', { ...o, terkunci: false, alasan_buka: 'Hapus data contoh' }); await Store.del(k, o.id); n++; } catch (e) { console.warn(e); }
+    try { if (k === 'arsip' && o.terkunci) await Store.put('arsip', { ...o, terkunci: false, alasan_buka: 'Hapus data contoh' }); await Store.del(k, o.id, { langsung: 1 }); n++; } catch (e) { console.warn(e); }
   }
   for (const u of D.unit) if (u.kepala && !Hitung.sdm(u.kepala)) await Store.put('unit', { ...u, kepala: null });
   await Store.log('Hapus data contoh', n + ' catatan'); UI.toast(n + ' catatan contoh dihapus'); App.segarkan();

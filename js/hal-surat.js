@@ -170,7 +170,7 @@ Aksi.srDisHapus = async el => { if (await UI.konfirmasi('Hapus disposisi', 'Disp
 Aksi.srBeres = async el => { const s = suratId(el), o = { ...s, selesai: s.selesai ? '' : iso(hariIni()) }; if (await prSimpan('surat', o, o.selesai ? 'Surat ditandai selesai' : 'Surat dibuka lagi')) prBuka('masuk', o.id); };
 Aksi.prHapus = async el => {
   const kol = el.dataset.k === 'rapat' ? 'rapat' : 'surat', o = D[kol].find(x => x.id === el.dataset.id), nama = kol === 'rapat' ? o.nama : halSurat(o);
-  if (!await UI.konfirmasi(kol === 'rapat' ? 'Hapus rapat' : 'Hapus surat', `<b>${esc(nama)}</b>${o.nomor ? ` (${esc(o.nomor)})` : ''} akan dihapus permanen.`, 'Hapus', 1)) return;
+  if (!await UI.konfirmasi(kol === 'rapat' ? 'Hapus rapat' : 'Hapus surat', `<b>${esc(nama)}</b>${o.nomor ? ` (${esc(o.nomor)})` : ''} akan dihapus. Masih bisa dikembalikan dari Tempat sampah selama 30 hari.`, 'Hapus', 1)) return;
   try { await Store.del(kol, o.id); } catch (e) { return UI.toast('Gagal menghapus: ' + (e.message || e), 'bahaya'); }
   await Store.log(kol === 'rapat' ? 'Hapus rapat' : 'Hapus surat', nama); UI.toast('Dihapus'); prBuka(el.dataset.k, null);
 };

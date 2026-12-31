@@ -105,7 +105,7 @@ Aksi.selRoster = async el => {
   const sedia = [...lama, ...kelas.filter(x => !x.guru && +x.jam >= v.mulai && +x.jam < v.mulai + v.jp)];
   const baru = Array.from({ length: v.jp }, (_, i) => ({ ...(sedia[i] || { unit: UIPem.unit, kelas: UIPem.kelas, hari }), jam: v.mulai + i, guru: v.guru, mapel: v.mapel }));
   await Store.putMany('roster', baru);
-  for (const x of sedia.slice(v.jp)) await Store.del('roster', x.id);
+  for (const x of sedia.slice(v.jp)) await Store.del('roster', x.id, { langsung: 1 });
   UI.toast('Tersimpan'); App.segarkan();
 };
 
@@ -227,7 +227,7 @@ const FIELD_LOMBA = () => [{ k: 'nama', t: 'Nama lomba', wajib: 1, lebar: 'penuh
   { k: 'hasil', t: 'Hasil', tipe: 'pilih', opsi: HASIL_LOMBA }, { k: 'pembina', t: 'Pembina/pelatih', tipe: 'multi', opsi: UI.opsiSDM(), wajib: 1 }];
 async function sinkronPrestasiLomba(l) {
   const ada = D.prestasi.filter(p => p.lomba_id === l.id);
-  for (const p of ada) if (!/^Juara/.test(l.hasil) || !(l.pembina || []).includes(p.sdm)) await Store.del('prestasi', p.id);
+  for (const p of ada) if (!/^Juara/.test(l.hasil) || !(l.pembina || []).includes(p.sdm)) await Store.del('prestasi', p.id, { langsung: 1 });
   if (/^Juara/.test(l.hasil)) for (const pb of l.pembina || []) {
     const p = ada.find(x => x.sdm === pb) || {}; const cb = D.cabang.find(c => c.id === l.cabang)?.nama || '';
     await Store.put('prestasi', { ...p, sdm: pb, jenis: 'santri', nama: `${l.hasil} ${cb} · ${l.nama}`.replace('  ', ' '), tingkat: l.tingkat, peringkat: l.hasil, tanggal: l.tanggal, santri: 'Santri binaan', lomba_id: l.id });
@@ -242,7 +242,7 @@ Aksi.ubahLomba = async el => {
   const l = D.lomba.find(x => x.id === el.dataset.id), F = FIELD_LOMBA(); let out;
   const v = await UI.modal('Ubah lomba', `<form class="grid-form">${F.map(f => UI.field(f, l[f.k])).join('')}</form>`, { lebar: 'lebar', tombol: [{ t: 'Hapus', kelas: 'sek bahaya', nilai: 'hapus' }, { t: 'Evaluasi', kelas: 'sek', nilai: 'eval' }, { t: 'Batal', kelas: 'sek', nilai: false },
     { t: 'Simpan', aksi: m => { out = {}; F.forEach(f => out[f.k] = f.tipe === 'multi' ? $$(`[name="${f.k}"]:checked`, m).map(x => x.value) : $(`[name="${f.k}"]`, m).value.trim()); return 'ok'; } }] });
-  if (v === 'hapus') { if (await UI.konfirmasi('Hapus lomba', 'Hapus lomba ini beserta prestasi otomatisnya?', 'Hapus', 1)) { l.hasil = 'Tidak juara'; await sinkronPrestasiLomba(l); await Store.del('lomba', l.id); App.segarkan(); } return; }
+  if (v === 'hapus') { if (await UI.konfirmasi('Hapus lomba', 'Hapus lomba ini beserta prestasi otomatisnya?', 'Hapus', 1)) { const data = { ...l }; l.hasil = 'Tidak juara'; await sinkronPrestasiLomba(l); await Store.del('lomba', l.id, { data }); App.segarkan(); } return; }
   if (v === 'eval') return Aksi.evaluasiLomba(el);
   if (v === 'ok') { const n = await Store.put('lomba', { ...l, ...out }); await sinkronPrestasiLomba(n); UI.toast('Lomba disimpan'); App.segarkan(); }
 };

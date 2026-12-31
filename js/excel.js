@@ -87,7 +87,7 @@ async function prosesImpor(j, t, rows) {
     ${galat.length ? `<div class="banner bahaya"><div><b>${galat.length} baris dilewati:</b><ul>${galat.slice(0, 30).map(g => `<li>${esc(g)}</li>`).join('')}</ul></div></div>` : ''}`,
     { tombol: [{ t: 'Batal', kelas: 'sek', nilai: false }, { t: peringatan.length ? 'Saya mengerti, impor' : 'Impor', nilai: true }] });
   if (!ok || !hasil.length) return;
-  if (t.ganti) for (const o of lama.slice()) await Store.del(j, o.id);
+  if (t.ganti) await Store.delMany(j, lama.map(o => o.id));
   if (j === 'sdm') hasil.forEach((o, i) => { if (!o.idrq) o.idrq = Hitung.idRQ(o.tahun_masuk, hasil.slice(0, i)); });
   await Store.putMany(j, hasil);
   if (j === 'lomba') for (const l of hasil) await sinkronPrestasiLomba(l);

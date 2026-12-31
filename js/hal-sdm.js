@@ -292,16 +292,16 @@ Aksi.ubahRiwayat = async el => {
 const MILIK_SDM = { pendidikan: 'sdm', tugas: 'sdm', piket: 'sdm', riwayat: 'sdm', prestasi: 'sdm', usulan: 'sdm', musyrif: 'sdm', roster: 'guru' };
 Aksi.hapusSDM = async el => {
   const s = Hitung.sdm(el.dataset.id); if (!s || !modeUji()) return;
-  if (!await UI.konfirmasi('Hapus SDM', `<b>${esc(s.nama)}</b> akan dihapus permanen beserta riwayat, pendidikan, prestasi, tugas, dan jadwalnya. Namanya juga dicabut dari halaqah, cabang LPP, Badan Usaha, lomba, dan susunan panitia SK.<br><br>Hanya untuk masa uji coba. Lanjutkan?`, 'Hapus permanen', 1)) return;
+  if (!await UI.konfirmasi('Hapus SDM', `<b>${esc(s.nama)}</b> akan dihapus beserta riwayat, pendidikan, prestasi, tugas, dan jadwalnya. Namanya juga dicabut dari halaqah, cabang LPP, Badan Usaha, lomba, dan susunan panitia SK.<br><br>Masih bisa dikembalikan dari Tempat sampah selama 30 hari.`, 'Hapus', 1)) return;
   const id = s.id;
   const bersih = v => Array.isArray(v) ? v.filter(x => x !== id).map(bersih) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, x === id ? '' : bersih(x)])) : v;
   try {
     for (const k of KOLEKSI) {
-      if (k === 'sdm' || k === 'arsip' || k === 'log') continue;
+      if (k === 'sdm' || k === 'arsip' || k === 'log' || k === 'sampah') continue;
       for (const o of D[k].slice()) {
         if (MILIK_SDM[k] && o[MILIK_SDM[k]] === id) { await Store.del(k, o.id); continue; }
         const j = JSON.stringify(o); if (!j.includes(`"${id}"`)) continue;
-        await Store.put(k, bersih(o));
+        await Store.sampahUbah(k, o, await Store.put(k, bersih(o)));
       }
     }
     await Store.del('sdm', id);
