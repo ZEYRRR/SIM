@@ -870,3 +870,4 @@ h2,.kartu-h h2{font-size:18px}h3{font-size:16px}.modal-h h3{font-size:18px}
   .rqs-lain button{min-height:32px}.rqs-lain .lt-svg{height:26px}.rqs-kaki{padding-top:7px}
 }
 @media (min-width:1000px) and (max-height:610px){.rqs-merek .logo-rq{height:36px}.rqs-sem{display:none}.rqs-a{padding-block:3px}.rqs-g{margin-top:5px}}
+@media (min-width:1000px) and (max-height:700px){.rqs-a{padding-block:3px}.rqs-g{margin-top:5px}}
