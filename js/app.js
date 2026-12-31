@@ -11,7 +11,7 @@ const UIState = { tabDash: 'ringkasan', ayatIdx: 0 };
 const MENU = [
   ['', [['dashboard', 'Dashboard']]],
   ['Kepegawaian', [['sdm', 'Data SDM'], ['pemetaan', 'Pemetaan Tugas'], ['pendidikan', 'Pendidikan & Prestasi'], ['lpp', 'Capaian LPP']]],
-  ['Kesekretariatan', [['kalender', 'Kalender & Kepanitiaan'], ['sk', 'SK Kepanitiaan'], ['laporan', 'Laporan'], ['pengaturan', 'Pengaturan']]]
+  ['Kesekretariatan', [['kalender', 'Kalender & Kepanitiaan'], ['sk', 'SK Kepanitiaan'], ['persuratan', 'Persuratan'], ['laporan', 'Laporan'], ['pengaturan', 'Pengaturan']]]
 ];
 const BAWAH = [['dashboard', 'Dashboard'], ['sdm', 'SDM'], ['sk', 'SK'], ['lpp', 'LPP']];
 
@@ -256,7 +256,8 @@ const App = {
   lencana() {
     const n = {
       sdm: [Hitung.aktif().length, '', 'SDM aktif', ''],
-      sk: [D.sk.filter(k => k.status === 'draf').length, 'emas', 'SK draf', ' draf']
+      sk: [D.sk.filter(k => k.status === 'draf').length, 'emas', 'SK draf', ' draf'],
+      persuratan: [pengingatSurat().length, 'emas', 'hal perlu ditindaklanjuti', '']
     };
     $$('[data-lencana]').forEach(b => { const v = n[b.dataset.lencana]; const ada = v && v[0] > 0;
       b.hidden = !ada; if (ada) { b.textContent = v[0] + v[3]; b.className = v[1]; b.title = `${v[0]} ${v[2]}`; } });

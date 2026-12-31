@@ -215,7 +215,18 @@ const DataContoh = {
     });
 
     const keputusan = Keputusan.bawaan();
-    return { meta: { pengaturan: P, aturan: A }, unit, sdm, pendidikan, tugas, piket, riwayat, roster, halaqah, cabang, musyrif, bu, kegiatan, sk, prestasi, lomba, usulan, arsip, keputusan, log: [] };
+    const surat = [
+      { id: 'sr_1', arah: 'masuk', pihak: 'Kemenag Kabupaten Aceh Barat', perihal: 'Pendataan guru dan tenaga kependidikan', nomor: 'B-118/Kk.01/PP.00/2026', sifat: 'Penting', tanggal: tglRel(-9), tgl_terima: tglRel(-6), isi: 'Permintaan data guru MA dan MTs paling lambat akhir bulan.', disposisi: [{ id: 'd1', sdm: id(15), instruksi: 'Siapkan rekap data guru', batas: tglRel(-1), selesai: '' }, { id: 'd2', sdm: id(7), instruksi: 'Periksa data MA', batas: tglRel(4), selesai: tglRel(-2) }] },
+      { id: 'sr_2', arah: 'masuk', pihak: 'Dayah Mitra', perihal: 'Undangan silaturahmi antardayah', nomor: '021/DM/2026', sifat: 'Biasa', tanggal: tglRel(-4), tgl_terima: tglRel(-2), isi: '', disposisi: [] },
+      { id: 'sr_3', arah: 'keluar', jenis: 'undangan', status: 'draf', nomor: '', tanggal: iso(hariIni()), ttd: 'sekjen', kepada: ['Seluruh Dewan Guru'], acara: 'Rapat Dewan Guru', mulai: tglRel(5), waktu: '14.00 WIB s.d. selesai', tempat: "Aula Dayah Ruhul Qur'ani", isi: '' },
+      { id: 'sr_4', arah: 'keluar', jenis: 'tugas', status: 'terkirim', nomor: '', tanggal: tglRel(-12), ttd: 'sekjen', sdm: [id(5), id(13)], perlu: 'Mendampingi santri pada olimpiade sains', mulai: tglRel(-8), sampai: tglRel(-7), tempat: 'Meulaboh' }
+    ].map(x => ({ ...x, contoh: true }));
+    surat[3].nomor = Hitung.nomorSK(surat[3].tanggal, 126);
+    const rapat = [
+      { id: 'rp_1', nama: 'Rapat Dewan Guru', tanggal: tglRel(5), waktu: '14.00 WIB s.d. selesai', tempat: "Aula Dayah Ruhul Qur'ani", pimpin: id(2), agenda: ['Evaluasi semester', 'Persiapan wisuda tahfidz'], hadir: [id(2), id(5), id(7), id(8), id(13)], tamu: [], hasil: [] },
+      { id: 'rp_2', nama: 'Rapat Persiapan Ujian', tanggal: tglRel(-10), waktu: '09.00 WIB', tempat: 'Kantor MA', pimpin: id(7), notulis: id(15), agenda: ['Jadwal ujian'], hadir: [id(7), id(15), id(5)], tamu: [], hasil: ['Jadwal ujian ditetapkan bersama MA dan MTs.', 'Naskah soal diserahkan paling lambat tiga hari sebelum ujian.'] }
+    ].map(x => ({ ...x, contoh: true }));
+    return { surat, rapat, meta: { pengaturan: P, aturan: A }, unit, sdm, pendidikan, tugas, piket, riwayat, roster, halaqah, cabang, musyrif, bu, kegiatan, sk, prestasi, lomba, usulan, arsip, keputusan, log: [] };
   }
 };
 

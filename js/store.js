@@ -1,6 +1,6 @@
 /* Penyimpanan data: Supabase (mode resmi) atau localStorage (mode contoh). */
 const KOLEKSI = ['unit', 'sdm', 'pendidikan', 'tugas', 'piket', 'riwayat', 'roster', 'halaqah', 'cabang',
-  'musyrif', 'bu', 'kegiatan', 'sk', 'prestasi', 'lomba', 'usulan', 'arsip', 'keputusan', 'log'];
+  'musyrif', 'bu', 'kegiatan', 'sk', 'prestasi', 'lomba', 'usulan', 'arsip', 'keputusan', 'log', 'surat', 'rapat'];
 const LS_KEY = 'rq-simsdm-v1';
 
 const D = { meta: { pengaturan: {}, aturan: {} } };

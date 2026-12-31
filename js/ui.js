@@ -31,6 +31,7 @@ const IKON = {
   lpp: '<circle cx="12" cy="9" r="6"/><path d="M8.5 14l-1.5 7 5-3 5 3-1.5-7"/>',
   kalender: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
   sk: '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>',
+  persuratan: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 7l8.5 6.5L20.5 7"/>',
   laporan: '<path d="M5 3h14v18H5z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
   keputusan: '<path d="M4 12l5 5L20 6"/>',
   pengaturan: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-2.6-1.1l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 3.6 14H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.1-2.7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 9.6 3.6V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.7 1.1l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.1 2.7H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1.3z"/>',
@@ -57,6 +58,7 @@ const LAMBANG = {
   lpp: `<path d="M15 7h18v9a9 9 0 0 1-18 0z"/><path d="M15 10H9.5c0 5 2.6 8.3 6.6 8.8M33 10h5.5c0 5-2.6 8.3-6.6 8.8"/><path d="M24 25v7M18 32h12l1.5 4h-15zM14 40h20"/><path class="lb-bintang" d="M24 10.2l1.1 2.3 2.5.3-1.8 1.8.4 2.5-2.2-1.2-2.2 1.2.4-2.5-1.8-1.8 2.5-.3z"/><path class="lb-kerlip k1" d="M6 4v4M4 6h4"/><path class="lb-kerlip k2" d="M42 25v3M40.5 26.5h3"/>`,
   kalender: `<rect x="6" y="10" width="36" height="31" rx="3.5"/><path d="M6 18h36M15 6v8M33 6v8"/><path d="M12 25h3M20 25h3M28 25h3M12 32h3M20 32h3"/><rect class="lb-hari" x="27" y="29" width="8" height="7" rx="1.5"/><path class="lb-bulan" d="M38.5 1.8a4.2 4.2 0 1 0 4.2 5.6 3.4 3.4 0 1 1-4.2-5.6z"/>`,
   sk: `<path d="M11 4h18l9 9v31H11z"/><path d="M29 4v9h9"/><path d="M16 19h12M16 24h16M16 29h9"/><g class="lb-stempel"><circle cx="31" cy="36" r="6.5"/><circle cx="31" cy="36" r="4.3"/><path d="M31 33.4l.8 1.6 1.8.3-1.3 1.2.3 1.8-1.6-.8-1.6.8.3-1.8-1.3-1.2 1.8-.3z"/></g>`,
+  persuratan: `<rect x="6" y="12" width="36" height="25" rx="3"/><path d="M7 14l17 13 17-13"/><path d="M7 35.5l12-11M41 35.5l-12-11"/><g class="lb-lembar"><path d="M16 12V5h16v7"/><path d="M20 9h8"/></g>`,
   laporan: `<path d="M17 4h22v30H17z"/><g class="lb-lembar"><path d="M9 11h22v33H9z"/><path d="M14 18h12M14 22h8"/><path class="lb-grafik" d="M14 38v-5M19 38v-9M24 38v-6"/></g>`,
   keputusan: `<path d="M24 7v33M16 41h16"/><circle cx="24" cy="6" r="1.8"/><g class="lb-neraca"><path d="M7 13h34"/><path d="M7 13l-4.5 10M7 13l4.5 10M41 13l-4.5 10M41 13l4.5 10"/><path d="M2 23a5 3.2 0 0 0 10 0zM36 23a5 3.2 0 0 0 10 0z"/></g>`,
   pengaturan: `<g class="lb-roda r1"><path d="M28.2 18.5L31.9 19.0L31.9 23.0L28.2 23.5L27.3 25.7L29.5 28.7L26.7 31.5L23.7 29.3L21.5 30.2L21.0 33.9L17.0 33.9L16.5 30.2L14.3 29.3L11.3 31.5L8.5 28.7L10.7 25.7L9.8 23.5L6.1 23.0L6.1 19.0L9.8 18.5L10.7 16.3L8.5 13.3L11.3 10.5L14.3 12.7L16.5 11.8L17.0 8.1L21.0 8.1L21.5 11.8L23.7 12.7L26.7 10.5L29.5 13.3L27.3 16.3z"/><circle cx="19" cy="21" r="4"/></g><g class="lb-roda r2"><path d="M40.1 33.1L42.8 33.4L42.8 36.6L40.1 36.9L39.3 38.5L40.3 41.0L37.5 42.6L35.9 40.4L34.1 40.4L32.5 42.6L29.7 41.0L30.7 38.5L29.9 36.9L27.2 36.6L27.2 33.4L29.9 33.1L30.7 31.5L29.7 29.0L32.5 27.4L34.1 29.6L35.9 29.6L37.5 27.4L40.3 29.0L39.3 31.5z"/><circle cx="35" cy="35" r="2.3"/></g>`
@@ -66,7 +68,7 @@ const lambang = k => { const s = LAMBANG[k]; if (!s) return '';
   return `<span class="hero-lmb lmb-${k}" aria-hidden="true"><svg viewBox="0 0 48 48">${s.replace(/<(path|rect|circle)(?![^>]*class="lb-sapu)/g, '<$1 pathLength="1"')}</svg></span>`; };
 
 /** Foto di tengah kepala halaman: [berkas, posisi tegak]. */
-const FOTO_HAL = { ringkasan: ['rq-masjid.jpg', 33], peta: ['rq-apel-halaman.jpg', 38], kesiapan: ['rq-apel-panggung.jpg', 62], sdm: ['rq-apel-panggung.jpg', 62], pemetaan: ['rq-apel-halaman.jpg', 38],
+const FOTO_HAL = { persuratan: ['rq-masjid.jpg', 33], ringkasan: ['rq-masjid.jpg', 33], peta: ['rq-apel-halaman.jpg', 38], kesiapan: ['rq-apel-panggung.jpg', 62], sdm: ['rq-apel-panggung.jpg', 62], pemetaan: ['rq-apel-halaman.jpg', 38],
   pendidikan: ['foto-kajian.jpg', 45], lpp: ['foto-santri-dekat.jpg', 40], kalender: ['rq-apel-panggung.jpg', 62], sk: ['rq-masjid.jpg', 33], laporan: ['foto-madrasah.jpg', 50],
   pengaturan: ['rq-masjid.jpg', 33] };
 /** Logo RQ sebagai garis vektor: badan (Ra & Qaf) dan dua nuqta. */
@@ -146,6 +148,7 @@ const UI = {
     if (f.tipe === 'cek') return `<label class="${cls} cek"><input type="checkbox" name="${f.k}" ${v ? 'checked' : ''}> ${esc(f.t)}${bantu}</label>`;
     if (f.tipe === 'multi') return `<fieldset class="${cls} penuh"><legend>${esc(f.t)}</legend><div class="chips-pilih">${f.opsi.map(o => { const [val, t] = Array.isArray(o) ? o : [o, o];
       return `<label class="chip-cek"><input type="checkbox" name="${f.k}" value="${esc(val)}" ${(v || []).includes(val) ? 'checked' : ''}><span>${esc(t)}</span></label>`; }).join('')}</div>${bantu}</fieldset>`;
+    if (f.tipe === 'nomor') return `<label class="${cls} isi-nomor penuh" data-id="${esc(f.id || '')}">${lab}<span class="in-no"><b>01.</b><input name="${f.k}" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="000" aria-label="Nomor urut" value="${esc(v)}"><b data-ekor>.YTM${Hitung.nomorSK(f.tanggal, 1).split('.YTM')[1]}</b></span><small data-ket>${ketNomorSurat(f.tanggal, v, f.id)}</small></label>`;
     const tipe = f.tipe === 'angka' ? 'number' : f.tipe === 'tanggal' ? 'date' : f.tipe === 'url' ? 'url' : f.tipe === 'tel' ? 'tel' : 'text';
     return `<label class="${cls}">${lab}<input name="${f.k}" type="${tipe}" value="${esc(v)}" ${f.tipe === 'angka' ? 'step="any" inputmode="decimal"' : ''} placeholder="${esc(f.ph || '')}">${bantu}</label>`;
   },

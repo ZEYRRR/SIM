@@ -13,7 +13,7 @@ const Tur = {
       { judul: `Ahlan wa sahlan, ${nama}`, ikon: 'dashboard',
         isi: `Selamat datang di <b>SIM-SDM Dayah Ruhul Qur'ani</b>. Tur singkat ini (±1 menit) mengenalkan bagian-bagian penting aplikasi.${ptg ? ' Anda masuk sebagai <b>Petugas input</b>.' : ''}` },
       { rute: '#/dashboard', sel: hp ? '.bnav' : '.rqs nav', judul: 'Menu utama',
-        isi: hp ? 'Menu utama ada di bawah layar. Menu lain (Pemetaan, Kalender, Laporan, Pengaturan) ada di menu samping, dibuka dari tombol <b>Lainnya</b>.'
+        isi: hp ? 'Menu utama ada di bawah layar. Menu lain (Pemetaan, Kalender, Persuratan, Laporan, Pengaturan) ada di panel kecil, dibuka dari tombol <b>Lainnya</b>.'
           : 'Semua halaman ada di menu kiri: Dashboard, data sumber daya, Laporan, dan Pengaturan. Angka kecil menandakan ada yang perlu diperhatikan.' },
       { rute: '#/dashboard', sel: '#isi > .tabs', judul: 'Dashboard',
         isi: '<b>Ringkasan</b> kondisi SDM hari ini, <b>Peta Mandat</b> (JP, kepanitiaan, masa kerja, bagan jabatan), dan <b>Kesiapan Amanah</b>.' },
@@ -24,6 +24,8 @@ const Tur = {
       { rute: '#/sk', sel: '#isi [data-act=skBaru]', judul: 'SK Kepanitiaan',
         isi: ptg ? 'Susun <b>draf SK</b> dalam 3 langkah: identitas, susunan panitia, periksa. Penerbitan SK dilakukan oleh Sekjen.'
           : 'Susun SK dalam 3 langkah lalu <b>Terbitkan</b>. Nomor urutnya diketik sendiri, dan panitia langsung masuk ke poin kepanitiaan.' },
+      { rute: '#/persuratan', sel: '#isi .tabs', judul: 'Persuratan',
+        isi: 'Catat surat masuk dan teruskan ke yang menangani, buat surat keluar dari Data SDM, serta siapkan undangan, daftar hadir, dan notulen rapat.' },
       { rute: '#/dashboard/peta', sel: '.peta-bag', judul: 'Peta Mandat',
         isi: 'Empat bagian: <b>JP mengajar</b> dengan predikat A–E, <b>poin kepanitiaan</b>, <b>masa kerja</b>, dan <b>bagan jabatan</b> dayah.' },
       { rute: '#/laporan', sel: '.lap-grid', judul: 'Laporan',

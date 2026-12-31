@@ -146,7 +146,7 @@ Aksi.ujiAlih = async () => {
 };
 Aksi.ujiKosongkan = async () => {
   const v = await UI.form('Kosongkan semua data', [
-    { t: 'Semua SDM, riwayat, pendidikan, pemetaan tugas, kegiatan, SK, lomba, prestasi, usulan, arsip semester, dan catatan aktivitas akan <b>dihapus permanen</b>. Pengaturan, unit, daftar keputusan, dan akun masuk tetap ada.', tipe: 'info' },
+    { t: 'Semua SDM, riwayat, pendidikan, pemetaan tugas, kegiatan, SK, surat, rapat, lomba, prestasi, usulan, arsip semester, dan catatan aktivitas akan <b>dihapus permanen</b>. Pengaturan, unit, daftar keputusan, dan akun masuk tetap ada.', tipe: 'info' },
     { k: 'kata', t: 'Ketik HAPUS untuk melanjutkan', wajib: 1, lebar: 'penuh' }]);
   if (!v) return;
   if (String(v.kata).trim().toUpperCase() !== 'HAPUS') return UI.toast('Belum dikosongkan: ketik HAPUS', 'peringatan');
