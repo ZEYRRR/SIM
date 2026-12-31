@@ -22,7 +22,7 @@ Hal.sk = (mode, id) => {
   ${list.length ? `<div class="skd-dua"><section class="kartu skl">${list.map(k => { const st = STATUS_SK[k.status], n = new Set((k.susunan || []).flatMap(r => r.sdm || [])).size;
     return `<article class="skl-b${k === pilih ? ' pilih' : ''}${k.id === UISK.pilih ? ' buka' : ''}" data-id="${k.id}"><button class="skl-t" data-act="skPilih" data-id="${k.id}" aria-expanded="${k.id === UISK.pilih}"><span class="skl-i">${ikon('sk')}</span><span class="grow"><b>${esc(k.nama || '(tanpa nama)')}</b><small>${esc(k.nomor || 'Nomor otomatis saat terbit')}</small><small>${fmtTgl(k.tgl_tetap, 1)}, ${n} ustadz/ah</small></span>${UI.pil(st[0], st[1])}</button><div class="skl-hp">${skRinci(k)}</div></article>`; }).join('')}
       <p class="skl-no">Nomor SK berikutnya<b>${esc(Hitung.nomorSK(iso(hariIni())))}</b></p></section>
-    <section class="kartu skr" id="skRinci">${skRinci(pilih, 1)}</section></div>` : UI.kosong('Belum ada SK.')}`;
+    <section class="kartu skr" id="skRinci">${skRinci(pilih, 1)}</section></div>` : `<section class="kartu">${UI.kosong(UISK.saring ? 'Tidak ada SK pada kelompok ini' : 'Belum ada SK kepanitiaan', UISK.saring ? '' : `<button class="btn" data-act="skBaru">${ikon('plus', 'kecil')} Buat SK pertama</button>`, { ikon: 'sk', ket: UISK.saring ? '' : 'Naskah, lampiran, dan nomor SK disusun otomatis sesuai format dayah.', langkah: UISK.saring ? null : [['Identitas', 'Nama kepanitiaan dan tanggalnya.'], ['Susunan', 'Pilih panitia dari Data SDM.'], ['Terbitkan', 'Nomor dikunci dan SK siap dicetak.']] })}</section>`}`;
   return { judul: 'SK Kepanitiaan', html, setelah: () => skMini(pilih) };
 };
 /** Rincian satu SK: tahap, ringkasan, tindakan, dan pratinjau (laptop). */

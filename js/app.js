@@ -15,6 +15,13 @@ const MENU = [
 ];
 const BAWAH = [['dashboard', 'Dashboard'], ['sdm', 'SDM'], ['sk', 'SK'], ['lpp', 'LPP']];
 
+/* Aplikasi terpasang sering tetap hidup di latar belakang: bila ditinggal lebih dari 5 menit lalu dibuka lagi, putar pembuka.
+   Tidak diputar saat jendela isian terbuka, supaya tidak mengganggu pekerjaan yang belum disimpan. */
+{ let sejak = 0; document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { sejak = Date.now(); return; }
+  const lama = Date.now() - sejak; if (!sejak || lama < 3e5 || !Store.siap || !window.Pasang?.terpasang || $('.modal') || /^#\/sk\/edit/.test(location.hash)) return;
+  const b = App.intro(true); if (b) b.siap.then(b.selesai); }); }
+
 const App = {
   async mulai() {
     const intro = this.intro();
@@ -31,27 +38,29 @@ const App = {
     const b = (n, c = '') => `<i class="kr ${c}"></i>`.repeat(n);
     return `<div class="kerangka" role="status" aria-label="Memuat SIM-SDM"><div class="kr-sisi">${logoRQ()}</div><div class="kr-isi">${b(1, 'kr-hero')}<div class="kr-stat">${b(4)}</div><div class="kr-dua"><div class="kr-kartu">${b(7)}</div><div class="kr-kartu">${b(5)}</div></div></div></div>`;
   },
-  /** Animasi pembuka (sekali per sesi): garis logo tergambar, terisi seperti air, nuqta muncul, lalu lengkung kubah terbuka. */
-  intro() {
-    let sudah = false; try { sudah = !!sessionStorage.getItem('rq-intro'); sessionStorage.setItem('rq-intro', '1'); } catch (e) { }
-    if (sudah || gerakKurang()) return null;
+  /** Animasi pembuka: setiap kali aplikasi dibuka, dan versi singkat (cepat) setelah login. Garis logo tergambar, terisi seperti air, nuqta muncul, lalu lengkung kubah terbuka. */
+  intro(cepat = false) {
+    let lewati = false; try { lewati = sessionStorage.getItem('rq-tanpa-intro') === '1'; } catch (e) { } // hanya dipakai uji otomatis
+    if (lewati || gerakKurang() || $('.rqi')) return null;
+    const laju = cepat ? 1.7 : 1;
     const el = document.createElement('div');
     el.className = 'rqi'; el.setAttribute('role', 'status'); el.setAttribute('aria-label', 'Memuat SIM-SDM');
     el.innerHTML = `<span class="rqi-foto"></span><div class="rqi-t"><svg viewBox="0 0 566 904" aria-hidden="true"><defs><clipPath id="rqiAir"><path/></clipPath></defs>
         <path class="rqi-garis" pathLength="1" d="${LOGO_RQ.badan}"/><path fill="#fff" fill-rule="evenodd" clip-path="url(#rqiAir)" d="${LOGO_RQ.badan}"/>${LOGO_RQ.nuqta.map((n, i) => `<path class="rqi-nq" style="animation-delay:${1.6 + i * .16}s" d="${n}"/>`).join('')}</svg>
-        <b>Dayah Ruhul Qur'ani</b><span>Sistem Informasi Sumber Daya Manusia</span><i class="rqi-bilah"><u></u></i><small>Memeriksa akun</small></div>
+        <b>Dayah Ruhul Qur'ani</b><span>Sistem Informasi Sumber Daya Manusia</span><i class="rqi-bilah"><u></u></i><small>${cepat ? 'Menyiapkan dashboard' : 'Memeriksa akun'}</small></div>
       <p class="rqi-basmalah" lang="ar" dir="rtl">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</p>`;
     document.body.appendChild(el);
+    if (cepat && el.getAnimations) el.getAnimations({ subtree: true }).forEach(x => { x.playbackRate = laju; });
     const air = $('#rqiAir path', el), teks = $('small', el), t0 = performance.now(); let hidup = true;
     const halus = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2, porsi = (t, x, y) => Math.min(1, Math.max(0, (t - x) / (y - x)));
     const gambar = w => {
-      const t = (w - t0) / 1000, f = halus(porsi(t, .7, 2)), y = 904 * (1 - f) + 30 * (1 - f) - 10, tg = 22 * (1 - f) + 3;
+      const t = (w - t0) / 1000 * laju, f = halus(porsi(t, .7, 2)), y = 904 * (1 - f) + 30 * (1 - f) - 10, tg = 22 * (1 - f) + 3;
       let d = `M-20 940L-20 ${y}`; for (let x = -20; x <= 590; x += 30) d += `L${x} ${(y + tg * Math.sin(x / 75 + t * 5)).toFixed(1)}`;
       air.setAttribute('d', d + 'L590 940Z'); if (t > 1.3 && teks.textContent === 'Memeriksa akun') teks.textContent = 'Memuat data SDM';
       if (hidup && t < 2.1) requestAnimationFrame(gambar);
     };
     requestAnimationFrame(gambar);
-    const siap = new Promise(r => setTimeout(r, 2400));
+    const siap = new Promise(r => setTimeout(r, 2400 / laju));
     const selesai = () => {
       hidup = false; teks.textContent = Store.siap ? 'Menyiapkan dashboard' : 'Menyiapkan halaman masuk'; el.classList.add('penuh');
       setTimeout(() => {
@@ -145,7 +154,7 @@ const App = {
           if (mode === 'baru') UI.toast('Kata sandi baru tersimpan');
           tb.innerHTML = '<span class="m-putar"></span>Memeriksa akses…';
           const r = await Store.setelahLogin(data.user);
-          if (r.status === 'siap') return this.lanjut(r);
+          if (r.status === 'siap') { const buka = this.intro(true); if (buka) await buka.siap; this.lanjut(r); if (buka) buka.selesai(); return; }
           throw new Error(r.pesan);
         }
         const { error } = mode === 'tautan' ? await Store.kirimMagicLink(em) : await Store.lupaSandi(em);
@@ -207,6 +216,7 @@ const App = {
     try { h = fn(...param.map(decodeURIComponent)); }
     catch (e) { console.error(e); h = { html: `<div class="banner bahaya">Terjadi kesalahan: ${esc(e.message)}</div>` }; }
     const isi = $('#isi'); isi.innerHTML = h.html + this.kolofon(); labelTabel(isi); isi.dataset.hal = this.halKini; this.animasiMasuk(isi);
+    const bg = $('.anim-bagan', isi); if (bg && bg.getAnimations) bg.getAnimations({ subtree: true }).forEach(z => { z.playbackRate = 2.6; }); // bagan jabatan: terisi ± 1,5 detik
     const jl = $('.jalur'); if (jl) { jl.classList.remove('jalan'); void jl.offsetWidth; jl.classList.add('jalan'); }
     document.title = `${h.judul || 'SIM-SDM'} · Dayah Ruhul Qur'ani`;
     const aktif = h.menu || nama;
@@ -221,7 +231,7 @@ const App = {
   /** kaki setiap halaman: ornamen geometri, nama lembaga, tanggal */
   kolofon() {
     const t = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
-    return `<footer class="hal-kaki"><span class="hk-garis" aria-hidden="true">${logoRQ()}</span><b>Dayah Ruhul Qur'ani Meulaboh</b><span>SIM-SDM · Sekretariat Jenderal · ${t}</span></footer>`;
+    return `<footer class="hal-kaki"><b>Dayah Ruhul Qur'ani Meulaboh</b><span>SIM-SDM · Sekretariat Jenderal · ${t}</span></footer>`;
   },
   /** isi halaman muncul berjenjang (kartu demi kartu), angka menghitung naik */
   animasiMasuk(isi) {

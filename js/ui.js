@@ -23,6 +23,7 @@ const AYAT = {
 const AYAT_DASH = ['dashboard', 'kesiapan', 'peta', 'sk', 'sdm', 'pemetaan', 'pendidikan', 'lpp', 'kalender', 'keputusan'];
 
 const IKON = {
+  cek: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   dashboard: '<path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/>',
   sdm: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.6c2.4.2 4 1.8 4.5 4.4"/>',
   pemetaan: '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>',
@@ -207,7 +208,7 @@ const UI = {
     const kini = Hitung.semester().key, k = Hitung.semLihat, daftar = Hitung.semesterTersedia(), i = daftar.indexOf(k);
     const geser = (arah, j, lbl) => { const ke = daftar[j];
       return `<button class="sem-geser" data-act="semGeser" data-ke="${ke || ''}" ${ke ? '' : 'disabled'} aria-label="${lbl}" title="${ke ? lbl + ': ' + Hitung.semKey(ke).nama : lbl}">${arah}</button>`; };
-    const opsi = daftar.map(x => `<option value="${x}" ${x === k ? 'selected' : ''}>${Hitung.semKey(x).nama}${x === kini ? ' ' : x > kini ? ' · berikutnya' : ''}${Hitung.adaPem(x) ? '' : Hitung.arsip(x) ? ' (arsip)' : ' (kosong)'}</option>`).join('');
+    const opsi = daftar.map(x => `<option value="${x}" ${x === k ? 'selected' : ''}>${Hitung.semKey(x).nama}${x === kini ? ' ' : x > kini ? ' · berikutnya' : ''}${Hitung.adaPem(x) ? '' : Hitung.arsip(x) ? ' (arsip)' : ''}</option>`).join('');
     const status = k === kini ? '<span class="pil ok">Berjalan</span>'
       : `<span class="pil peringatan">${k > kini ? 'Semester berikutnya' : 'Semester lalu'}</span><button class="btn sek kecil" data-act="semKini">↺ Kembali ke semester berjalan</button>`;
     return `<div class="sem-bar"><div class="sem-pilih">${geser('‹', i + 1, 'Semester sebelumnya')}<select data-ubah="gantiSem" aria-label="Pilih semester">${opsi}</select>${geser('›', i - 1, 'Semester berikutnya')}</div>
@@ -220,7 +221,10 @@ const UI = {
     return `<p class="jejak-ubah">${ikon('pena', 'kecil')} Terakhir diubah${o.diubah_oleh ? ` oleh <b>${esc(o.diubah_oleh)}</b>` : ''} · ${w.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}</p>`;
   },
   tingkat(t) { return `<span class="tk tk-${String(t).toLowerCase()}" title="Predikat mandat ${t}${KET_PREDIKAT[t] ? ' · ' + KET_PREDIKAT[t] : ''}">${t}</span>`; },
-  kosong(t, aksi = '') { return `<div class="kosong">${UI.ornamen()}<p>${t}</p>${aksi}</div>`; },
+  /** Keadaan kosong: ikon, judul, penjelasan, dan (bila perlu) langkah pengisian + tombol. */
+  kosong(t, aksi = '', { ikon: ik = 'laporan', ket = '', langkah } = {}) {
+    return `<div class="ksg${langkah ? ' luas' : ''}"><span class="ks-ik">${ikon(ik)}</span><b>${t}</b>${ket ? `<p>${ket}</p>` : ''}${langkah ? `<ol class="ks-l">${langkah.map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join('')}</ol>` : ''}${aksi ? `<div class="ks-aksi">${aksi}</div>` : ''}</div>`;
+  },
   waLink(hp) { if (!hp) return '–'; let n = String(hp).replace(/\D/g, ''); if (n.startsWith('0')) n = '62' + n.slice(1); return `<a href="https://wa.me/${n}" target="_blank" rel="noopener">${ikon('wa', 'kecil')} ${esc(hp)}</a>`; },
 
   /* ---------- grafik ---------- */

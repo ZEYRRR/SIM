@@ -42,6 +42,20 @@ async function muatCuaca() {
   } catch (e) { el.textContent = 'Cuaca tidak tersedia'; }
 }
 
+/** Daftar persiapan: tampil selama data dasar belum lengkap, hilang sendiri setelah semuanya terisi. */
+function persiapan() {
+  const aktif = Hitung.aktif(), kini = Hitung.semester().key, nPem = PEM_KOL.filter(k => Hitung.pem(k, kini).length).length, pend = aktif.filter(s => Hitung.pendidikanTertinggi(s.id)).length;
+  const L = [
+    ['Identitas Sekjen', D.meta.pengaturan.sekjen ? 'Sudah diisi' : 'Nama belum diisi', !!D.meta.pengaturan.sekjen, '#/pengaturan'],
+    ['Data SDM', aktif.length ? `${aktif.length} SDM aktif` : 'Tambah atau impor Excel', aktif.length > 0, '#/sdm'],
+    ['Riwayat pendidikan', `${pend} dari ${aktif.length} SDM terisi`, aktif.length > 0 && pend === aktif.length, '#/pendidikan'],
+    ['Pemetaan tugas', `${nPem} dari ${PEM_KOL.length} bagian terisi`, nPem === PEM_KOL.length, '#/pemetaan'],
+    ['Kalender kegiatan', D.kegiatan.length ? `${D.kegiatan.length} kegiatan` : 'Belum ada kegiatan', D.kegiatan.length > 0, '#/kalender'],
+    ['SK kepanitiaan', D.sk.length ? `${D.sk.length} SK` : 'Belum ada SK', D.sk.length > 0, '#/sk']];
+  const n = L.filter(x => x[2]).length; if (L.length - n < 2) return '';
+  return `<section class="kartu siap-k"><div class="kartu-h"><div><h2>Persiapan data</h2><small class="muted">${n} dari ${L.length} bagian lengkap</small></div><span class="siap-b" role="img" aria-label="${n} dari ${L.length} lengkap"><u style="width:${n / L.length * 100}%"></u></span></div>
+    <div class="siap-g">${L.map(([t, k, ok, ke], i) => `<a href="${ke}" class="${ok ? 'beres' : ''}"><i>${ok ? ikon('cek') : i + 1}</i><span><b>${t}</b><small>${k}</small></span></a>`).join('')}</div></section>`;
+}
 const ikonGerbang = k => `<i class="st-ik" aria-hidden="true">${ikon(k)}</i>`;
 Aksi.bukaAgenda = el => { const k = D.kegiatan.find(x => x.id === el.dataset.id), d = tgl(k.tanggal); UIKal.bulan = `${d.getFullYear()}-${d.getMonth()}`; UIKal.pilih = iso(k.tanggal); location.hash = '#/kalender'; };
 function ringkasan() {
@@ -70,26 +84,27 @@ function ringkasan() {
     <a class="stat" href="#/dashboard/peta">${ikonGerbang('pemetaan')}<span>Beban tugas tinggi</span><b>${pari2.length}</b><small>Predikat A, ${Hitung.A.batas_jp.a} JP ke atas</small></a>
     <a class="stat ${draf.length ? "sorot" : ""}" href="#/sk">${ikonGerbang('sk')}<span>SK menunggu penetapan</span><b>${draf.length}</b><small>${esc(draf[0]?.nama || 'Tidak ada draf SK')}</small></a>
   </div>
+  ${persiapan()}
   <div class="grid2 dash-agenda">
     <section class="kartu"><div class="kartu-h"><h2>Agenda terdekat</h2><a class="lnk" href="#/kalender">Kalender ›</a></div>
       ${agenda.map(k => { const d = tgl(k.tanggal), hj = hijriah(d), s = Math.round((d - hariIni()) / 864e5), sk = D.sk.find(x => x.id === k.sk_id && x.status !== 'batal');
-        return `<button class="ag" data-act="bukaAgenda" data-id="${k.id}"><span class="ag-t"><b>${d.getDate()}</b><small>${BULAN[d.getMonth()].slice(0, 3)}</small></span><span class="grow"><b>${esc(k.nama)}</b><small>${HARI[(d.getDay() + 6) % 7]}${hj.hari ? `, ${hj.hari} ${hj.bulan} ${hj.tahun} H` : ''}</small><small>${sk ? 'SK ' + STATUS_SK[sk.status][0].toLowerCase() : 'Belum ada panitia'}</small></span><em class="${s <= 7 ? 'dekat' : ''}">${s < 0 ? 'Berlangsung' : s === 0 ? 'Hari ini' : s === 1 ? 'Besok' : s + ' hari lagi'}</em></button>`; }).join('') || UI.kosong('Belum ada kegiatan mendatang.')}</section>
+        return `<button class="ag" data-act="bukaAgenda" data-id="${k.id}"><span class="ag-t"><b>${d.getDate()}</b><small>${BULAN[d.getMonth()].slice(0, 3)}</small></span><span class="grow"><b>${esc(k.nama)}</b><small>${HARI[(d.getDay() + 6) % 7]}${hj.hari ? `, ${hj.hari} ${hj.bulan} ${hj.tahun} H` : ''}</small><small>${sk ? 'SK ' + STATUS_SK[sk.status][0].toLowerCase() : 'Belum ada panitia'}</small></span><em class="${s <= 7 ? 'dekat' : ''}">${s < 0 ? 'Berlangsung' : s === 0 ? 'Hari ini' : s === 1 ? 'Besok' : s + ' hari lagi'}</em></button>`; }).join('') || UI.kosong('Belum ada kegiatan mendatang', '<a class="btn sek kecil" href="#/kalender">Buka kalender</a>', { ikon: 'kalender' })}</section>
     <section class="kartu"><div class="kartu-h"><h2>Perlu perhatian</h2>${perhatian.length ? `<small class="muted">${perhatian.length} hal</small>` : ''}</div>
       ${perhatian.slice(0, 4).map(p => `<a class="ph-b" href="${p.go}"><span class="ph-t ${p.jenis}">${ikon({ sk: 'sk', cadangan: 'unduh', tugas: 'pemetaan' }[p.jenis] || 'kalender')}</span><span class="grow">${esc(p.t)}</span>${ikon('kanan', 'kecil')}</a>`).join('') || '<p class="ph-beres"><b>Semua tertib.</b> Tidak ada hal yang perlu ditindaklanjuti saat ini.</p>'}</section>
   </div>
   <div class="grid2">
-    <section class="kartu anim"><div class="kartu-h"><h2>Beban tugas tertinggi</h2><a class="lnk" href="#/dashboard/peta">Peta Mandat ›</a></div>
-      ${top.map(s => `<a class="pm-b mini" href="#/profil/${s.id}"><span class="pm-n">${esc(s.nama)}</span>${UI.batang(M[s.id], maks)}<span class="pm-v">${bulat(M[s.id].total)}</span></a>`).join('')}${UI.legenda()}</section>
+    <section class="kartu anim"><div class="kartu-h"><h2>Beban tugas tertinggi</h2><a class="lnk" href="#/dashboard/peta">Peta Mandat ›</a></div>${top.length ? '' : UI.kosong('JP semester ini masih kosong', '<a class="btn sek kecil" href="#/pemetaan">Isi pemetaan tugas</a>', { ikon: 'pemetaan', ket: 'Beban tugas dihitung dari roster, halaqah, dan cabang LPP.' })}
+      ${top.map(s => `<a class="pm-b mini" href="#/profil/${s.id}"><span class="pm-n">${esc(s.nama)}</span>${UI.batang(M[s.id], maks)}<span class="pm-v">${bulat(M[s.id].total)}</span></a>`).join('')}${top.length ? UI.legenda() : ''}</section>
     <section class="kartu anim"><div class="kartu-h"><h2>Kandidat amanah</h2><a class="lnk" href="#/dashboard/kesiapan">Semua ›</a></div>
       ${kandidat.length ? kandidat.map(s => { const k = kes[s.id]; return `<div class="kand">${UI.foto(s, 42)}<div class="kand-i"><a href="#/profil/${s.id}" class="nmlink">${esc(s.nama)}</a>
-        <small>${UI.pil(s.status)} ${UI.pil(k.label, k.kelas)}</small><small class="muted">${esc(k.saran[0] || '')}</small></div><button class="btn kecil" data-act="usulkan" data-id="${s.id}">Usulkan</button></div>`; }).join('') : UI.kosong('Belum ada kandidat dengan skor ≥ 4.')}</section>
+        <small>${UI.pil(s.status)} ${UI.pil(k.label, k.kelas)}</small><small class="muted">${esc(k.saran[0] || '')}</small></div><button class="btn kecil" data-act="usulkan" data-id="${s.id}">Usulkan</button></div>`; }).join('') : UI.kosong('Belum ada kandidat', '', { ikon: 'lpp', ket: 'SDM dengan skor kesiapan 4 ke atas akan tampil di sini.' })}</section>
   </div>
   <div class="grid2">
     <section class="kartu anim"><div class="kartu-h"><h2>Perkembangan JP</h2><small class="muted">dibanding rata-rata 2 semester sebelumnya</small></div>
-      <h3 class="sub ok">Meningkat</h3>${naik.length ? naik.map(barisTren).join('') : '<p class="muted small">Tidak ada.</p>'}
-      <h3 class="sub bahaya">Menurun</h3>${turun.length ? turun.map(barisTren).join('') : '<p class="muted small">Tidak ada.</p>'}</section>
+      ${naik.length || turun.length ? `<h3 class="sub ok">Meningkat</h3>${naik.length ? naik.map(barisTren).join('') : '<p class="muted small">Tidak ada.</p>'}
+      <h3 class="sub bahaya">Menurun</h3>${turun.length ? turun.map(barisTren).join('') : '<p class="muted small">Tidak ada.</p>'}` : UI.kosong('Belum ada perubahan JP', '', { ikon: 'dashboard', ket: 'Perbandingan muncul setelah pemetaan terisi lebih dari satu semester.' })}</section>
     <section class="kartu anim"><div class="kartu-h"><h2>Usulan amanah berjalan</h2><a class="lnk" href="#/laporan">Daftar surat ›</a></div>
-      ${usulan.length ? usulan.map(u => `<div class="usl"><div><a class="nmlink" href="#/profil/${u.sdm}">${esc(nm(u.sdm))}</a><small>${esc(u.jenis)} · ${esc(u.amanah)}</small></div>${statusUsulan(u)}<button class="ib" data-act="kelolaUsulan" data-id="${u.id}" aria-label="Kelola">${ikon('kanan')}</button></div>`).join('') : UI.kosong('Belum ada usulan amanah berjalan.')}
+      ${usulan.length ? usulan.map(u => `<div class="usl"><div><a class="nmlink" href="#/profil/${u.sdm}">${esc(nm(u.sdm))}</a><small>${esc(u.jenis)} · ${esc(u.amanah)}</small></div>${statusUsulan(u)}<button class="ib" data-act="kelolaUsulan" data-id="${u.id}" aria-label="Kelola">${ikon('kanan')}</button></div>`).join('') : UI.kosong('Belum ada usulan berjalan', '', { ikon: 'laporan', ket: 'Usulan yang diajukan ke Pimpinan akan tampil di sini.' })}
       <h3 class="sub">Komposisi SDM</h3>
       <div class="komp">${golHit.map(([g, l]) => `<div class="komp-b"><span>${GOLONGAN[g].nama}</span><div class="komp-bar">${STATUS_SDM.map((st, i) => { const n = l.filter(s => s.status === st).length; return n ? `<i class="st${i}" style="flex:${n}" title="${st}: ${n}">${n}</i>` : ''; }).join('')}</div><b>${l.length}</b></div>`).join('')}</div>
       <div class="legenda">${STATUS_SDM.map((s, i) => `<span><i class="st${i}"></i>${s}</span>`).join('')}</div></section>
@@ -183,7 +198,7 @@ function petaPanitia() {
       return `<div class="pm-b" data-act="rincianPanitia" data-id="${s.id}" data-sem="${key}" role="button" tabindex="0">${UI.foto(s, 34)}<span class="pm-n"><b>${i + 1}. ${esc(s.nama)}</b><small>${pp.n === 1 ? esc(Hitung.teksPanitia(pp)) : `${pp.n} kegiatan`}</small></span>
         ${UI.batangSeg(['ketua', 'koord', 'anggota'].map(k => ({ v: pp[k] * P[k], warna: WARNA_PERAN[k], t: `${PERAN_PANITIA[k]}: ${pp[k]}×` })), maks)}
         <span class="pm-sp"><small class="muted">${['ketua', 'koord', 'anggota'].filter(k => pp[k]).map(k => `${pp[k]} ${k === 'koord' ? 'koord.' : k}`).join(' · ')}</small></span>
-        <span class="pm-v"><b>${pp.poin}</b><small>poin</small></span>${UI.pil(pp.n + '×', pp.ketua ? 'emas' : '')}</div>`; }).join('') || UI.kosong('Belum ada kepanitiaan pada semester ini.')}</div></section>
+        <span class="pm-v"><b>${pp.poin}</b><small>poin</small></span>${UI.pil(pp.n + '×', pp.ketua ? 'emas' : '')}</div>`; }).join('') || UI.kosong('Belum ada kepanitiaan semester ini', '<a class="btn sek kecil" href="#/sk">Buka SK Kepanitiaan</a>', { ikon: 'sk', ket: 'Poin dihitung otomatis dari SK yang sudah terbit.' })}</div></section>
   ${belum.length ? `<section class="kartu"><div class="kartu-h"><h2>Belum terlibat kepanitiaan</h2><small class="muted">${belum.length} SDM · ${sm.nama}</small></div>
     <div class="chips">${belum.sort((a, b) => a.nama.localeCompare(b.nama)).map(s => `<a class="chip" href="#/profil/${s.id}">${esc(s.nama)}</a>`).join('')}</div></section>` : ''}`;
   return { html };

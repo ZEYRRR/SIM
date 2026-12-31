@@ -16,7 +16,7 @@ Hal.laporan = () => {
   <section class="kartu"><div class="kartu-h"><h2>Surat usulan amanah</h2><button class="btn sek kecil" data-act="cetakDaftarUsulan">${ikon('cetak', 'kecil')} Daftar surat</button></div>
     <div class="tabel-wrap"><table class="tabel"><thead><tr><th>Nomor</th><th>Tanggal</th><th>Nama</th><th>Usulan</th><th>Status</th><th></th></tr></thead><tbody>
     ${D.usulan.slice().sort((a, b) => String(b.tanggal).localeCompare(a.tanggal)).map(u => `<tr><td class="mono small">${esc(u.nomor || '–')}</td><td class="small">${fmtTgl(u.tanggal, 1)}</td><td>${UI.namaLink(u.sdm)}</td><td>${esc(u.amanah)}<small class="blok muted">${esc(u.jenis)}</small></td><td>${statusUsulan(u)}</td>
-      <td class="ka"><button class="lnk" data-act="cetakUsulan" data-id="${u.id}">Cetak</button> <button class="lnk" data-act="kelolaUsulan" data-id="${u.id}">Kelola</button></td></tr>`).join('') || '<tr><td colspan="6" class="muted">Belum ada usulan.</td></tr>'}
+      <td class="ka"><button class="lnk" data-act="cetakUsulan" data-id="${u.id}">Cetak</button> <button class="lnk" data-act="kelolaUsulan" data-id="${u.id}">Kelola</button></td></tr>`).join('') || `<tr><td colspan="6">${UI.kosong('Belum ada surat usulan', '<a class="btn sek kecil" href="#/dashboard/kesiapan">Buka Kesiapan Amanah</a>', { ikon: 'laporan', ket: 'Surat dibuat dari tombol Usulkan pada halaman Kesiapan Amanah.' })}</td></tr>`}
     </tbody></table></div></section>`;
   return { judul: 'Laporan', html };
 };

@@ -46,7 +46,7 @@ function server() {
     await p.route('**/js/config.js*', r => r.fulfill({ contentType: 'application/javascript',
       body: "window.RQ_CONFIG={SUPABASE_URL:'',SUPABASE_ANON_KEY:'',LOGIN_GOOGLE:false,CUACA:{lat:4.13,lon:96.12,nama:'Meulaboh'}}" }));
     await p.route(u => !u.href.startsWith(dasar), r => r.abort());
-    await p.addInitScript(t => { sessionStorage.setItem('rq-intro', '1'); localStorage.setItem('rq-tema', t); }, tema);
+    await p.addInitScript(t => { sessionStorage.setItem('rq-tanpa-intro', '1'); localStorage.setItem('rq-tema', t); }, tema);
     for (const r of RUTE) {
       galat.length = 0;
       await p.goto(`${dasar}?uji=${Date.now()}#/${r}`);
