@@ -18,13 +18,13 @@ Hal.sdm = () => {
   <div class="sdm-gol">${Object.entries(GOLONGAN).map(([k, g]) => `<button class="sg g-${k}" data-act="sdmGolPilih" data-k="${k}" aria-pressed="${UISdm.gol === k}"><b>${Hitung.aktif().filter(s => s.golongan === k).length}</b><span>${g.nama}<small>${g.ket}</small></span></button>`).join('')}</div>
   <div class="sdm-info"><span>Menampilkan <b>${list.length}</b> SDM${UISdm.gol ? ` · ${GOLONGAN[UISdm.gol].nama}` : ''} · urut nama</span>${UISdm.gol || UISdm.status || UISdm.q || UISdm.aktif !== 'aktif' ? '<button class="lnk" data-act="sdmReset">Hapus saringan</button>' : ''}</div>
   <div class="sdm-grid" id="sdmGrid">${list.map(s => { const m = M[s.id], keluar = s.aktif === false;
-    const mandat = keluar ? `<b class="bahaya-t">Keluar</b><em>${esc(s.keluar?.jenis || '')}</em>` : m ? (m.tanpaJP ? '<b>Tanpa JP</b><em>tidak mengajar</em>' : `${UI.tingkat(m.tingkat)}<em>${Math.round(m.jpBulan)} JP/bln</em>`) : '<b>–</b>';
+    const jp = keluar ? `<b class="bahaya-t">${esc(s.keluar?.jenis || 'Keluar')}</b>` : !m ? '<b>–</b>' : m.tanpaJP ? '<b class="redup">Tidak mengajar</b>' : `<b>${Math.round(m.jpBulan)}${UI.tingkat(m.tingkat)}</b>`;
     return `<a class="sdm-k g-${s.golongan} ${keluar ? 'keluar' : ''}" href="#/profil/${s.id}">
-      <div class="sdk-atas"><span>${esc(GOLONGAN[s.golongan]?.nama || '–')}</span><span class="mono">${esc(s.idrq || '')}</span></div>
-      <div class="sdk-badan">${UI.foto(s, 52)}<div><b>${esc(s.nama)}</b><small>${esc(s.tugas_utama || '—')}</small></div></div>
+      <div class="sdk-atas"><span>${esc(GOLONGAN[s.golongan]?.nama || '–')}</span><span>${esc(s.idrq || '')}</span></div>
+      <div class="sdk-badan">${siluetRQ()}${UI.foto(s, 66)}<div><b>${esc(s.nama)}</b><small>${esc(s.tugas_utama || 'Tugas utama belum diisi')}</small></div></div>
       <div class="sdk-kaki"><span><small>Status</small><b class="st-${String(s.status).replace(/\s/g, '')}">${esc(s.status || '–')}</b></span>
-        <span><small>Masa khidmat</small><b>${Hitung.teksKhidmat(s)}</b><em>sejak ${esc(s.tahun_masuk || '–')}</em></span>
-        <span><small>JP</small>${mandat}</span></div></a>`; }).join('') || UI.kosong('Tidak ada SDM yang cocok.')}</div>`;
+        <span><small>Sejak ${esc(s.tahun_masuk || '–')}</small><b>${Hitung.teksKhidmat(s)}</b></span>
+        <span><small>${keluar ? 'Keterangan' : 'JP per bulan'}</small>${jp}</span></div></a>`; }).join('') || UI.kosong('Tidak ada SDM yang cocok.')}</div>`;
   return { judul: 'Data SDM', html, setelah: () => { const c = $('#cariSDM'); c.oninput = () => { UISdm.q = c.value; clearTimeout(c._t); c._t = setTimeout(() => { App.segarkan(); const n = $('#cariSDM'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 300); }; } };
 };
 Aksi.sdmGol = el => { UISdm.gol = el.value; App.segarkan(); };
