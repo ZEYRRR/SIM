@@ -190,7 +190,7 @@ const App = {
     const P = D.meta.pengaturan, saya = Store.petugas ? Store.namaSaya : (P.sekjen || 'Sekretaris Jenderal');
     document.body.classList.remove('laci');
     $('#app').innerHTML = `
-      <aside class="rqs" id="sisi" aria-label="Menu">
+      <aside class="rqs" id="sisi" aria-label="Menu">${siluetRQ()}
         <a class="rqs-merek" href="#/dashboard">${logoRQ()}<span><b>SIM-SDM</b><small>Dayah Ruhul Qur'ani</small></span></a>
         <nav>${MENU.map(([g, it]) => `${g ? `<span class="rqs-g">${g}</span>` : ''}${it.map(([k, t]) => `<a class="rqs-a" href="#/${k}" data-nav="${k}">${ikon(k)}<span>${t}</span><em data-lencana="${k}" hidden></em></a>`).join('')}`).join('')}</nav>
         <div class="rqs-cepat"><span class="rqs-g">Tindakan cepat</span><button data-act="tambahSDM">${ikon('sdmTambah')}Tambah SDM</button><button data-act="skBaru">${ikon('skTambah')}Buat SK</button></div>

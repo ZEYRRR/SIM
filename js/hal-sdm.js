@@ -86,7 +86,7 @@ Hal.profil = (id) => {
   <div class="prof-nav"><a class="ib" href="#/profil/${prev.id}" aria-label="Sebelumnya">${ikon('kiri')}</a>
     <select data-ubah="pindahProfil" aria-label="Pilih SDM">${urut.map(x => `<option value="${x.id}" ${x.id === s.id ? 'selected' : ''}>${esc(x.nama)}${x.aktif === false ? ' (keluar)' : ''}</option>`).join('')}</select>
     <a class="ib" href="#/profil/${next.id}" aria-label="Berikutnya">${ikon('kanan')}</a></div>
-  <section class="hero prof-hero anim">${UI.ornamen()}<div class="ph">
+  <section class="hero prof-hero anim">${siluetRQ()}<div class="ph">
     <label class="ph-foto" title="Ketuk untuk unggah foto">${UI.foto(s, 104)}<input type="file" accept="image/*" data-ubah="unggahFoto" data-id="${s.id}" hidden><span class="ph-kam">Ubah foto</span></label>
     <div class="ph-i"><p class="ph-meta">${s.idrq ? `<b>${esc(s.idrq)}</b>` : ''}<span>${GOLONGAN[s.golongan]?.nama || ''}</span>${UI.pil(s.status, s.status === 'Tetap' ? 'ok' : 'info')}${s.aktif === false ? UI.pil(`Keluar · ${s.keluar?.jenis || ''} · ${fmtTgl(s.keluar?.tanggal, 1)}`, 'bahaya') : ''}</p>
       <h1>${esc(s.nama)}</h1><p class="ph-tugas">${esc(s.tugas_utama || 'Tugas utama belum diisi')}</p>

@@ -7,7 +7,7 @@
 @font-face{font-family:"Public Sans";src:url(assets/huruf/public-sans-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
 @font-face{font-family:"Amiri";src:url(assets/huruf/amiri-arabic-400-normal.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
 :root{--tombol:#23696C;--tombol2:#1E5557;--navy:linear-gradient(120deg,#153F42,#24686B);
-  --garis-t:url(assets/garis-tegak.svg) 100% 100%/100% auto no-repeat;--garis-d:url(assets/garis-datar.svg) 100% 100%/max(100%,760px) auto no-repeat}
+  }
 :root[data-tema=gelap]{
   --bg:#122B2B; --kartu:#1A4041; --kartu2:#1F4B4C; --garis:#2C6B6D;
   --cocoa:#317879; --cocoa2:#153F42; --emas:#8FD3D6; --emas2:#FFD877; --biru:#8FD3D6; --ceri:#FF8FA3;
@@ -129,7 +129,7 @@ html .sem-pilih select:not([multiple]){min-width:178px;min-height:40px;border-co
 
 /* ---------- sidebar ---------- */
 .rqs{position:fixed;inset:0 auto 0 0;z-index:60;width:262px;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#3A8C8D transparent;
-  padding:18px 14px 14px;color:#E5F6F6;background:var(--garis-t),linear-gradient(180deg,#153F42,#1A4C4F 70%,#24686B)}
+  padding:18px 14px 14px;color:#E5F6F6;background:linear-gradient(180deg,#153F42,#1A4C4F 70%,#24686B)}
 .rqs-tirai{position:fixed;inset:0;z-index:55;background:rgba(13,31,31,.55);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
 .logo-rq{fill:#fff}.logo-rq .nq{fill:#F6B92B}
 .rqs-merek{display:flex;align-items:center;gap:12px;padding:0 8px 14px;color:#fff;text-decoration:none}
@@ -279,7 +279,7 @@ html .sem-pilih select:not([multiple]){min-width:178px;min-height:40px;border-co
 .rql-tema span{display:grid}.rql-tema .ik-g,[data-tema=gelap] .rql-tema .ik-t{display:none}[data-tema=gelap] .rql-tema .ik-g{display:grid}
 @media (min-width:900px){.rql-tema{background:var(--info-bg);color:var(--biru)}}
 .rql{min-height:100vh;min-height:100dvh;display:grid;background:var(--bg)}
-.rql-kiri{display:flex;flex-direction:column;color:#fff;background:var(--garis-d),var(--navy)}
+.rql-kiri{display:flex;flex-direction:column;color:#fff;background:var(--navy)}
 .rql-foto{position:relative;flex:1.7;min-height:262px;background:linear-gradient(180deg,rgba(48,116,117,.88),rgba(68,165,167,.3) 38%,transparent 62%),url(assets/rq-masjid.jpg) 50% 0/max(150%,460px) auto #2D6D6E}
 .rql-merek{display:flex;align-items:center;gap:14px;padding:calc(20px + env(safe-area-inset-top)) 24px}.rql-merek .logo-rq{height:58px;fill:#fff}.rql-merek .nq{fill:#fff}
 .rql-merek b{display:block;font-family:var(--f-judul);font-size:22px;font-weight:600;line-height:1.2}.rql-merek span{font-size:14px;color:#EAF8F8}
@@ -308,7 +308,7 @@ html .sem-pilih select:not([multiple]){min-width:178px;min-height:40px;border-co
 @media (max-height:760px) and (min-width:900px){.rql-peran{display:none}.rql-pesan dl{margin-top:16px;padding-top:14px}}
 
 /* ---------- pembuka ---------- */
-.rqi{position:fixed;inset:0;z-index:200;display:grid;place-items:center;overflow:hidden;color:#fff;background:url(assets/garis-datar.svg) 100% 0/max(100%,900px) auto no-repeat,linear-gradient(150deg,#153F42,#24686B)}
+.rqi{position:fixed;inset:0;z-index:200;display:grid;place-items:center;overflow:hidden;color:#fff;background:linear-gradient(150deg,#153F42,#24686B)}
 .rqi-foto{position:absolute;inset:0;background:url(assets/rq-masjid.jpg) 50% 60%/cover;opacity:.1;mix-blend-mode:luminosity}
 .rqi-t{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 24px 50px}
 .rqi-t svg{height:176px;margin-bottom:22px;overflow:visible}
@@ -333,7 +333,7 @@ html .sem-pilih select:not([multiple]){min-width:178px;min-height:40px;border-co
 .kr-dua{display:grid;gap:14px}.kr-kartu{background:var(--kartu);border:1px solid var(--garis);border-radius:14px;padding:20px;display:grid;gap:15px}
 .kr-kartu .kr:nth-child(3n){width:62%}.kr-kartu .kr:nth-child(3n+1){width:88%}
 @keyframes krKilau{from{background-position:100% 0}to{background-position:-50% 0}}
-@media (min-width:1000px){.kerangka{grid-template-columns:262px 1fr}.kr-sisi{display:block;padding:20px 22px;background:var(--garis-t),linear-gradient(180deg,#153F42,#24686B)}.kr-sisi .logo-rq{height:52px}.kr-isi{padding:22px 28px}.kr-stat{grid-template-columns:repeat(4,1fr)}.kr-dua{grid-template-columns:1fr 1fr}}
+@media (min-width:1000px){.kerangka{grid-template-columns:262px 1fr}.kr-sisi{display:block;padding:20px 22px;background:linear-gradient(180deg,#153F42,#24686B)}.kr-sisi .logo-rq{height:52px}.kr-isi{padding:22px 28px}.kr-stat{grid-template-columns:repeat(4,1fr)}.kr-dua{grid-template-columns:1fr 1fr}}
 @media (prefers-reduced-motion:reduce){.kr{animation:none}}
 @media print{.rqs,.bnav,.rqs-tirai{display:none}.utama{margin:0}}
 
@@ -352,7 +352,7 @@ html .sem-pilih select:not([multiple]){min-width:178px;min-height:40px;border-co
 [data-tema=gelap] .keg-t{background:var(--info-bg)}
 ::placeholder,[data-tema=gelap] ::placeholder{color:var(--muted);opacity:1}
 /* profil: kepala tanpa ornamen, ayat rata kanan di kaki */
-.hero,.prof-hero{background:var(--garis-d),var(--navy)!important;border-radius:16px;border:0;box-shadow:none}
+.hero,.prof-hero{background:var(--navy)!important;border-radius:16px;border:0;box-shadow:none}
 .prof-hero>.ornamen,.prof-hero::before,.prof-hero::after{display:none!important}
 .prof-hero .eyebrow{color:#D3F0F0;font-size:13px}.prof-hero h1{color:#fff}
 .prof-hero .ava.ini{background:#fff;color:#1E5557}
@@ -644,3 +644,10 @@ html .sem-pilih select:not([multiple]){min-width:178px;min-height:40px;border-co
   .ph-aksi{display:grid;grid-template-columns:1fr 1fr;margin-top:14px}.ph-aksi .btn{min-height:42px;font-size:13.4px;padding:6px 8px}.ph-aksi .btn.emas{grid-column:1/-1}
 }
 @media (max-width:759px){.ph-meta{gap:4px 9px}.ph-meta>b{flex-basis:100%}.ph-meta>*+span:not(.pil){padding-left:0;border:0}}
+
+/* hero profil: foto masjid dilebur ke Deep Lagoon + siluet logo RQ; sidebar: siluet samar */
+.prof-hero{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(90deg,#1B4B4E 30%,rgba(27,75,78,.74) 52%,rgba(30,85,87,.42) 72%,rgba(27,75,78,.86)),linear-gradient(0deg,rgba(21,63,66,.92),rgba(21,63,66,0) 60%),url(assets/rq-masjid.jpg) 100% 40%/auto 210% no-repeat #1B4B4E!important}
+.prof-hero>.siluet,.rqs>.siluet{fill:#fff;opacity:.08;z-index:-1}[data-tema=gelap] .prof-hero>.siluet,[data-tema=gelap] .rqs>.siluet{fill:#fff}
+.prof-hero>.siluet{height:350px;right:-34px;top:-40px}
+.rqs{isolation:isolate;overflow-x:hidden}.rqs>.siluet{height:430px;right:-96px;bottom:0;opacity:.055}
+@media (max-width:759px){.prof-hero{background:linear-gradient(180deg,rgba(24,70,73,.8),rgba(27,75,78,.93) 42%,#1B4B4E 60%),url(assets/rq-masjid.jpg) 55% 0/auto 330px no-repeat #1B4B4E!important}.prof-hero>.siluet{height:380px;right:-60px;top:auto;bottom:-50px;opacity:.07}}
