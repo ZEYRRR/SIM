@@ -119,7 +119,7 @@ function statusUsulan(u) {
 
 /* ---------------- Peta Mandat: 4 bagian ---------------- */
 const BAGIAN_PETA = [['jp', 'JP Mengajar'], ['panitia', 'Kepanitiaan'], ['masa', 'Masa Kerja'], ['bagan', 'Bagan Jabatan']];
-const WARNA_PERAN = { ketua: 'var(--k-jabatan,#F6B92B)', koord: 'var(--k-jadwal,#1557F0)', anggota: 'var(--k-panitia,#12966A)' };
+const WARNA_PERAN = { ketua: 'var(--k-jabatan,#F6B92B)', koord: 'var(--k-jadwal,#23696C)', anggota: 'var(--k-panitia,#12966A)' };
 
 function petaMandat(bag) {
   if (bag && BAGIAN_PETA.some(b => b[0] === bag)) UIPeta.bag = bag;

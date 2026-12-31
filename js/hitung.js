@@ -17,8 +17,8 @@ const KET_PREDIKAT = { A: 'Sangat tinggi', B: 'Tinggi', C: 'Sedang', D: 'Cukup',
 const PREDIKAT_LAMA = { Pratama: 'E', Madya: 'D', Utama: 'B', Paripurna: 'A' }; // istilah lama -> predikat baru
 /* Peta Mandat dihitung dalam JP (jam pelajaran) per bulan, dari tiga sumber mengajar. */
 const KAT = {
-  madrasah: { nama: 'Madrasah (MA/MTs)', warna: 'var(--k-jadwal,#1557F0)' },
-  tahfiz: { nama: 'Tahfidz', warna: 'var(--k-jabatan,#19B9E0)' },
+  madrasah: { nama: 'Madrasah (MA/MTs)', warna: 'var(--k-jadwal,#23696C)' },
+  tahfiz: { nama: 'Tahfidz', warna: 'var(--k-jabatan,#85CED1)' },
   lpp: { nama: 'LPP', warna: 'var(--k-panitia,#F6B92B)' }
 };
 const PERAN_PANITIA = { ketua: 'Ketua panitia', koord: 'Koordinator/Sekretaris/Bendahara/PJ', anggota: 'Anggota' };

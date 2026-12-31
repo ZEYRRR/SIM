@@ -249,7 +249,7 @@ const UI = {
     return `<svg class="spark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><polyline fill="none" style="stroke:${warna}" stroke-width="1.6" stroke-linejoin="round" points="${pts.map(p => p.join(',')).join(' ')}"/><circle cx="${last[0]}" cy="${last[1]}" r="2.4" style="fill:${warna}"/></svg>`;
   },
   cincin(skor, uk = 64) {
-    const r = uk / 2 - 5, c = 2 * Math.PI * r, warna = skor >= 5 ? '#12966A' : skor === 4 ? '#F6B92B' : skor === 3 ? '#0790EB' : '#C22F4E';
+    const r = uk / 2 - 5, c = 2 * Math.PI * r, warna = skor >= 5 ? '#12966A' : skor === 4 ? '#F6B92B' : skor === 3 ? '#4FAEB3' : '#C22F4E';
     return `<svg class="cincin" width="${uk}" height="${uk}" viewBox="0 0 ${uk} ${uk}"><circle cx="${uk / 2}" cy="${uk / 2}" r="${r}" fill="none" style="stroke:var(--cincin-latar,rgba(0,0,0,.1))" stroke-width="6"/>
       <circle cx="${uk / 2}" cy="${uk / 2}" r="${r}" fill="none" stroke="${warna}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${c * skor / 5} ${c}" transform="rotate(-90 ${uk / 2} ${uk / 2})"/>
       <text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" font-size="${uk * .28}" font-weight="700" fill="currentColor">${skor}/5</text></svg>`;

@@ -129,7 +129,7 @@ Hal.profil = (id) => {
   <section class="kartu"><div class="kartu-h"><h2>Perjalanan per semester</h2><small class="muted">sejak masuk · geser untuk melihat semester lama</small></div>
     <div class="grid2 rapat">
       <div><h3 class="sub">JP per semester <span class="tren-l ${tJP.t === 'Meningkat' ? 'naik' : tJP.t === 'Menurun' ? 'turun' : ''}">${tJP.t} ${tJP.p ? (tJP.p > 0 ? '+' : '') + tJP.p + '%' : ''}</span></h3>
-        <div class="gulir-x ke-akhir">${UI.kolom(seri.map(x => ({ label: x.sem.pendek, nilai: [{ v: x.v ? x.v.jp : 0, warna: '#1557F0' }], teks: x.v ? bulat(x.v.jp) : '–' })), { satuan: 'JP' })}</div>
+        <div class="gulir-x ke-akhir">${UI.kolom(seri.map(x => ({ label: x.sem.pendek, nilai: [{ v: x.v ? x.v.jp : 0, warna: '#23696C' }], teks: x.v ? bulat(x.v.jp) : '–' })), { satuan: 'JP' })}</div>
         <small class="muted">JP mengajar madrasah, tahfidz & LPP per semester (JP/bulan × 6), 1 JP = ${Hitung.A.jp.menit} menit.</small></div>
       <div><h3 class="sub">Kepanitiaan per semester <span class="tren-l ${tP > 0 ? 'naik' : tP < 0 ? 'turun' : ''}">${tP > 0 ? '+' : ''}${tP} kegiatan</span></h3>
         <div class="gulir-x ke-akhir">${UI.kolom(seri.map(x => ({ label: x.sem.pendek, nilai: [{ v: x.panitia.pimpinan, warna: '#F6B92B' }, { v: x.panitia.anggota, warna: '#12966A' }], teks: x.panitia.n || '' })), { satuan: 'kegiatan' })}</div>
@@ -171,9 +171,9 @@ function medali(c) {
 }
 
 const JENIS_PERISTIWA = {
-  mulai: ['Mulai khidmat', '#1557F0', '◆'], status: ['Status', '#12966A', '★'], jabatan: ['Jabatan & amanah', '#F6B92B', '▲'], 'jabatan-selesai': ['Selesai amanah', '#7C8DB5', '▽'],
-  naik: ['Naik predikat mandat', '#6B4C8A', '↑'], panitia: ['Kepanitiaan', '#12966A', '●'], prestasi: ['Prestasi', '#C22F4E', '✦'], pendidikan: ['Pendidikan', '#0790EB', '▣'],
-  usulan: ['Usulan amanah', '#E09A00', '✉'], keluar: ['Keluar/mutasi', '#C22F4E', '■'], lain: ['Lainnya', '#7C8DB5', '•']
+  mulai: ['Mulai khidmat', '#23696C', '◆'], status: ['Status', '#12966A', '★'], jabatan: ['Jabatan & amanah', '#F6B92B', '▲'], 'jabatan-selesai': ['Selesai amanah', '#7CB4B5', '▽'],
+  naik: ['Naik predikat mandat', '#6B4C8A', '↑'], panitia: ['Kepanitiaan', '#12966A', '●'], prestasi: ['Prestasi', '#C22F4E', '✦'], pendidikan: ['Pendidikan', '#4FAEB3', '▣'],
+  usulan: ['Usulan amanah', '#E09A00', '✉'], keluar: ['Keluar/mutasi', '#C22F4E', '■'], lain: ['Lainnya', '#7CB4B5', '•']
 };
 const SARING_RIWAYAT = { semua: null, jabatan: ['jabatan', 'jabatan-selesai', 'naik', 'usulan'], panitia: ['panitia'], prestasi: ['prestasi'], pendidikan: ['pendidikan'], status: ['mulai', 'status', 'keluar'] };
 
