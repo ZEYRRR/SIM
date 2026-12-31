@@ -129,8 +129,8 @@ Hal.profil = (id) => {
         <div class="gulir-x ke-akhir">${UI.kolom(seri.map(x => ({ label: x.sem.pendek, nilai: [{ v: x.v ? x.v.jp : 0, warna: '#23696C' }], teks: x.v ? bulat(x.v.jp) : '–' })), { satuan: 'JP' })}</div>
         <small class="muted">JP mengajar madrasah, tahfidz & LPP per semester (JP/bulan × 6), 1 JP = ${Hitung.A.jp.menit} menit.</small></div>
       <div><h3 class="sub">Kepanitiaan per semester <span class="tren-l ${tP > 0 ? 'naik' : tP < 0 ? 'turun' : ''}">${tP > 0 ? '+' : ''}${tP} kegiatan</span></h3>
-        <div class="gulir-x ke-akhir">${UI.kolom(seri.map(x => ({ label: x.sem.pendek, nilai: [{ v: x.panitia.pimpinan, warna: '#F6B92B' }, { v: x.panitia.anggota, warna: '#12966A' }], teks: x.panitia.n || '' })), { satuan: 'kegiatan' })}</div>
-        <div class="legenda"><span><i style="background:#F6B92B"></i>Pimpinan panitia</span><span><i style="background:#12966A"></i>Anggota/seksi</span><span class="muted">SK dibatalkan tidak dihitung</span></div></div>
+        <div class="gulir-x ke-akhir">${UI.kolom(seri.map(x => ({ label: x.sem.pendek, nilai: [{ v: x.panitia.pimpinan, warna: '#85CED1' }, { v: x.panitia.anggota, warna: '#12966A' }], teks: x.panitia.n || '' })), { satuan: 'kegiatan' })}</div>
+        <div class="legenda"><span><i style="background:#85CED1"></i>Pimpinan panitia</span><span><i style="background:#12966A"></i>Anggota/seksi</span><span class="muted">SK dibatalkan tidak dihitung</span></div></div>
     </div>
     <div class="catatan-piket"><div class="kartu-h"><h3 class="sub">Catatan tambahan · Guru piket</h3><button class="lnk" data-act="tambahPiket" data-sdm="${s.id}">+ Piket</button></div>
       ${D.piket.filter(p => p.sdm === s.id).map(p => `<div class="piket-b"><span><b>${(p.hari || []).join(', ')}</b> · ${esc(p.unit || '')} · sejak ${fmtTgl(p.sejak, 1)}${p.sampai ? ' s.d. ' + fmtTgl(p.sampai, 1) : ''} ${esc(p.ket || '')}</span><span><button class="lnk" data-act="ubahPiket" data-id="${p.id}">Ubah</button> <button class="lnk bahaya" data-act="hapusPiket" data-id="${p.id}">Hapus</button></span></div>`).join('') || '<p class="small muted">Tidak ada tugas piket. Piket dihitung ke mandat, tidak ke grafik JP.</p>'}</div>
@@ -168,7 +168,7 @@ function medali(c) {
 }
 
 const JENIS_PERISTIWA = {
-  mulai: ['Mulai khidmat', '#23696C', '◆'], status: ['Status', '#12966A', '★'], jabatan: ['Jabatan & amanah', '#F6B92B', '▲'], 'jabatan-selesai': ['Selesai amanah', '#7CB4B5', '▽'],
+  mulai: ['Mulai khidmat', '#23696C', '◆'], status: ['Status', '#12966A', '★'], jabatan: ['Jabatan & amanah', '#85CED1', '▲'], 'jabatan-selesai': ['Selesai amanah', '#7CB4B5', '▽'],
   naik: ['Naik predikat mandat', '#6B4C8A', '↑'], panitia: ['Kepanitiaan', '#12966A', '●'], prestasi: ['Prestasi', '#C22F4E', '✦'], pendidikan: ['Pendidikan', '#4FAEB3', '▣'],
   usulan: ['Usulan amanah', '#E09A00', '✉'], keluar: ['Keluar/mutasi', '#C22F4E', '■'], lain: ['Lainnya', '#7CB4B5', '•']
 };

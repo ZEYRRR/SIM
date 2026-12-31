@@ -172,7 +172,7 @@ const UI = {
     const g = Tema.aktif() === 'gelap';
     return `<button class="lentera ${g ? 'nyala' : ''}" data-act="gantiTema" role="switch" aria-checked="${g}" aria-label="Mode gelap" title="${g ? 'Ketuk untuk mode terang' : 'Ketuk untuk mode gelap'}">
       <svg class="lt-svg" viewBox="0 0 32 44" aria-hidden="true">
-        <defs><radialGradient id="ltApi" cx="50%" cy="60%" r="55%"><stop offset="0" stop-color="#FFF4C8"/><stop offset=".45" stop-color="#FFC54D"/><stop offset="1" stop-color="#E0701F" stop-opacity="0"/></radialGradient></defs>
+        <defs><radialGradient id="ltApi" cx="50%" cy="60%" r="55%"><stop offset="0" stop-color="#F1FAFA"/><stop offset=".45" stop-color="#A9E3E6"/><stop offset="1" stop-color="#2C8A8F" stop-opacity="0"/></radialGradient></defs>
         <path class="lt-rantai" d="M16 1v4"/><circle class="lt-cincin" cx="16" cy="6.5" r="2"/>
         <path class="lt-atap" d="M9 14c0-4 3.2-5.6 7-5.6S23 10 23 14z"/><path class="lt-atap" d="M7.5 14h17l-1.5 2.4h-14z"/>
         <path class="lt-kaca" d="M10 16.4h12l1.6 4.4v10.8L22 36H10l-1.6-4.4V20.8z"/>
@@ -256,7 +256,7 @@ const UI = {
     return `<svg class="spark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><polyline fill="none" style="stroke:${warna}" stroke-width="1.6" stroke-linejoin="round" points="${pts.map(p => p.join(',')).join(' ')}"/><circle cx="${last[0]}" cy="${last[1]}" r="2.4" style="fill:${warna}"/></svg>`;
   },
   cincin(skor, uk = 64) {
-    const r = uk / 2 - 5, c = 2 * Math.PI * r, warna = skor >= 5 ? '#12966A' : skor === 4 ? '#F6B92B' : skor === 3 ? '#4FAEB3' : '#C22F4E';
+    const r = uk / 2 - 5, c = 2 * Math.PI * r, warna = skor >= 5 ? '#12966A' : skor === 4 ? '#85CED1' : skor === 3 ? '#4FAEB3' : '#C22F4E';
     return `<svg class="cincin" width="${uk}" height="${uk}" viewBox="0 0 ${uk} ${uk}"><circle cx="${uk / 2}" cy="${uk / 2}" r="${r}" fill="none" style="stroke:var(--cincin-latar,rgba(0,0,0,.1))" stroke-width="6"/>
       <circle cx="${uk / 2}" cy="${uk / 2}" r="${r}" fill="none" stroke="${warna}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${c * skor / 5} ${c}" transform="rotate(-90 ${uk / 2} ${uk / 2})"/>
       <text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" font-size="${uk * .28}" font-weight="700" fill="currentColor">${skor}/5</text></svg>`;

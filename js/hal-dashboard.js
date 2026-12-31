@@ -119,7 +119,7 @@ function statusUsulan(u) {
 
 /* ---------------- Peta Mandat: 4 bagian ---------------- */
 const BAGIAN_PETA = [['jp', 'JP Mengajar'], ['panitia', 'Kepanitiaan'], ['masa', 'Masa Kerja'], ['bagan', 'Bagan Jabatan']];
-const WARNA_PERAN = { ketua: 'var(--k-jabatan,#F6B92B)', koord: 'var(--k-jadwal,#23696C)', anggota: 'var(--k-panitia,#12966A)' };
+const WARNA_PERAN = { ketua: 'var(--k-jabatan,#85CED1)', koord: 'var(--k-jadwal,#23696C)', anggota: 'var(--k-panitia,#12966A)' };
 
 function petaMandat(bag) {
   if (bag && BAGIAN_PETA.some(b => b[0] === bag)) UIPeta.bag = bag;
@@ -224,7 +224,7 @@ function petaMasa() {
   <div class="tkgrid">${kel.map(([t, f, c]) => `<div class="tkk ${c}"><span>${t}</span><b>${aktif.filter(s => f(masa[s.id])).length}</b><small>SDM aktif</small></div>`).join('')}</div>
   <div class="saring"><select data-ubah="petaGol" aria-label="Golongan"><option value="">Semua golongan</option>${Object.entries(GOLONGAN).map(([k, g]) => `<option value="${k}" ${UIPeta.gol === k ? 'selected' : ''}>${g.nama}</option>`).join('')}</select></div>
   <section class="kartu"><div class="pm-list">${aktif.map((s, i) => `<a class="pm-b" href="#/profil/${s.id}">${UI.foto(s, 34)}<span class="pm-n"><b>${i + 1}. ${esc(s.nama)}</b><small>${esc(s.tugas_utama || GOLONGAN[s.golongan]?.nama || '')}</small></span>
-      ${UI.batangSeg([{ v: masa[s.id], warna: 'var(--k-jabatan,#F6B92B)', t: Hitung.teksKhidmat(s) }], maks)}
+      ${UI.batangSeg([{ v: masa[s.id], warna: 'var(--k-jabatan,#85CED1)', t: Hitung.teksKhidmat(s) }], maks)}
       <span class="pm-sp"><small class="muted">sejak ${fmtTgl(Hitung.tglMasuk(s), 1)}</small></span>
       <span class="pm-v"><b>${Hitung.teksKhidmat(s).replace(/ th .*/, '')}</b><small>${/th/.test(Hitung.teksKhidmat(s)) ? 'th ' + Hitung.teksKhidmat(s).replace(/^.* th /, '') : ''}</small></span>${UI.pil(s.status, s.status === 'Tetap' ? 'ok' : 'info')}</a>`).join('') || UI.kosong('Belum ada SDM aktif.')}</div></section>`;
   return { html };

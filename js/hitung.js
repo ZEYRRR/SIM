@@ -19,7 +19,7 @@ const PREDIKAT_LAMA = { Pratama: 'E', Madya: 'D', Utama: 'B', Paripurna: 'A' }; 
 const KAT = {
   madrasah: { nama: 'Madrasah (MA/MTs)', warna: 'var(--k-jadwal,#23696C)' },
   tahfiz: { nama: 'Tahfidz', warna: 'var(--k-jabatan,#85CED1)' },
-  lpp: { nama: 'LPP', warna: 'var(--k-panitia,#F6B92B)' }
+  lpp: { nama: 'LPP', warna: 'var(--k-panitia,#5B8FCB)' }
 };
 const PERAN_PANITIA = { ketua: 'Ketua panitia', koord: 'Koordinator/Sekretaris/Bendahara/PJ', anggota: 'Anggota' };
 const JENIS_KELUAR = ['Mengundurkan diri', 'Mutasi', 'Pensiun', 'Selesai kontrak', 'Diberhentikan', 'Wafat'];
