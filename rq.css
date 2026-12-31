@@ -793,3 +793,23 @@ html .sem-pilih select:not([multiple]){min-width:178px;min-height:40px;border-co
   .skp dl>div{grid-template-columns:200px minmax(0,1fr)}.skp dd{display:flex;flex-wrap:wrap;gap:8px 26px}
 }
 @media (max-width:599px){.skl-h{padding:16px 18px}.skl-h .skl-c{flex-basis:100%;max-width:none}.skl-g{padding-inline:18px}}
+
+/* ===== Ukuran huruf: judul 25, bagian 17, isi 14, keterangan 13, label 12.5 ===== */
+.rqh h1{font-size:25px}.rqh-sub{font-size:13.5px}.rqh-ayat .ar{font-size:21px}.rqh-ayat figcaption{font-size:12.5px}
+h2,.kartu-h h2,.skl-h h2{font-size:18px}h3{font-size:16px}.modal-h h3{font-size:18px}
+.tabs button,.tabs a{font-size:14px}.stat b{font-size:29px}.sg b{font-size:27px}.sdk-badan b{font-size:16.5px}
+.skl-h{padding-block:14px}.skl-h p{font-size:12.5px}.skl-c input{font-size:14px;min-height:38px}
+.skl-g{padding-block:7px;font-size:12.5px;font-weight:500}.skl-kp{font-size:12.5px;font-weight:500}
+.skl-t{padding-block:11px}.skl-j{font-size:14px;font-weight:600}.skl-k1,.skl-k2{font-size:13px}
+.skl-i,[data-tema=gelap] .skl-i{width:42px;height:44px;border-radius:9px;font-size:12px}.skl-i b,.skl-t .skl-i b{font-size:17px}
+.skl-t .pil,.tabs small{font-size:12px}
+.skr-t,.sk-bhy button,.skp dt,.sr-isi,.sr-ol,.sr-dis p,.skp-k{font-size:13px}
+.skr-m dt,.skp h3 span,.sr-dis small,.jejak-ubah{font-size:12.5px}
+.skr-m dd,.skp dd span:not(.ava),.sr-dis b,.sr-org>span{font-size:13.5px;font-weight:500}
+.skp h3{font-size:15.5px}
+.skv-judul h1{font-size:22px}.skv-judul .skv-no{font-size:13px;font-weight:500}
+@media (min-width:800px){.skl-k1,.skl-k2{font-size:13.5px}}
+@media (max-width:759px){.rqh h1{font-size:21px}.rqh-ayat .ar{font-size:17.5px}.stat b{font-size:27px}}
+@media (max-width:599px){.skv-judul h1{font-size:19px}}
+/* iOS memperbesar layar bila isian di bawah 16px */
+@media (max-width:599px) and (pointer:coarse){.skl-c input{font-size:16px}}
