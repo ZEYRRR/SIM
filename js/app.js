@@ -273,7 +273,7 @@ Aksi.keluarAkun = async () => {
   else UI.modal('Mode contoh', `<p>Web sedang berjalan dengan data contoh yang tersimpan di perangkat ini saja. Untuk memakai Supabase, isi <code>SUPABASE_URL</code> dan <code>SUPABASE_ANON_KEY</code> di file <code>js/config.js</code>.</p>`,
     { tombol: [{ t: 'Kembalikan data contoh awal', kelas: 'sek', aksi: async () => { if (await UI.konfirmasi('Reset', 'Semua perubahan di perangkat ini dihapus dan diganti data contoh awal.', 'Reset', 1)) { Store.resetContoh(); App.route(); } } }, { t: 'Tutup', nilai: 1 }] });
 };
-/** Di HP & tablet, "Lainnya" membuka sidebar yang sama seperti di laptop; ketuk lagi atau ketuk di luar untuk menutup. */
+/** Di HP & tablet, "Lainnya" membuka panel kecil dari kanan berisi menu yang belum ada di toolbar; ketuk lagi atau ketuk di luar untuk menutup. */
 const laci = buka => {
   const on = document.body.classList.toggle('laci', buka), t = $('.bn[data-act=menuLain]');
   if (t) t.setAttribute('aria-expanded', String(on));
@@ -288,9 +288,9 @@ document.addEventListener('click', e => {
   if (!dalam || e.target.closest('.rqs a, .rqs [data-act]:not([data-act=gantiTema])')) laci(false);
 }, true);
 addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('laci')) laci(false); });
-{ // geser ke kiri untuk menutup
+{ // geser ke kanan untuk menutup
   let x0 = null; addEventListener('touchstart', e => { x0 = document.body.classList.contains('laci') ? e.touches[0].clientX : null; }, { passive: true });
-  addEventListener('touchend', e => { if (x0 !== null && x0 - e.changedTouches[0].clientX > 60) laci(false); x0 = null; }, { passive: true });
+  addEventListener('touchend', e => { if (x0 !== null && e.changedTouches[0].clientX - x0 > 50) laci(false); x0 = null; }, { passive: true });
 }
 Aksi.ayatBerikut = el => {
   UIState.ayatIdx = (UIState.ayatIdx + 1) % AYAT_DASH.length;
