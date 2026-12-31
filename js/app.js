@@ -192,6 +192,7 @@ const App = {
     $('#app').innerHTML = `
       <aside class="rqs" id="sisi" aria-label="Menu">${siluetRQ()}
         <a class="rqs-merek" href="#/dashboard">${logoRQ()}<span><b>SIM-SDM</b><small>Dayah Ruhul Qur'ani</small></span></a>
+        <button class="rqs-gagang" data-act="sisiAlih" aria-controls="sisi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9 4.5v15"/><path class="gg-p" d="M16 9.5L13.5 12l2.5 2.5"/></svg></button>
         <button class="rqs-cari" data-act="bukaCari" data-tip="Cari (Ctrl+K)">${ikon('cari')}<span>Cari</span><kbd>Ctrl K</kbd></button>
         <nav>${MENU.map(([g, it]) => `${g ? `<span class="rqs-g">${g}</span>` : ''}${it.map(([k, t]) => `<a class="rqs-a" href="#/${k}" data-nav="${k}" data-tip="${t}">${ikon(k)}<span>${t}</span><em data-lencana="${k}" hidden></em></a>`).join('')}`).join('')}</nav>
         <div class="rqs-cepat"><span class="rqs-g">Tindakan cepat</span><button data-act="tambahSDM">${ikon('sdmTambah')}Tambah SDM</button><button data-act="skBaru">${ikon('skTambah')}Buat SK</button></div>
@@ -200,7 +201,7 @@ const App = {
           <div class="rqs-lain">${UI.tombolTema()}<button data-act="pasangApp" class="ml-pasang">${ikon('unduh')}Pasang</button><button data-act="mulaiTur">${ikon('bintang')}Tur</button></div>
           <div class="rqs-kaki"><a href="#/pengaturan" title="Buka Pengaturan" data-tip="${esc(saya)}">${UI.foto({ nama: saya }, 42)}<span><b>${esc(saya)}</b><small>${Store.petugas ? 'Petugas input' : P.sekjen ? 'Sekretaris Jenderal' : 'Isi nama Sekjen'}</small></span></a>
             <button data-act="keluarAkun" aria-label="Keluar" title="Keluar">${ikon('keluar')}</button></div>
-        </div></aside><button class="rqs-gagang" data-act="sisiAlih" aria-controls="sisi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 6l-6 6 6 6"/><path d="M18.5 6l-6 6 6 6"/></svg></button><div class="rqs-tirai" aria-hidden="true"></div>
+        </div></aside><div class="rqs-tirai" aria-hidden="true"></div>
       <div class="utama">${Store.mode === 'contoh' ? `<div class="pita">Mode pengembangan lokal (tidak tampil di web resmi).</div>` : ''}${modeUji() ? `<a class="pita-uji" href="#/pengaturan"><b>Mode uji coba</b><span>data boleh dihapus</span><span class="pu-ekor">matikan di Pengaturan sebelum dipakai resmi</span></a>` : ''}
         <i class="jalur" aria-hidden="true"></i><main id="isi" tabindex="-1"></main></div>
       <nav class="bnav" aria-label="Menu bawah"><svg class="bn-gel" aria-hidden="true"><defs><linearGradient id="gelGaris" x1="0" x2="1"><stop offset="0" stop-color="#85CED1" stop-opacity="0"/><stop offset=".08" stop-color="#9FE0E4"/><stop offset=".92" stop-color="#9FE0E4"/><stop offset="1" stop-color="#85CED1" stop-opacity="0"/></linearGradient><linearGradient id="gelIsi" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#9FE0E4" stop-opacity=".26"/><stop offset="1" stop-color="#9FE0E4" stop-opacity="0"/></linearGradient></defs><path class="gel-isi" fill="url(#gelIsi)"/><path class="gel-garis" fill="none" stroke="url(#gelGaris)"/></svg>${BAWAH.map(([k, t]) => `<a class="bn" href="#/${k}" data-nav="${k}"><span class="bn-ik">${ikon(k)}</span><span>${t}</span></a>`).join('')}<button class="bn" data-act="menuLain" data-nav="lainnya" aria-controls="sisi" aria-expanded="false"><span class="bn-ik">${ikon('lainnya')}</span><span>Lainnya</span></button></nav>`;
@@ -473,7 +474,7 @@ function labelTabel(akar) {
    Panelnya tidak bergeser: tepi kanannya yang ditarik. Melengkung ke dalam saat mengecil, menggembung saat melebar, lalu bergoyang halus; ikon tetap di tempat. */
 const Sisi = {
   get tutup() { return document.body.classList.contains('sisi-tutup'); },
-  tanda() { const g = $('.rqs-gagang'); if (!g) return; const t = this.tutup ? 'Lebarkan menu' : 'Kecilkan menu'; g.setAttribute('aria-expanded', !this.tutup); g.setAttribute('aria-label', t); g.title = t + ' (Ctrl+B)'; },
+  tanda() { const g = $('.rqs-gagang'); if (!g) return; const t = this.tutup ? 'Lebarkan menu' : 'Kecilkan menu'; g.setAttribute('aria-expanded', !this.tutup); g.setAttribute('aria-label', t); g.dataset.tip = t; g.title = this.tutup ? '' : t + ' (Ctrl+B)'; },
   atur(tutup, gerak = true) {
     if (tutup === this.tutup) return;
     const el = $('#sisi'), g = $('.rqs-gagang'), W = 262, R = 68, H = innerHeight;
@@ -490,10 +491,9 @@ const Sisi = {
       const p = Math.min(1, Math.max(0, (kini - t0) / lama)), e = tutup ? (p < .5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2) : 1 - (1 - p) ** 3.4;
       const x = R + (W - R) * (tutup ? 1 - e : e), b = (tutup ? 1 : -1) * 84 * (1 - p) * Math.sin(Math.PI * 1.7 * p);
       const s = Math.max(R - 12, b > 0 ? x : x + b), m = Math.max(R - 12, b > 0 ? x - b : x);
-      g.style.left = `${m}px`;
       el.style.clipPath = `path("M0 0H${s}C${s} ${H * .26} ${m} ${H * .28} ${m} ${H / 2}S${s} ${H * .74} ${s} ${H}H0Z")`;
       if (p < 1) { this._raf = requestAnimationFrame(langkah); return; }
-      el.style.clipPath = g.style.left = ''; el.classList.remove('gerak'); document.body.classList.remove('sisi-gerak'); this._isi.forEach(a => a.cancel()); this._isi = [];
+      el.style.clipPath = ''; el.classList.remove('gerak'); document.body.classList.remove('sisi-gerak'); this._isi.forEach(a => a.cancel()); this._isi = [];
     };
     langkah(t0);
   },

@@ -851,15 +851,16 @@ h2,.kartu-h h2{font-size:18px}h3{font-size:16px}.modal-h h3{font-size:18px}
   .sisi-tutup .rqs:not(.gerak) .rqs-a em{position:absolute;left:25px;top:1px;width:9px;height:9px;padding:0;border-radius:50%;font-size:0;box-shadow:0 0 0 2px #1A4C4F}.sisi-tutup .rqs:not(.gerak) .rqs-a em:not(.emas){display:none}
   #sisiTip{position:fixed;left:76px;z-index:70;transform:translateY(-50%);padding:6px 11px;border-radius:8px;background:#123A3D;color:#fff;font-size:13px;font-weight:600;white-space:nowrap;pointer-events:none;box-shadow:0 6px 18px rgba(18,56,58,.3);border:1px solid rgba(133,206,209,.35)}#sisiTip[hidden]{display:none}
   .rqs.gerak{overflow:hidden;will-change:clip-path}
-  .rqs-gagang{position:fixed;left:262px;top:50%;z-index:59;display:grid;place-items:center;width:17px;height:66px;margin-top:-33px;padding:0;border:0;border-radius:0 13px 13px 0;background:#1E5557;color:#A9E3E6;cursor:pointer;box-shadow:3px 0 12px rgba(18,56,58,.18);transition:width .25s cubic-bezier(.2,.8,.2,1),background .2s,color .2s}
-  .rqs-gagang::before{content:"";position:absolute;inset:-10px -10px -10px 0}
-  .rqs-gagang svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .55s cubic-bezier(.3,1.5,.5,1)}.rqs-gagang path+path{opacity:.45}
-  .sisi-tutup .rqs-gagang{left:68px}.sisi-tutup .rqs-gagang svg{transform:rotate(180deg)}
-  .rqs-gagang:hover{width:28px;background:#23696C;color:#fff}.rqs-gagang:focus-visible{outline:2.5px solid #85CED1;outline-offset:2px}
+  .rqs{--gt:74px}.rqs-merek{padding-right:44px}
+  .rqs-gagang{position:absolute;left:214px;top:24px;z-index:2;display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:10px;background:none;color:#A9E3E6;cursor:pointer;transition:background .2s,color .2s}
+  .rqs-gagang svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.gg-p{transform-origin:14.7px 12px;transition:transform .5s cubic-bezier(.3,1.5,.5,1)}
+  .rqs-gagang:hover{background:rgba(255,255,255,.12);color:#fff}.rqs-gagang:focus-visible{outline:2.5px solid #85CED1;outline-offset:1px}
+  .sisi-tutup .rqs-gagang{left:16px;top:var(--gt)}.sisi-tutup .gg-p{transform:rotate(180deg)}
+  .sisi-tutup .rqs-cari{margin-top:34px}.sisi-tutup .rqs-cepat{margin-bottom:-42px}
+  .sisi-gerak .rqs-gagang{transition:left .5s cubic-bezier(.6,0,.2,1),top .5s cubic-bezier(.6,0,.2,1)}.sisi-gerak .rqs-cari{transition:margin-top .5s cubic-bezier(.6,0,.2,1)}
 }
-.tenang .utama,.tenang .utama::before,.tenang .amp,.tenang .amp *,.tenang .rqs-gagang,.tenang .rqs-gagang svg{transition:none}
-@media (prefers-reduced-motion:reduce){.utama,.utama::before,.amp,.amp *,.rqs-gagang,.rqs-gagang svg{transition:none!important}}
-@media print{.rqs-gagang{display:none}}
+.tenang .utama,.tenang .utama::before,.tenang .amp,.tenang .amp *,.tenang .gg-p{transition:none}
+@media (prefers-reduced-motion:reduce){.utama,.utama::before,.amp,.amp *,.gg-p{transition:none!important}}
 
 /* Sidebar laptop: bagian bawah (semester, tema, akun, keluar) selalu tampak; bila layar pendek yang bergulir hanya daftar menu */
 @media (min-width:1000px){
@@ -903,3 +904,6 @@ h2,.kartu-h h2{font-size:18px}h3{font-size:16px}.modal-h h3{font-size:18px}
 .smp-b>i{display:grid;place-items:center;width:40px;height:40px;border-radius:11px;background:var(--info-bg);color:var(--info)}.smp-b b{font-size:14px;font-weight:600;overflow-wrap:anywhere}.smp-b p{margin:1px 0;font-size:13px}.smp-b small{color:var(--muted)}.smp-t{display:flex;gap:8px}
 @media (max-width:599px){.smp-b{grid-template-columns:auto minmax(0,1fr)}.smp-t{grid-column:2;margin-top:6px}}
 @media (min-width:1000px) and (max-height:600px){.rqs-cari{min-height:30px}.rqs-cepat{padding-top:3px}}
+@media (min-width:1000px) and (max-height:820px){.rqs{--gt:58px}.rqs-gagang{top:14px}}
+@media (min-width:1000px) and (max-height:660px){.rqs{--gt:52px}.rqs-gagang{top:12px}}
+@media (min-width:1000px) and (max-height:660px){.sisi-tutup .rqs-gagang{top:52px}}@media (min-width:1000px) and (min-height:661px) and (max-height:820px){.sisi-tutup .rqs-gagang{top:58px}}
