@@ -237,7 +237,7 @@ const App = {
   animasiMasuk(isi) {
     isi.classList.remove('masuk');
     if (gerakKurang()) return;
-    const SEL = '.rqh,.rq-bar,.statgrid,.ros-dua>*,.kal-dua>*,.skd-dua>*,.kartu,.stat,.banner,.tabs,.saring,.hal-kaki,.sdm-grid>*,.sk-grid>*,.sdm-gol>*,.skv-kop,.langkah,.pratinjau,.lpp-grid>*,.tkgrid>*,.lap-grid>*,.angka5>*';
+    const SEL = '.rqh,.rq-bar,.statgrid,.ros-dua>*,.kal-dua>*,.kartu,.stat,.banner,.tabs,.saring,.hal-kaki,.sdm-grid>*,.sk-grid>*,.sdm-gol>*,.skv-kop,.langkah,.pratinjau,.lpp-grid>*,.tkgrid>*,.lap-grid>*,.angka5>*';
     const semua = [...isi.querySelectorAll(SEL)];
     const daun = semua.filter(e => e.matches('.rqh,.statgrid') || !semua.some(x => x !== e && e.contains(x)));
     let n = 0;
