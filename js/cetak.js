@@ -48,12 +48,36 @@ ${css}
     const P = D.meta.pengaturan;
     return `<div class="ttd"><div>${esc(kota || P.kota)}, ${fmtTgl(iso(hariIni()))}<br>Sekretaris Jenderal,<div class="sp"></div><b class="garis">${esc(P.sekjen) || '...................................'}</b></div></div>`;
   },
+  /** Tampilkan .hal sebagai kertas A4 utuh yang dikecilkan ke lebar bingkai (layar saja; berkas cetak tidak disentuh).
+      `ikut` = tinggi bingkai mengikuti isi. Di layar sempit ada tombol Perbesar untuk membaca. */
+  paskan(fr, html, ikut) {
+    let besar = false, lebar = 0;
+    const alat = document.createElement('div'); alat.className = 'kertas-alat'; alat.hidden = true;
+    alat.innerHTML = `<span>Kertas A4 utuh</span><button type="button" class="btn sek kecil" aria-pressed="false">Perbesar</button>`;
+    fr.before(alat);
+    const atur = () => {
+      const d = fr.contentDocument; if (!d || !d.body || !fr.clientWidth) return;
+      lebar = fr.clientWidth;
+      const ruang = lebar - (lebar < 600 ? 12 : 32); let kecil = 1;
+      d.querySelectorAll('.hal').forEach(h => { const pas = Math.min(1, ruang / (h.classList.contains('lamp') ? 1123 : 794)); kecil = Math.min(kecil, pas); h.style.setProperty('--z', besar ? .85 : pas); });
+      alat.hidden = kecil > .75;
+      if (ikut) { fr.style.height = '0'; fr.style.height = d.documentElement.scrollHeight + 16 + 'px'; }
+    };
+    $('button', alat).onclick = e => { besar = !besar; e.target.textContent = besar ? 'Paskan ke layar' : 'Perbesar'; e.target.setAttribute('aria-pressed', besar); $('span', alat).textContent = besar ? 'Geser ke samping untuk membaca' : 'Kertas A4 utuh'; atur(); if (besar) fr.contentDocument.documentElement.scrollLeft = 52; };
+    fr.onload = () => { try {
+      const d = fr.contentDocument, st = d.createElement('style');
+      st.textContent = '@media screen{html{background:transparent;overflow-x:auto}.hal{zoom:var(--z,1);width:210mm!important;min-height:297mm!important;margin:14px auto!important;padding:16mm 18mm 16mm 20mm!important}.hal.lamp{width:297mm!important;min-height:210mm!important;padding:14mm!important}}';
+      d.head.appendChild(st); atur(); if (d.fonts) d.fonts.ready.then(atur);
+      new ResizeObserver(() => { if (fr.clientWidth !== lebar) atur(); }).observe(fr);
+    } catch (e) { console.warn('kertas', e); } };
+    fr.srcdoc = html;
+  },
   /** tampilkan pratinjau di overlay; tombol cetak membuka tab baru siap print */
   buka(html, langsung) {
     const ov = document.createElement('div'); ov.className = 'cetak-ov';
     ov.innerHTML = `<div class="cetak-bar"><b>Pratinjau dokumen</b><span class="grow"></span><button class="btn emas kecil" data-c="cetak">${ikon('cetak', 'kecil')} Cetak</button><button class="btn sek kecil" data-c="pdf">${ikon('unduh', 'kecil')} Simpan PDF</button><button class="btn sek kecil" data-c="unduh">${ikon('unduh', 'kecil')} HTML</button><button class="ib" data-c="tutup" aria-label="Tutup">${ikon('tutup')}</button></div><iframe title="Pratinjau dokumen"></iframe>`;
     document.body.appendChild(ov); document.body.classList.add('ada-modal');
-    const fr = $('iframe', ov); fr.srcdoc = html;
+    const fr = $('iframe', ov); this.paskan(fr, html);
     const judul = (html.match(/<title>([^<]*)/) || [])[1] || 'dokumen';
     const cetak = () => {
       const w = window.open(URL.createObjectURL(new Blob([html.replace('</body>', '<script>window.onload=()=>setTimeout(()=>print(),700)<\/script></body>')], { type: 'text/html' })));

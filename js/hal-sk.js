@@ -102,7 +102,7 @@ function skLihat(id) {
     ${k.status === 'batal' ? `<div class="banner bahaya">SK ini dibatalkan pada ${fmtTgl(k.tgl_batal)}. Alasan: ${esc(k.alasan_batal)}</div>` : ''}
     <div class="skv-dua"><div class="pratinjau"><iframe id="skFrame" title="Pratinjau SK"></iframe></div>
       <aside class="kartu"><h2>Ringkasan</h2>${skData(k)}${skPanitia(k)}${UI.jejakUbah(k)}</aside></div>`,
-    setelah: () => { const f = $('#skFrame'); f.srcdoc = Cetak.skHTML(k); f.onload = () => { try { f.contentDocument.documentElement.style.background = 'transparent'; f.style.height = f.contentDocument.documentElement.scrollHeight + 20 + 'px'; } catch (e) { } }; } };
+    setelah: () => { Cetak.paskan($('#skFrame'), Cetak.skHTML(k), 1); } };
 }
 Aksi.skCetak = el => Cetak.buka(Cetak.skHTML(D.sk.find(x => x.id === el.dataset.id)), true);
 Aksi.skPDF = el => { const k = D.sk.find(x => x.id === el.dataset.id); return Cetak.simpanPDF(Cetak.skHTML(k), `SK ${k.nomor || 'draf'} ${k.nama}`, el); };
@@ -166,7 +166,7 @@ function skEditor(id) {
         if (f2 === 'pengarah') r.pengarah = el.checked; else if (f2 === 'jabatan') { const lama = r.jabatan; r.jabatan = el.value; if (SK_JOBDESK[el.value] && (!r.jobdesk.length || (SK_JOBDESK[lama] || []).join() === r.jobdesk.join())) { r.jobdesk = SK_JOBDESK[el.value].slice(); const ta = el.closest('.sus').querySelector('[data-f=jobdesk]'); ta.value = r.jobdesk.join('\n'); } }
         else r[f2] = el.value.split('\n').map(x => x.trim()).filter(Boolean);
         simpanTunda(); });
-      const fr = $('#skFrame'); if (fr) { fr.srcdoc = Cetak.skHTML(k); fr.onload = () => { try { fr.contentDocument.documentElement.style.background = 'transparent'; fr.style.height = fr.contentDocument.documentElement.scrollHeight + 20 + 'px'; } catch (e) { } }; }
+      const fr = $('#skFrame'); if (fr) Cetak.paskan(fr, Cetak.skHTML(k), 1);
     } };
 }
 function skValidasi(k) {
