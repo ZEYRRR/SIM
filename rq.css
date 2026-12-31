@@ -22,7 +22,7 @@
 
 /* ---------- dasar ---------- */
 body{background:var(--bg);font:15px/1.5 var(--f-isi)}
-.utama::before,.utama::after{display:none}
+.utama::after{display:none}
 h1,h2,h3{font-family:var(--f-judul);font-weight:600;color:var(--ink);letter-spacing:-.005em}
 h2{font-size:21px}h3{font-size:18px}
 b,strong{font-weight:650}
@@ -651,3 +651,20 @@ html .sem-pilih select:not([multiple]){min-width:178px;min-height:40px;border-co
 .prof-hero>.siluet{height:350px;right:-34px;top:-40px}
 .rqs{isolation:isolate;overflow-x:hidden}.rqs>.siluet{height:430px;right:-96px;bottom:0;opacity:.055}
 @media (max-width:759px){.prof-hero{background:linear-gradient(180deg,rgba(24,70,73,.8),rgba(27,75,78,.93) 42%,#1B4B4E 60%),url(assets/rq-masjid.jpg) 55% 0/auto 330px no-repeat #1B4B4E!important}.prof-hero>.siluet{height:380px;right:-60px;top:auto;bottom:-50px;opacity:.07}}
+
+/* ---------- ornamen bawaan yang dipakai lagi: ikon bergerak, lentera, pola latar ---------- */
+.rqh-kiri{display:flex;align-items:center;gap:18px;max-width:440px}.rqh-kiri>div{min-width:0}
+.rqh .hero-lmb{width:66px;height:66px;border-radius:14px;background:rgba(255,255,255,.07);border-color:rgba(246,185,43,.45);box-shadow:none}
+.rqh .lb-stempel{animation:lbStempel 1s cubic-bezier(.3,1.6,.5,1) 1.2s both}
+.lentera{border-radius:12px}.lt-teks b{font-weight:600;font-size:16px;letter-spacing:0}
+.rql-lentera{position:absolute;right:16px;top:calc(14px + env(safe-area-inset-top));z-index:5}
+.rqs-lain .lentera,.rqs-lain .lentera.nyala{justify-content:flex-start;gap:8px;padding:2px 8px 2px 10px;border:1px solid rgba(246,185,43,.4);border-radius:10px;background:rgba(255,255,255,.06);box-shadow:none;transform:none}
+.rqs-lain .lentera.nyala{background:rgba(246,185,43,.14)}
+.rqs-lain .lt-svg{width:22px;height:31px}.rqs-lain .lt-teks b{font:600 13px/1.2 var(--f-isi);color:#fff}.rqs-lain .lt-teks small{display:none}.rqs-lain .lentera .lt-rantai{stroke:#F6B92B}
+.utama::before{background:#2C8A8F;opacity:.1}[data-tema=gelap] .utama::before{background:#85CED1;opacity:.055}
+@media (min-width:1000px){.utama::before{left:262px}}
+@media (max-width:999px){.rqh-kiri{max-width:none;gap:12px}.rqh .hero-lmb{width:44px;height:44px;border-radius:11px}.rqh .hero-lmb svg{width:29px;height:29px}}
+@media (max-width:899px){.rql-lentera .lentera{padding:3px 6px;background:rgba(21,63,66,.6);border-color:rgba(246,185,43,.5)}.rql-lentera .lt-teks{display:none}.rql-lentera .lt-rantai{stroke:#F6B92B}}
+.rqh .lb-roda.r1,.rqh .lb-roda.r2{animation:none}
+@media (min-width:1000px){.rqh::before{background:linear-gradient(90deg,#153F42 31%,rgba(27,75,78,.72) 43%,rgba(45,109,110,.3) 52%,rgba(45,109,110,.55) 58%,#2D6D6E 73%)}}
+@media (max-width:999px){.rqh.sapaan .hero-lmb{display:none}}

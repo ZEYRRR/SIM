@@ -165,7 +165,7 @@ const UI = {
   /** Kepala halaman ringkas: judul di kiri, foto di tengah, ayat di kanan; di bawahnya baris tab & tombol. */
   hero(judul, sub, { aksi = '', ayat = '', tabs = '', kelas = '', ganti = false } = {}) {
     const [foto, y] = FOTO_HAL[App.halKini] || FOTO_HAL.ringkasan;
-    return `<section class="rqh ${kelas}"><span class="rqh-foto" style="background-image:url(assets/${foto});background-position:50% ${y}%" aria-hidden="true"></span><div class="rqh-kiri"><h1>${judul}</h1>${sub ? `<div class="rqh-sub">${sub}</div>` : ''}</div>${ayat ? UI.ayatHero(ayat, { ganti }) : ''}</section>${aksi || tabs ? `<div class="rq-bar">${tabs}${aksi ? `<div class="rq-aksi">${aksi}</div>` : ''}</div>` : ''}`;
+    return `<section class="rqh ${kelas}"><span class="rqh-foto" style="background-image:url(assets/${foto});background-position:50% ${y}%" aria-hidden="true"></span><div class="rqh-kiri">${lambang(App.halKini)}<div><h1>${judul}</h1>${sub ? `<div class="rqh-sub">${sub}</div>` : ''}</div></div>${ayat ? UI.ayatHero(ayat, { ganti }) : ''}</section>${aksi || tabs ? `<div class="rq-bar">${tabs}${aksi ? `<div class="rq-aksi">${aksi}</div>` : ''}</div>` : ''}`;
   },
   /** Lentera di pojok kanan atas: menyala = mode gelap, padam = mode terang. */
   tombolTema() {

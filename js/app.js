@@ -91,7 +91,7 @@ const App = {
   /* ---------- halaman login ---------- */
   halamanLogin(mode = 'sandi', h = {}) {
     const P = (D.meta.pengaturan && D.meta.pengaturan.yayasan) ? D.meta.pengaturan : Hitung.pengaturanBawaan();
-    $('#app').innerHTML = `<button class="rql-tema" data-act="gantiTema" aria-label="Ganti mode terang atau gelap" title="Mode terang/gelap"><span class="ik-t">${ikon('bulan')}</span><span class="ik-g">${ikon('matahari')}</span></button><main class="rql">
+    $('#app').innerHTML = `<div class="rql-lentera">${UI.tombolTema()}</div><main class="rql">
       <section class="rql-kiri">
         <div class="rql-foto"><div class="rql-merek">${logoRQ()}<div><b>Dayah Ruhul Qur'ani</b><span>${esc(P.yayasan)}, Aceh Barat</span></div></div></div>
         <div class="rql-pesan"><h1>Tata kelola SDM yang tertib, terukur, dan <em>amanah</em>.</h1>
@@ -196,7 +196,7 @@ const App = {
         <div class="rqs-cepat"><span class="rqs-g">Tindakan cepat</span><button data-act="tambahSDM">${ikon('sdmTambah')}Tambah SDM</button><button data-act="skBaru">${ikon('skTambah')}Buat SK</button></div>
         <div class="rqs-bawah">
           <a class="rqs-sem" href="#/pemetaan" id="sisiSem"></a>
-          <div class="rqs-lain"><button data-act="gantiTema"><span class="ik-t">${ikon('bulan')}Mode gelap</span><span class="ik-g">${ikon('matahari')}Mode terang</span></button><button data-act="pasangApp" class="ml-pasang">${ikon('unduh')}Pasang</button><button data-act="mulaiTur">${ikon('bintang')}Tur</button></div>
+          <div class="rqs-lain">${UI.tombolTema()}<button data-act="pasangApp" class="ml-pasang">${ikon('unduh')}Pasang</button><button data-act="mulaiTur">${ikon('bintang')}Tur</button></div>
           <div class="rqs-kaki"><a href="#/pengaturan" title="Buka Pengaturan">${UI.foto({ nama: saya }, 42)}<span><b>${esc(saya)}</b><small>${Store.petugas ? 'Petugas input' : P.sekjen ? 'Sekretaris Jenderal' : 'Isi nama Sekjen'}</small></span></a>
             <button data-act="keluarAkun" aria-label="Keluar" title="Keluar">${ikon('keluar')}</button></div>
         </div></aside><div class="rqs-tirai" aria-hidden="true"></div>
