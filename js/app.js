@@ -202,7 +202,7 @@ const App = {
         </div></aside><div class="rqs-tirai" aria-hidden="true"></div>
       <div class="utama">${Store.mode === 'contoh' ? `<div class="pita">Mode pengembangan lokal (tidak tampil di web resmi).</div>` : ''}${modeUji() ? `<a class="pita-uji" href="#/pengaturan"><b>Mode uji coba</b><span>data boleh dihapus</span><span class="pu-ekor">matikan di Pengaturan sebelum dipakai resmi</span></a>` : ''}
         <i class="jalur" aria-hidden="true"></i><main id="isi" tabindex="-1"></main></div>
-      <nav class="bnav" aria-label="Menu bawah">${BAWAH.map(([k, t]) => `<a class="bn" href="#/${k}" data-nav="${k}"><span class="bn-ik">${ikon(k)}</span><span>${t}</span></a>`).join('')}<button class="bn" data-act="menuLain" data-nav="lainnya" aria-controls="sisi" aria-expanded="false"><span class="bn-ik">${ikon('lainnya')}</span><span>Lainnya</span></button></nav>`;
+      <nav class="bnav" aria-label="Menu bawah"><svg class="bn-gel" aria-hidden="true"><defs><linearGradient id="gelGaris" x1="0" x2="1"><stop offset="0" stop-color="#F6B92B" stop-opacity="0"/><stop offset=".08" stop-color="#FFCE5C"/><stop offset=".92" stop-color="#FFCE5C"/><stop offset="1" stop-color="#F6B92B" stop-opacity="0"/></linearGradient><linearGradient id="gelIsi" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#FFCE5C" stop-opacity=".26"/><stop offset="1" stop-color="#FFCE5C" stop-opacity="0"/></linearGradient></defs><path class="gel-isi" fill="url(#gelIsi)"/><path class="gel-garis" fill="none" stroke="url(#gelGaris)"/></svg>${BAWAH.map(([k, t]) => `<a class="bn" href="#/${k}" data-nav="${k}"><span class="bn-ik">${ikon(k)}</span><span>${t}</span></a>`).join('')}<button class="bn" data-act="menuLain" data-nav="lainnya" aria-controls="sisi" aria-expanded="false"><span class="bn-ik">${ikon('lainnya')}</span><span>Lainnya</span></button></nav>`;
   },
   route() {
     if (!Store.siap) return;
@@ -221,7 +221,7 @@ const App = {
     document.title = `${h.judul || 'SIM-SDM'} · Dayah Ruhul Qur'ani`;
     const aktif = h.menu || nama;
     $$('[data-nav]').forEach(a => a.toggleAttribute('aria-current', a.dataset.nav === aktif || (!BAWAH.some(b => b[0] === aktif) && a.dataset.nav === 'lainnya' && a.classList.contains('bn'))));
-    this.lencana();
+    this.lencana(); Gelombang.ke();
     const grup = MENU.find(([, it]) => it.some(([k]) => k === aktif)), item = grup && grup[1].find(([k]) => k === aktif);
     const jj = $('#jejak'); if (jj) jj.innerHTML = `${grup ? `<span>${grup[0]}</span>${ikon('kanan', 'kecil')}` : ''}<b>${esc(item ? item[1] : (h.judul || ''))}</b>`;
     if (h.setelah) setTimeout(h.setelah, 0);
@@ -278,6 +278,7 @@ const laci = buka => {
   const on = document.body.classList.toggle('laci', buka), t = $('.bn[data-act=menuLain]');
   if (t) t.setAttribute('aria-expanded', String(on));
   if (on) $('#sisi').scrollTop = 0;
+  Gelombang.ke();
   return on;
 };
 Aksi.menuLain = () => { laci(); };
@@ -410,10 +411,44 @@ const Migrasi = {
   },
 };
 
+/** HP/tablet: garis emas bercahaya di bilah bawah yang naik membentuk gundukan di tab aktif dan meluncur saat pindah. */
+const Gelombang = {
+  x: null, _raf: 0,
+  bentuk(cx, W, H) {
+    const b = H - 1.5, t = 3, hw = Math.min(33, W / 11), R = Math.min(22, H / 2), r = R - 1.5, f = v => v.toFixed(1);
+    const kiri = Math.max(R, cx - hw - 18), kanan = Math.min(W - R, cx + hw + 18);
+    const gundukan = `L${f(kiri)} ${f(b)}C${f(cx - hw + 2)} ${f(b)} ${f(cx - hw * .7)} ${t} ${f(cx)} ${t}C${f(cx + hw * .7)} ${t} ${f(cx + hw - 2)} ${f(b)} ${f(kanan)} ${f(b)}`;
+    return {
+      garis: `M1.5 ${f(H - R)}A${f(r)} ${f(r)} 0 0 0 ${f(R)} ${f(b)}${gundukan}L${f(W - R)} ${f(b)}A${f(r)} ${f(r)} 0 0 0 ${f(W - 1.5)} ${f(H - R)}`,
+      isi: `M${f(kiri)} ${f(b)}${gundukan.replace(/^L[^C]+/, '')}Z`,
+    };
+  },
+  gambar(cx) {
+    const nav = $('.bnav'), svg = nav && nav.querySelector('.bn-gel'); if (!svg) return;
+    const W = nav.clientWidth, H = nav.clientHeight; svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const d = this.bentuk(cx, W, H);
+    svg.querySelector('.gel-garis').setAttribute('d', d.garis); svg.querySelector('.gel-isi').setAttribute('d', d.isi);
+  },
+  ke(instan) {
+    const nav = $('.bnav'); if (!nav || !nav.offsetWidth) return;
+    const a = (document.body.classList.contains('laci') && nav.querySelector('[data-act=menuLain]')) || nav.querySelector('.bn[aria-current]') || nav.querySelector('.bn');
+    const tuju = a.offsetLeft + a.offsetWidth / 2;
+    cancelAnimationFrame(this._raf);
+    if (this.x == null || instan || gerakKurang()) { this.x = tuju; return this.gambar(tuju); }
+    const dari = this.x, t0 = performance.now(), lama = 620;
+    const jalan = now => {
+      const p = Math.min(1, (now - t0) / lama), e = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+      this.x = dari + (tuju - dari) * e; this.gambar(this.x);
+      if (p < 1) this._raf = requestAnimationFrame(jalan);
+    };
+    this._raf = requestAnimationFrame(jalan);
+  },
+};
+addEventListener('resize', () => Gelombang.ke(true));
 // tab bawah langsung menyala saat diketuk (sebelum halaman selesai dimuat)
 document.addEventListener('pointerdown', e => {
   const b = e.target.closest('.bnav .bn'); if (!b || b.dataset.act) return;
-  $$('.bnav .bn').forEach(x => x.toggleAttribute('aria-current', x === b));
+  $$('.bnav .bn').forEach(x => x.toggleAttribute('aria-current', x === b)); Gelombang.ke();
 });
 
 window.addEventListener('DOMContentLoaded', () => App.mulai());
