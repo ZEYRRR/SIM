@@ -231,7 +231,7 @@ const App = {
   /** kaki setiap halaman: ornamen geometri, nama lembaga, tanggal */
   kolofon() {
     const t = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
-    return `<footer class="hal-kaki"><b>Dayah Ruhul Qur'ani Meulaboh</b><span>SIM-SDM · Sekretariat Jenderal · ${t}</span></footer>`;
+    return `<footer class="hal-kaki"><span class="hk-garis" aria-hidden="true">${logoRQ()}</span><b>Dayah Ruhul Qur'ani Meulaboh</b><span>SIM-SDM · Sekretariat Jenderal · ${t}</span></footer>`;
   },
   /** isi halaman muncul berjenjang (kartu demi kartu), angka menghitung naik */
   animasiMasuk(isi) {

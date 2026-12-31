@@ -221,9 +221,9 @@ const UI = {
     return `<p class="jejak-ubah">${ikon('pena', 'kecil')} Terakhir diubah${o.diubah_oleh ? ` oleh <b>${esc(o.diubah_oleh)}</b>` : ''} · ${w.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}</p>`;
   },
   tingkat(t) { return `<span class="tk tk-${String(t).toLowerCase()}" title="Predikat mandat ${t}${KET_PREDIKAT[t] ? ' · ' + KET_PREDIKAT[t] : ''}">${t}</span>`; },
-  /** Keadaan kosong: ikon, judul, penjelasan, dan (bila perlu) langkah pengisian + tombol. */
-  kosong(t, aksi = '', { ikon: ik = 'laporan', ket = '', langkah } = {}) {
-    return `<div class="ksg${langkah ? ' luas' : ''}"><span class="ks-ik">${ikon(ik)}</span><b>${t}</b>${ket ? `<p>${ket}</p>` : ''}${langkah ? `<ol class="ks-l">${langkah.map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join('')}</ol>` : ''}${aksi ? `<div class="ks-aksi">${aksi}</div>` : ''}</div>`;
+  /** Keadaan kosong: lentera, judul, penjelasan, dan (bila perlu) langkah pengisian + tombol. */
+  kosong(t, aksi = '', { ket = '', langkah } = {}) {
+    return `<div class="ksg${langkah ? ' luas' : ''}"><span class="ornamen ks-lt" aria-hidden="true"></span><b>${t}</b>${ket ? `<p>${ket}</p>` : ''}${langkah ? `<ol class="ks-l">${langkah.map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join('')}</ol>` : ''}${aksi ? `<div class="ks-aksi">${aksi}</div>` : ''}</div>`;
   },
   waLink(hp) { if (!hp) return '–'; let n = String(hp).replace(/\D/g, ''); if (n.startsWith('0')) n = '62' + n.slice(1); return `<a href="https://wa.me/${n}" target="_blank" rel="noopener">${ikon('wa', 'kecil')} ${esc(hp)}</a>`; },
 
