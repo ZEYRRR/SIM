@@ -199,10 +199,11 @@ const App = {
           <div class="rqs-lain">${UI.tombolTema()}<button data-act="pasangApp" class="ml-pasang">${ikon('unduh')}Pasang</button><button data-act="mulaiTur">${ikon('bintang')}Tur</button></div>
           <div class="rqs-kaki"><a href="#/pengaturan" title="Buka Pengaturan">${UI.foto({ nama: saya }, 42)}<span><b>${esc(saya)}</b><small>${Store.petugas ? 'Petugas input' : P.sekjen ? 'Sekretaris Jenderal' : 'Isi nama Sekjen'}</small></span></a>
             <button data-act="keluarAkun" aria-label="Keluar" title="Keluar">${ikon('keluar')}</button></div>
-        </div></aside><div class="rqs-tirai" aria-hidden="true"></div>
+        </div></aside><button class="rqs-gagang" data-act="sisiAlih" aria-controls="sisi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 6l-6 6 6 6"/><path d="M18.5 6l-6 6 6 6"/></svg></button><div class="rqs-tirai" aria-hidden="true"></div>
       <div class="utama">${Store.mode === 'contoh' ? `<div class="pita">Mode pengembangan lokal (tidak tampil di web resmi).</div>` : ''}${modeUji() ? `<a class="pita-uji" href="#/pengaturan"><b>Mode uji coba</b><span>data boleh dihapus</span><span class="pu-ekor">matikan di Pengaturan sebelum dipakai resmi</span></a>` : ''}
         <i class="jalur" aria-hidden="true"></i><main id="isi" tabindex="-1"></main></div>
       <nav class="bnav" aria-label="Menu bawah"><svg class="bn-gel" aria-hidden="true"><defs><linearGradient id="gelGaris" x1="0" x2="1"><stop offset="0" stop-color="#85CED1" stop-opacity="0"/><stop offset=".08" stop-color="#9FE0E4"/><stop offset=".92" stop-color="#9FE0E4"/><stop offset="1" stop-color="#85CED1" stop-opacity="0"/></linearGradient><linearGradient id="gelIsi" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#9FE0E4" stop-opacity=".26"/><stop offset="1" stop-color="#9FE0E4" stop-opacity="0"/></linearGradient></defs><path class="gel-isi" fill="url(#gelIsi)"/><path class="gel-garis" fill="none" stroke="url(#gelGaris)"/></svg>${BAWAH.map(([k, t]) => `<a class="bn" href="#/${k}" data-nav="${k}"><span class="bn-ik">${ikon(k)}</span><span>${t}</span></a>`).join('')}<button class="bn" data-act="menuLain" data-nav="lainnya" aria-controls="sisi" aria-expanded="false"><span class="bn-ik">${ikon('lainnya')}</span><span>Lainnya</span></button></nav>`;
+    Sisi.tanda();
   },
   route() {
     if (!Store.siap) return;
@@ -465,3 +466,36 @@ function labelTabel(akar) {
   $$('.tabel', akar).forEach(t => { const kol = $$('thead th', t).map(x => x.textContent.trim()); if (!kol.length) return; t.classList.add('lipat');
     $$('tbody tr', t).forEach(tr => [...tr.children].forEach((td, i) => { if (td.colSpan > 1) td.classList.add('lebar'); else if (kol[i]) td.dataset.l = kol[i]; })); });
 }
+
+/* ---------------- sidebar laptop: buka/tutup ----------------
+   Tepi kanan ditarik dari gagangnya: melengkung ke dalam saat menutup, menggembung saat membuka, lalu bergoyang halus. */
+const Sisi = {
+  get tutup() { return document.body.classList.contains('sisi-tutup'); },
+  tanda() { const g = $('.rqs-gagang'); if (!g) return; const t = this.tutup ? 'Buka menu' : 'Tutup menu'; g.setAttribute('aria-expanded', !this.tutup); g.setAttribute('aria-label', t); g.title = t + ' (Ctrl+B)'; },
+  atur(tutup, gerak = true) {
+    if (tutup === this.tutup) return;
+    const el = $('#sisi'), g = $('.rqs-gagang'), W = 262, H = innerHeight;
+    cancelAnimationFrame(this._raf); (this._isi || []).forEach(a => a.cancel()); this._isi = [];
+    document.body.classList.toggle('sisi-tutup', tutup); this.tanda();
+    try { localStorage.setItem('rq-sisi', tutup ? '0' : '1'); } catch (e) { }
+    if (!el || !g || !gerak || gerakKurang() || innerWidth < 1000) return;
+    el.classList.add('gerak'); document.body.classList.add('sisi-gerak');
+    this._isi = $$('.rqs-merek,.rqs-g,.rqs-a,.rqs-cepat button,.rqs-bawah>*', el).map((x, i) => x.animate(
+      tutup ? [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(-26px)' }] : [{ opacity: 0, transform: 'translateX(-34px)' }, { opacity: 1, transform: 'none' }],
+      { duration: tutup ? 240 : 420, delay: tutup ? i * 7 : 130 + i * 20, easing: 'cubic-bezier(.2,.8,.2,1)', fill: tutup ? 'forwards' : 'backwards' }));
+    const t0 = performance.now(), lama = tutup ? 620 : 760;
+    const langkah = kini => {
+      const p = Math.min(1, Math.max(0, (kini - t0) / lama)), e = tutup ? (p < .5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2) : 1 - (1 - p) ** 3.4;
+      const x = -W * (tutup ? e : 1 - e), b = (tutup ? 1 : -1) * 96 * (1 - p) * Math.sin(Math.PI * 1.7 * p);
+      const s = b > 0 ? W : W + b, m = b > 0 ? W - b : W;
+      el.style.transform = `translateX(${x}px)`; g.style.left = `${Math.max(0, x + m)}px`;
+      el.style.clipPath = `path("M0 0H${s}C${s} ${H * .26} ${m} ${H * .28} ${m} ${H / 2}S${s} ${H * .74} ${s} ${H}H0Z")`;
+      if (p < 1) { this._raf = requestAnimationFrame(langkah); return; }
+      el.style.transform = el.style.clipPath = g.style.left = ''; el.classList.remove('gerak'); document.body.classList.remove('sisi-gerak'); this._isi.forEach(a => a.cancel()); this._isi = [];
+    };
+    langkah(t0);
+  }
+};
+try { if (localStorage.getItem('rq-sisi') === '0') document.body.classList.add('sisi-tutup'); } catch (e) { }
+Aksi.sisiAlih = () => Sisi.atur(!Sisi.tutup);
+addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'b' && innerWidth >= 1000 && $('.rqs-gagang') && !$('.modal-bg')) { e.preventDefault(); Sisi.atur(!Sisi.tutup); } });

@@ -1,6 +1,6 @@
 /* Persuratan: agenda surat masuk (dengan disposisi), pembuat surat keluar, dan rapat (undangan, daftar hadir, notulen).
    Data: D.surat {arah:'masuk'|'keluar'} dan D.rapat. Nomor urut surat keluar diketik manual, sama seperti SK. */
-const UISurat = { pilih: null, cari: '' };
+const UISurat = { cari: '' };
 const SIFAT_SURAT = ['Biasa', 'Penting', 'Segera', 'Rahasia'];
 const hariTgl = t => { const d = tgl(t); return d ? `${HARI[(d.getDay() + 6) % 7]}, ${fmtTgl(t)}` : '–'; };
 const rentangTeks = (a, b) => !b || b === a ? hariTgl(a) : `${hariTgl(a)} s.d. ${hariTgl(b)}`;
@@ -65,31 +65,32 @@ function pengingatSurat() {
   return out;
 }
 
-/* ---------------- pencarian daftar (dipakai juga di daftar SK) ---------------- */
+/* ---------------- kotak amplop (dipakai juga di SK) ----------------
+   Setiap SK/surat/rapat = satu amplop. Ditekan: tutupnya membuka, lalu masuk ke halaman khususnya. */
+const BATAS_KOTAK = 8;
 const kotakCari = (ph, isi) => `<label class="skl-c">${ikon('cari', 'kecil')}<input type="search" id="prCari" placeholder="${ph}" aria-label="${ph}" value="${esc(isi || '')}"></label>`;
+function kotakSurat({ ke, tgl: t, judul, ket, nomor, st, ik, teks }, i) {
+  return `<a class="amp n-${st[1]}${i >= BATAS_KOTAK ? ' lebih' : ''}" href="${ke}" data-act="bukaAmplop" data-teks="${esc(teks.join(' ').toLowerCase())}">
+    <span class="amp-atas" aria-hidden="true"><i class="amp-kertas"></i><svg class="amp-tutup" viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M0 0H100L54 36Q50 39 46 36Z"/></svg><i class="amp-segel">${ikon(ik)}</i></span>
+    <span class="amp-isi"><b>${esc(judul)}</b><small>${esc(ket)}</small><small class="amp-no">${esc(nomor)}</small></span>
+    <span class="amp-kaki"><time>${t ? fmtTgl(t, 1) : 'Tanpa tanggal'}</time>${UI.pil(st[0], st[1])}</span></a>`;
+}
+const bagianKotak = (judul, isi) => isi.length ? `<section class="amp-b" style="--n:${Math.min(isi.length, BATAS_KOTAK)}"><h2>${judul}<span>${isi.length}</span></h2><div class="amp-g">${isi.map(kotakSurat).join('')}</div>${isi.length > BATAS_KOTAK ? `<button class="btn sek kecil amp-semua" data-act="kotakSemua">Lihat semua (${isi.length})</button>` : ''}</section>` : '';
+Aksi.kotakSemua = el => { el.closest('.amp-b').classList.add('semua'); el.remove(); };
+Aksi.bukaAmplop = el => {
+  const ke = el.getAttribute('href'); if (el.classList.contains('membuka')) return;
+  if (gerakKurang()) { location.hash = ke; return; }
+  el.classList.add('membuka'); el.closest('.utama').classList.add('ada-amplop');
+  setTimeout(() => { $('.utama')?.classList.remove('ada-amplop'); el.classList.remove('membuka'); location.hash = ke; }, 430);
+};
 function pasangCari(ui) {
   const c = $('#prCari'); if (!c) return;
   const saring = () => {
     ui.cari = c.value; const kata = c.value.trim().toLowerCase().split(/\s+/).filter(Boolean); let n = 0;
-    $$('.skl-gr').forEach(g => { let ada = 0; $$('.skl-b', g).forEach(b => { b.hidden = !kata.every(k => b.dataset.teks.includes(k)); if (!b.hidden) ada++; }); g.hidden = !ada; n += ada; });
-    const o = $('.skl-0'); if (o) o.hidden = !!n;
+    $$('.amp-b').forEach(g => { let ada = 0; $$('.amp', g).forEach(b => { b.hidden = !kata.every(k => b.dataset.teks.includes(k)); if (!b.hidden) ada++; }); g.hidden = !ada; g.classList.toggle('mencari', kata.length > 0); n += ada; });
+    const o = $('.amp-0'); if (o) o.hidden = !!n;
   };
   c.addEventListener('input', saring); if (c.value) saring();
-}
-
-/* ---------------- daftar satu kolom (dipakai juga di daftar SK) ----------------
-   Laptop: baris tabel. HP: bertumpuk. Rincian terbuka tepat di bawah barisnya. */
-const kepalaDaftar = L => `<div class="skl-kp" aria-hidden="true">${L.map(x => `<span>${x}</span>`).join('')}</div>`;
-function barisDaftar({ id, act, tgl: t, judul, kol: [satu, dua], st, kelas = '', buka, teks, isi }) {
-  const [h, b] = t ? fmtTgl(t, 1).split(' ') : ['–', ''];
-  return `<article class="skl-b ${kelas}${buka ? ' buka' : ''}" data-id="${id}" data-teks="${esc(teks.join(' ').toLowerCase())}"><button class="skl-t" data-act="${act}" data-id="${id}" aria-expanded="${!!buka}"><time class="skl-i"><b>${h}</b>${b}</time><b class="skl-j">${esc(judul)}</b><span class="skl-k1">${esc(satu)}</span><span class="skl-k2">${esc(dua)}</span><span class="skl-s">${UI.pil(st[0], st[1])}</span>${ikon('kanan', 'kecil')}</button><div class="skl-r">${isi}</div></article>`;
-}
-/** buka/tutup satu baris; baris yang ditekan tetap di tempatnya walau baris di atasnya menutup */
-function bukaBaris(ui, id) {
-  const el = $$('.skl-b').find(b => b.dataset.id === id), y = el.getBoundingClientRect().top;
-  ui.pilih = ui.pilih === id ? null : id;
-  $$('.skl-b').forEach(b => { const on = b.dataset.id === ui.pilih; b.classList.toggle('buka', on); $('.skl-t', b).setAttribute('aria-expanded', on); });
-  scrollBy({ top: el.getBoundingClientRect().top - y, behavior: 'instant' });
 }
 
 /* ---------------- halaman ---------------- */
@@ -100,49 +101,41 @@ Hal.persuratan = (tab = 'masuk', id) => {
   if (tab === 'lihat') return srLihat(id);
   if (tab === 'notulen' || tab === 'hadir') return rpLihat(id, tab);
   if (!TAB_SURAT[tab]) tab = 'masuk';
-  if (UISurat.tab !== tab) Object.assign(UISurat, { tab, pilih: null, cari: '' });
-  if (!id) UISurat._dari = null;
-  if (id && id !== UISurat._dari) { UISurat.pilih = id; UISurat._dari = id; }
+  if (id) return tab === 'keluar' ? srLihat(id) : prLihat(tab, id);
+  if (UISurat.tab !== tab) Object.assign(UISurat, { tab, cari: '' });
   const list = isiTab(tab).slice().sort((a, b) => tglDaftar(tab, b).localeCompare(tglDaftar(tab, a)) || String(b.id).localeCompare(a.id));
-  const [, act, tombol] = TAB_SURAT[tab];
-  const grup = [...new Set(list.map(o => tglDaftar(tab, o).slice(0, 7)))].map(b => [b ? `${BULAN[+b.slice(5) - 1]} ${b.slice(0, 4)}` : 'Tanpa tanggal', list.filter(o => tglDaftar(tab, o).slice(0, 7) === b)]);
-  const baris = o => {
-    const rapat = tab === 'rapat', st = rapat ? statusRapat(o) : statusSurat(o), judul = rapat ? o.nama : halSurat(o), penting = tab === 'masuk' && o.sifat && o.sifat !== 'Biasa' ? ` (${o.sifat})` : '';
-    const kol = rapat ? [[o.waktu, o.tempat].filter(Boolean).join(', ') || 'Belum diisi', `${(o.hadir || []).length + (o.tamu || []).length} peserta`] : [keSurat(o) || '–', o.nomor || 'Belum bernomor'];
-    return barisDaftar({ id: o.id, act: 'prPilih', tgl: tglDaftar(tab, o), judul: judul + penting, kol, st, kelas: st[1] === 'peringatan' ? 'st-draf' : '', buka: o.id === UISurat.pilih, teks: [judul, ...kol, o.sifat, o.jenis && JENIS_SURAT[o.jenis].t], isi: prRinci(tab, o) });
+  const [, act, tombol] = TAB_SURAT[tab], rapat = tab === 'rapat', status = o => rapat ? statusRapat(o) : statusSurat(o);
+  const kotak = o => {
+    const judul = rapat ? o.nama : halSurat(o), ket = rapat ? [o.waktu, o.tempat].filter(Boolean).join(', ') || 'Waktu belum diisi' : keSurat(o) || '–';
+    const nomor = rapat ? `${(o.hadir || []).length + (o.tamu || []).length} peserta` : o.nomor || 'Belum bernomor';
+    return { ke: `#/persuratan/${tab === 'keluar' ? 'lihat' : tab}/${o.id}`, tgl: tglDaftar(tab, o), judul, ket, nomor, st: status(o), ik: rapat ? 'sdm' : tab === 'keluar' ? JENIS_SURAT[o.jenis].ik : 'persuratan', teks: [judul, ket, nomor, o.sifat, o.jenis && JENIS_SURAT[o.jenis].t] };
   };
-  const KOLOM = { masuk: ['Diterima', 'Perihal', 'Dari', 'Nomor surat', 'Status'], keluar: ['Tanggal', 'Perihal', 'Kepada / nama', 'Nomor surat', 'Status'], rapat: ['Tanggal', 'Nama rapat', 'Waktu dan tempat', 'Peserta', 'Status'] }[tab];
+  const URUT = { masuk: ['Lewat batas', 'Belum diproses', 'Diproses', 'Selesai'], keluar: ['Draf', 'Terkirim'], rapat: ['Belum ada notulen', 'Akan datang', 'Notulen lengkap'] }[tab];
   const KOSONG = { masuk: ['Belum ada surat masuk', 'Catat setiap surat yang diterima, lalu teruskan ke orang yang menanganinya.'], keluar: ['Belum ada surat keluar', 'Pilih jenis suratnya. Kop, nama, dan jabatan terisi sendiri dari Data SDM.'], rapat: ['Belum ada rapat', 'Dari satu rapat bisa dibuat undangan, daftar hadir, notulen, dan SK.'] }[tab];
   const html = `${UI.hero('Persuratan', 'Surat dan rapat dayah', { ayat: 'keputusan',
     tabs: `<div class="tabs gulir">${Object.entries(TAB_SURAT).map(([k, [t]]) => `<a href="#/persuratan/${k}" aria-selected="${k === tab}">${t}<small>${isiTab(k).length}</small></a>`).join('')}</div>`,
     aksi: `<button class="btn emas" data-act="${act}">${ikon('plus', 'kecil')} ${tombol}</button>` })}
-  ${list.length ? `<section class="kartu skl"><header class="skl-h"><h2>${tab === 'rapat' ? 'Daftar rapat' : 'Agenda ' + (tab === 'masuk' ? 'surat masuk' : 'surat keluar')}</h2>${tab === 'rapat' ? '' : `<button class="btn kecil sek" data-act="srBuku" data-k="${tab}">${ikon('cetak', 'kecil')} Cetak</button>`}
-      ${kotakCari(tab === 'rapat' ? 'Cari rapat' : 'Cari surat', UISurat.cari)}</header>
-      ${kepalaDaftar(KOLOM)}
-      ${grup.map(([j, isi]) => `<div class="skl-gr"><h3 class="skl-g">${j}<span>${isi.length}</span></h3>${isi.map(baris).join('')}</div>`).join('')}<p class="skl-0" hidden>Tidak ada yang cocok.</p></section>` : `<section class="kartu">${UI.kosong(KOSONG[0], `<button class="btn" data-act="${act}">${ikon('plus', 'kecil')} ${tombol}</button>`, { ket: KOSONG[1] })}</section>`}`;
-  return { judul: 'Persuratan', html, setelah: () => {
-    pasangCari(UISurat);
-    const b = id && $('.skl-b.buka'); if (b) b.scrollIntoView({ block: 'center' });
-  } };
+  ${list.length ? `<div class="amp-alat">${kotakCari(rapat ? 'Cari rapat' : 'Cari surat', UISurat.cari)}${rapat ? '' : `<button class="btn sek" data-act="srBuku" data-k="${tab}">${ikon('cetak', 'kecil')} Cetak agenda</button>`}</div>
+      <div class="amp-rak">${URUT.map(u => bagianKotak(u, list.filter(o => status(o)[0] === u).map(kotak))).join('')}</div><p class="amp-0 kartu" hidden>Tidak ada yang cocok.</p>` : `<section class="kartu">${UI.kosong(KOSONG[0], `<button class="btn" data-act="${act}">${ikon('plus', 'kecil')} ${tombol}</button>`, { ket: KOSONG[1] })}</section>`}`;
+  return { judul: 'Persuratan', html, setelah: () => pasangCari(UISurat) };
 };
-Aksi.prPilih = el => bukaBaris(UISurat, el.dataset.id);
 const dlSurat = L => `<dl class="skr-m">${L.map(([t, v]) => `<div><dt>${t}</dt><dd>${esc(v || '–')}</dd></div>`).join('')}</dl>`;
-function prRinci(tab, o) {
-  const hapus = `<span class="sk-bhy"><button data-act="prHapus" data-k="${tab}" data-id="${o.id}">Hapus</button></span>`, d = `data-id="${o.id}"`;
-  if (tab === 'masuk') return `${dlSurat([['Dari', o.pihak], ['Nomor surat', o.nomor], ['Tanggal surat', o.tanggal && fmtTgl(o.tanggal, 1)], ['Diterima', o.tgl_terima && fmtTgl(o.tgl_terima, 1)]])}
-    ${o.isi ? `<p class="sr-isi">${esc(o.isi)}</p>` : ''}${/^https?:\/\//i.test(o.tautan || '') ? `<p class="sr-isi"><a class="lnk" href="${esc(o.tautan)}" target="_blank" rel="noopener">Buka berkas surat</a></p>` : ''}
-    <div class="sk-aksi"><button class="btn kecil" data-act="srDisposisi" ${d}>${ikon('plus', 'kecil')} Disposisi</button><button class="btn kecil sek" data-act="srBalas" ${d}>Buat balasan</button>${(o.disposisi || []).length ? '' : `<button class="btn kecil sek" data-act="srBeres" ${d}>${o.selesai ? 'Buka lagi' : 'Tandai selesai'}</button>`}<button class="btn kecil sek" data-act="srMasuk" ${d}>Ubah</button>${hapus}</div>
-    <section class="skp"><h3>Disposisi<span>${(o.disposisi || []).length ? `${o.disposisi.filter(x => x.selesai).length} dari ${o.disposisi.length} selesai` : 'Belum ada'}</span></h3>${(o.disposisi || []).map(x => `<article class="sr-dis ${x.selesai ? 'ok' : lewatDisposisi(x) ? 'lewat' : ''}">${UI.foto(Hitung.sdm(x.sdm), 34)}<div><b>${esc(nm(x.sdm))}</b><p>${esc(x.instruksi)}</p><small>${x.selesai ? 'Selesai ' + fmtTgl(x.selesai, 1) : x.batas ? (lewatDisposisi(x) ? 'Lewat batas ' : 'Batas ') + fmtTgl(x.batas, 1) : 'Tanpa batas waktu'}</small></div>
-      <span class="sr-tb"><button class="btn kecil ${x.selesai ? 'sek' : ''}" data-act="srDisSelesai" ${d} data-x="${x.id}">${x.selesai ? 'Buka lagi' : 'Selesai'}</button><a class="ib" target="_blank" rel="noopener" aria-label="Kirim lewat WhatsApp" href="${esc(waUrl((Hitung.sdm(x.sdm) || {}).hp, teksDisposisi(o, x)))}">${ikon('wa')}</a><button class="ib bahaya" data-act="srDisHapus" ${d} data-x="${x.id}" aria-label="Hapus disposisi">${ikon('tutup')}</button></span></article>`).join('')}</section>${UI.jejakUbah(o)}`;
-  if (tab === 'keluar') return `${dlSurat([['Jenis', JENIS_SURAT[o.jenis].t], ['Tanggal surat', o.tanggal && fmtTgl(o.tanggal, 1)], ['Kepada / nama', keSurat(o)], ['Penanda tangan', o.ttd === 'pimpinan' ? 'Pimpinan' : 'Sekretaris Jenderal']])}
-    ${o.nomor ? '' : '<p class="skp-k sr-isi">Nomor surat belum diisi.</p>'}
-    <div class="sk-aksi"><a class="btn kecil" href="#/persuratan/lihat/${o.id}">${ikon('cetak', 'kecil')} Lihat & cetak</a><button class="btn kecil sek" data-act="srUbahKeluar" ${d}>Ubah</button><button class="btn kecil sek" data-act="srKirim" ${d}>${o.status === 'terkirim' ? 'Jadikan draf' : 'Tandai terkirim'}</button><button class="btn kecil sek" data-act="srSalin" ${d}>Salin</button>${hapus}</div>`;
-  const orang = [...(o.hadir || []).map(s => `<span>${UI.foto(Hitung.sdm(s), 28)}${esc(nm(s))}</span>`), ...(o.tamu || []).map(n => `<span><i>${ikon('sdm', 'kecil')}</i>${esc(n)}<small>tamu</small></span>`)];
-  return `${dlSurat([['Tanggal', fmtTgl(o.tanggal, 1)], ['Waktu', o.waktu], ['Tempat', o.tempat], ['Pemimpin rapat', o.pimpin ? nm(o.pimpin) : '']])}
-    <div class="sk-aksi">${(o.hasil || []).length ? `<a class="btn kecil" href="#/persuratan/notulen/${o.id}">${ikon('cetak', 'kecil')} Notulen</a><button class="btn kecil sek" data-act="rpNotulen" ${d}>Ubah notulen</button>` : `<button class="btn kecil" data-act="rpNotulen" ${d}>Isi notulen</button>`}<a class="btn kecil sek" href="#/persuratan/hadir/${o.id}">Daftar hadir</a><button class="btn kecil sek" data-act="rpUndangan" ${d}>Buat undangan</button><button class="btn kecil sek" data-act="rpSK" ${d}>Buat SK</button><button class="btn kecil sek" data-act="rpTambah" ${d}>Ubah</button>${hapus}</div>
-    ${o.agenda && o.agenda.length ? `<section class="skp"><h3>Agenda</h3><ol class="sr-ol">${o.agenda.map(x => `<li>${esc(x)}</li>`).join('')}</ol></section>` : ''}
-    ${(o.hasil || []).length ? `<section class="skp"><h3>Hasil rapat</h3><ol class="sr-ol">${o.hasil.map(x => `<li>${esc(x)}</li>`).join('')}</ol></section>` : ''}
-    <section class="skp"><h3>Peserta<span>${orang.length ? orang.length + ' orang' : 'Belum diisi'}</span></h3><div class="sr-org">${orang.join('')}</div></section>${UI.jejakUbah(o)}`;
+/** halaman khusus satu surat masuk atau satu rapat */
+function prLihat(tab, id) {
+  const o = isiTab(tab).find(x => x.id === id); if (!o) return { html: UI.kosong('Data tidak ditemukan.', `<a class="btn sek kecil" href="#/persuratan/${tab}">Kembali ke daftar</a>`) };
+  const rapat = tab === 'rapat', st = rapat ? statusRapat(o) : statusSurat(o), d = `data-id="${o.id}"`, L = o.disposisi || [];
+  const hapus = `<span class="sk-bhy"><button data-act="prHapus" data-k="${tab}" ${d}>Hapus</button></span>`;
+  const orang = rapat ? [...(o.hadir || []).map(s => `<span>${UI.foto(Hitung.sdm(s), 28)}${esc(nm(s))}</span>`), ...(o.tamu || []).map(n => `<span><i>${ikon('sdm', 'kecil')}</i>${esc(n)}<small>tamu</small></span>`)] : [];
+  const daftar = (j, L) => (L || []).length ? `<section class="kartu skp"><h3>${j}</h3><ol class="sr-ol">${L.map(x => `<li>${esc(x)}</li>`).join('')}</ol></section>` : '';
+  const data = rapat ? dlSurat([['Tanggal', fmtTgl(o.tanggal, 1)], ['Waktu', o.waktu], ['Tempat', o.tempat], ['Pemimpin rapat', o.pimpin ? nm(o.pimpin) : '']])
+    : dlSurat([['Dari', o.pihak], ['Sifat', o.sifat], ['Tanggal surat', o.tanggal && fmtTgl(o.tanggal, 1)], ['Diterima', o.tgl_terima && fmtTgl(o.tgl_terima, 1)]]);
+  const aksi = rapat ? `${(o.hasil || []).length ? `<a class="btn emas" href="#/persuratan/notulen/${o.id}">${ikon('cetak', 'kecil')} Notulen</a><button class="btn sek" data-act="rpNotulen" ${d}>Ubah notulen</button>` : `<button class="btn emas" data-act="rpNotulen" ${d}>Isi notulen</button>`}<a class="btn sek" href="#/persuratan/hadir/${o.id}">Daftar hadir</a><button class="btn sek" data-act="rpUndangan" ${d}>Buat undangan</button><button class="btn sek" data-act="rpSK" ${d}>Buat SK</button><button class="btn sek" data-act="rpTambah" ${d}>Ubah</button>${hapus}`
+    : `<button class="btn emas" data-act="srDisposisi" ${d}>${ikon('plus', 'kecil')} Disposisi</button><button class="btn sek" data-act="srBalas" ${d}>Buat balasan</button>${L.length ? '' : `<button class="btn sek" data-act="srBeres" ${d}>${o.selesai ? 'Buka lagi' : 'Tandai selesai'}</button>`}${/^https?:\/\//i.test(o.tautan || '') ? `<a class="btn sek" href="${esc(o.tautan)}" target="_blank" rel="noopener">Buka berkas</a>` : ''}<button class="btn sek" data-act="srMasuk" ${d}>Ubah</button>${hapus}`;
+  const isi = rapat ? `${daftar('Agenda', o.agenda)}${daftar('Hasil rapat', o.hasil)}<section class="kartu skp"><h3>Peserta<span>${orang.length ? orang.length + ' orang' : 'Belum diisi'}</span></h3><div class="sr-org">${orang.join('')}</div></section>`
+    : `${o.isi ? `<section class="kartu skp"><h3>Ringkasan isi</h3><p class="sr-isi">${esc(o.isi)}</p></section>` : ''}<section class="kartu skp"><h3>Disposisi<span>${L.length ? `${L.filter(x => x.selesai).length} dari ${L.length} selesai` : 'Belum ada'}</span></h3>${L.map(x => `<article class="sr-dis ${x.selesai ? 'ok' : lewatDisposisi(x) ? 'lewat' : ''}">${UI.foto(Hitung.sdm(x.sdm), 34)}<div><b>${esc(nm(x.sdm))}</b><p>${esc(x.instruksi)}</p><small>${x.selesai ? 'Selesai ' + fmtTgl(x.selesai, 1) : x.batas ? (lewatDisposisi(x) ? 'Lewat batas ' : 'Batas ') + fmtTgl(x.batas, 1) : 'Tanpa batas waktu'}</small></div>
+      <span class="sr-tb"><button class="btn kecil ${x.selesai ? 'sek' : ''}" data-act="srDisSelesai" ${d} data-x="${x.id}">${x.selesai ? 'Buka lagi' : 'Selesai'}</button><a class="ib" target="_blank" rel="noopener" aria-label="Kirim lewat WhatsApp" href="${esc(waUrl((Hitung.sdm(x.sdm) || {}).hp, teksDisposisi(o, x)))}">${ikon('wa')}</a><button class="ib bahaya" data-act="srDisHapus" ${d} data-x="${x.id}" aria-label="Hapus disposisi">${ikon('tutup')}</button></span></article>`).join('')}</section>`;
+  const judul = rapat ? o.nama : halSurat(o), kelas = { ok: 'terbit', bahaya: 'batal', info: 'arsip' }[st[1]] || 'draf';
+  return { judul, menu: 'persuratan', html: `${kopNaskah('#/persuratan/' + tab, TAB_SURAT[tab][0], rapat ? hariTgl(o.tanggal) : o.nomor || 'Belum bernomor', judul, st[0], kelas, data, aksi)}<div class="pr-isi">${isi}</div>${UI.jejakUbah(o)}` };
 }
 const teksDisposisi = (s, x) => `Assalamu'alaikum warahmatullahi wabarakatuh.\n\nDisposisi surat dari ${s.pihak}\nPerihal: ${s.perihal}\n\nMohon: ${x.instruksi}${x.batas ? `\nBatas waktu: ${hariTgl(x.batas)}` : ''}\n\nJazakumullahu khairan.\nSekretariat Dayah Ruhul Qur'ani`;
 
@@ -152,7 +145,7 @@ async function prSimpan(kol, o, pesan, log) {
   if (log) await Store.log(log, kol === 'rapat' ? o.nama : halSurat(o));
   UI.toast(pesan); return true;
 }
-const prBuka = (tab, id) => { UISurat.tab = tab; UISurat.pilih = id; UISurat.cari = ''; const h = '#/persuratan/' + tab; if (location.hash === h) App.segarkan(); else location.hash = h; App.lencana(); };
+const prBuka = (tab, id) => { const h = '#/persuratan/' + (id ? (tab === 'keluar' ? 'lihat' : tab) + '/' + id : tab); if (location.hash === h) App.segarkan(); else location.hash = h; App.lencana(); };
 const suratId = el => D.surat.find(x => x.id === el.dataset.id), rapatId = el => D.rapat.find(x => x.id === el.dataset.id);
 
 Aksi.srMasuk = async el => {
@@ -198,7 +191,7 @@ const buatKeluar = async (jenis, awal) => { const o = await formKeluar(jenis, aw
 Aksi.srBuat = el => buatKeluar(el.dataset.j);
 Aksi.srBalas = el => { const s = suratId(el); return buatKeluar('umum', { kepada: [s.pihak], perihal: 'Balasan ' + s.perihal, isi: `Menindaklanjuti surat ${s.pihak}${s.nomor ? ` nomor ${s.nomor}` : ''}${s.tanggal ? ` tanggal ${fmtTgl(s.tanggal)}` : ''} perihal ${s.perihal}, dengan ini kami sampaikan bahwa …` }); };
 Aksi.srSalin = el => { const { id, nomor, status, tanggal, diubah, diubah_oleh, contoh, ...isi } = suratId(el); return buatKeluar(isi.jenis, isi); };
-Aksi.srUbahKeluar = async el => { const s = suratId(el), o = await formKeluar(s.jenis, {}, s); if (o) { if (/lihat/.test(location.hash)) App.segarkan(); else prBuka('keluar', o.id); } };
+Aksi.srUbahKeluar = async el => { const s = suratId(el), o = await formKeluar(s.jenis, {}, s); if (o) prBuka('keluar', o.id); };
 Aksi.srKirim = async el => {
   const s = suratId(el); if (s.status !== 'terkirim' && !s.nomor) return UI.toast('Isi nomor urutnya dulu lewat tombol Ubah', 'peringatan');
   const o = { ...s, status: s.status === 'terkirim' ? 'draf' : 'terkirim' }; if (await prSimpan('surat', o, o.status === 'terkirim' ? 'Surat ditandai terkirim' : 'Surat kembali menjadi draf')) prBuka('keluar', o.id);
@@ -259,12 +252,12 @@ Aksi.nkPDF = el => Cetak.simpanPDF(UISurat.naskah[0], UISurat.naskah[1], el);
 function srLihat(id) {
   const s = D.surat.find(x => x.id === id && x.arah === 'keluar'); if (!s) return { html: UI.kosong('Surat tidak ditemukan.') };
   const st = statusSurat(s), d = `data-id="${s.id}"`;
-  return halNaskah(halSurat(s), kopNaskah('#/persuratan/keluar', 'Surat keluar', s.nomor || 'Belum bernomor', halSurat(s), st[0], s.status === 'terkirim' ? 'terbit' : 'draf', dlSurat([['Jenis', JENIS_SURAT[s.jenis].t], ['Tanggal', fmtTgl(s.tanggal, 1)], ['Kepada / nama', keSurat(s)], ['Penanda tangan', s.ttd === 'pimpinan' ? 'Pimpinan' : 'Sekretaris Jenderal']]), `${tombolNaskah}<button class="btn sek" data-act="srUbahKeluar" ${d}>Ubah</button><button class="btn sek" data-act="srKirim" ${d}>${s.status === 'terkirim' ? 'Jadikan draf' : 'Tandai terkirim'}</button>`),
+  return halNaskah(halSurat(s), kopNaskah('#/persuratan/keluar', 'Surat keluar', s.nomor || 'Belum bernomor', halSurat(s), st[0], s.status === 'terkirim' ? 'terbit' : 'draf', dlSurat([['Jenis', JENIS_SURAT[s.jenis].t], ['Tanggal', fmtTgl(s.tanggal, 1)], ['Kepada / nama', keSurat(s)], ['Penanda tangan', s.ttd === 'pimpinan' ? 'Pimpinan' : 'Sekretaris Jenderal']]), `${tombolNaskah}<button class="btn sek" data-act="srUbahKeluar" ${d}>Ubah</button><button class="btn sek" data-act="srKirim" ${d}>${s.status === 'terkirim' ? 'Jadikan draf' : 'Tandai terkirim'}</button><button class="btn sek" data-act="srSalin" ${d}>Salin</button><span class="sk-bhy"><button data-act="prHapus" data-k="keluar" ${d}>Hapus</button></span>`),
     UI.jejakUbah(s), suratHTML(s), `${JENIS_SURAT[s.jenis].t} ${s.nomor || 'draf'} ${keSurat(s).slice(0, 50)}`);
 }
 function rpLihat(id, mode) {
   const r = D.rapat.find(x => x.id === id); if (!r) return { html: UI.kosong('Rapat tidak ditemukan.') };
-  return halNaskah(r.nama, kopNaskah('#/persuratan/rapat', 'Daftar rapat', mode === 'hadir' ? 'Daftar hadir' : 'Notulen rapat', r.nama, '', 'terbit', dlSurat([['Tanggal', fmtTgl(r.tanggal, 1)], ['Waktu', r.waktu], ['Tempat', r.tempat], ['Peserta', `${(r.hadir || []).length + (r.tamu || []).length} orang`]]), tombolNaskah + (mode === 'hadir' ? '' : `<button class="btn sek" data-act="rpNotulen" data-id="${r.id}">Ubah notulen</button>`)),
+  return halNaskah(r.nama, kopNaskah('#/persuratan/rapat/' + r.id, 'Kembali ke rapat', mode === 'hadir' ? 'Daftar hadir' : 'Notulen rapat', r.nama, '', 'terbit', dlSurat([['Tanggal', fmtTgl(r.tanggal, 1)], ['Waktu', r.waktu], ['Tempat', r.tempat], ['Peserta', `${(r.hadir || []).length + (r.tamu || []).length} orang`]]), tombolNaskah + (mode === 'hadir' ? '' : `<button class="btn sek" data-act="rpNotulen" data-id="${r.id}">Ubah notulen</button>`)),
     UI.jejakUbah(r), rapatHTML(r, mode), `${mode === 'hadir' ? 'Daftar hadir' : 'Notulen'} ${r.nama} ${r.tanggal}`);
 }
 Aksi.srBuku = async el => {

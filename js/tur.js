@@ -50,6 +50,7 @@ const Tur = {
 
   mulai() {
     if (this.aktif) return;
+    Sisi.atur(false, false);
     this.L = this.langkah(); this.i = 0; this.aktif = true;
     this.el = document.createElement('div');
     this.el.className = 'tur'; this.el.setAttribute('role', 'dialog'); this.el.setAttribute('aria-modal', 'true'); this.el.setAttribute('aria-label', 'Tur aplikasi');
