@@ -310,16 +310,22 @@ const Hitung = {
   },
 
   /* ---------- nomor surat ---------- */
-  /** Nomor SK: 01.NNN.YTM-RQ/BB/TTTT — "01" tetap, NNN nomor urut (mulai lagi tiap tahun), BB bulan & TTTT tahun penetapan. */
+  /** Nomor SK: 01.NNN.YTM-RQ/BB/TTTT — "01" tetap, NNN nomor urut (diisi manual), BB bulan & TTTT tahun penetapan. */
   urutSK(k) {
     const n = String(k.nomor || ''), a = n.match(/^01\.(\d+)\.YTM/);
     // nomor format lama (NN.123.YTM-RQ) tidak ikut dihitung; nomor format baru ditandai nomor_v 2 saat terbit
     return a && (k.nomor_v === 2 || a[1] !== '123') ? +a[1] : 0;
   },
-  nomorSK(tanggal) {
-    const d = tgl(tanggal) || hariIni(); const th = d.getFullYear();
-    const urut = Math.max(0, ...D.sk.filter(k => k.nomor && k.status !== 'draf' && String(k.nomor).endsWith('/' + th)).map(k => this.urutSK(k))) + 1;
-    return `01.${String(urut).padStart(3, '0')}.YTM-RQ/${String(d.getMonth() + 1).padStart(2, '0')}/${th}`;
+  /** Nomor urut diisi manual; kosong bila belum diisi. */
+  nomorSK(tanggal, urut) {
+    const d = tgl(tanggal) || hariIni(), n = String(urut || '').replace(/\D/g, '');
+    return +n ? `01.${n.padStart(3, '0')}.YTM-RQ/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}` : '';
+  },
+  /** nomor urut dari sebuah nomor SK, mis. 01.920.YTM-RQ/12/2026 -> 920 */
+  urutDari(nomor) { return (String(nomor || '').match(/^\d+\.(\d+)\./) || [])[1] || ''; },
+  /** SK bernomor urut terbesar pada tahun tertentu (patokan saat mengisi manual) */
+  skTerakhir(th) {
+    return D.sk.filter(k => k.nomor && k.status !== 'draf' && String(k.nomor).endsWith('/' + th)).sort((a, b) => this.urutSK(b) - this.urutSK(a) || String(b.tgl_tetap).localeCompare(a.tgl_tetap))[0];
   },
   nomorUsulan(tanggal) {
     const d = tgl(tanggal) || hariIni(); const th = d.getFullYear();

@@ -16,15 +16,16 @@ Hal.sk = (mode, id) => {
   if (mode === 'lihat') return skLihat(id);
   const list = D.sk.filter(k => !UISK.saring || k.status === UISK.saring).sort((a, b) => (b.status === 'draf') - (a.status === 'draf') || String(b.tgl_tetap).localeCompare(a.tgl_tetap));
   const pilih = list.find(k => k.id === UISK.pilih) || list[0];
+  const akhir = Hitung.skTerakhir(hariIni().getFullYear());
   const kelompok = [['Menunggu penetapan', list.filter(k => k.status === 'draf')], ...[...new Set(list.filter(k => k.status !== 'draf').map(k => String(k.tgl_tetap || '').slice(0, 4)))].map(th => [th ? 'Tahun ' + th : 'Tanpa tanggal', list.filter(k => k.status !== 'draf' && String(k.tgl_tetap || '').slice(0, 4) === th)])].filter(x => x[1].length);
   const baris = k => { const st = STATUS_SK[k.status], [h, b] = k.tgl_tetap ? fmtTgl(k.tgl_tetap, 1).split(' ') : ['–', ''];
-    return `<article class="skl-b st-${k.status}${k === pilih ? ' pilih' : ''}${k.id === UISK.pilih ? ' buka' : ''}" data-id="${k.id}"><button class="skl-t" data-act="skPilih" data-id="${k.id}" aria-expanded="${k.id === UISK.pilih}"><time class="skl-i"><b>${h}</b>${b}</time><span class="grow"><b>${esc(k.nama || '(tanpa nama)')}</b><small>${esc(k.nomor || 'Nomor otomatis saat terbit')}</small><span class="skl-m">${UI.pil(st[0], st[1])}<small>${skOrang(k).n} panitia</small></span></span>${ikon('kanan', 'kecil')}</button><div class="skl-hp">${skRinci(k)}</div></article>`; };
+    return `<article class="skl-b st-${k.status}${k === pilih ? ' pilih' : ''}${k.id === UISK.pilih ? ' buka' : ''}" data-id="${k.id}"><button class="skl-t" data-act="skPilih" data-id="${k.id}" aria-expanded="${k.id === UISK.pilih}"><time class="skl-i"><b>${h}</b>${b}</time><span class="grow"><b>${esc(k.nama || '(tanpa nama)')}</b><small>${esc(k.nomor || 'Nomor belum diisi')}</small><span class="skl-m">${UI.pil(st[0], st[1])}<small>${skOrang(k).n} panitia</small></span></span>${ikon('kanan', 'kecil')}</button><div class="skl-hp">${skRinci(k)}</div></article>`; };
   const html = `${UI.hero('SK Kepanitiaan', 'Penyusunan, penetapan, dan arsip SK', { ayat: 'sk',
       tabs: `<div class="tabs gulir">${[['', 'Semua'], ['draf', 'Draf'], ['terbit', 'Terbit'], ['arsip', 'Arsip SK lama'], ['batal', 'Dibatalkan']].map(([k, t]) => `<button data-act="skSaring" data-k="${k}" aria-selected="${UISK.saring === k}">${t}<small>${k ? D.sk.filter(x => x.status === k).length : D.sk.length}</small></button>`).join('')}</div>`,
       aksi: `<button class="btn emas" data-act="skBaru">${ikon('plus', 'kecil')} Buat SK baru</button>` })}
-  ${list.length ? `<div class="skd-dua"><section class="kartu skl"><header class="skl-h"><h2>Buku register SK</h2><p>Nomor berikutnya <b>${esc(Hitung.nomorSK(iso(hariIni())))}</b></p></header>
+  ${list.length ? `<div class="skd-dua"><section class="kartu skl"><header class="skl-h"><h2>Buku register SK</h2>${akhir ? `<p>Nomor terakhir <b>${esc(akhir.nomor)}</b></p>` : ''}</header>
       ${kelompok.map(([judul, isi]) => `<h3 class="skl-g">${judul}<span>${isi.length}</span></h3>${isi.map(baris).join('')}`).join('')}</section>
-    <section class="kartu skr" id="skRinci">${skRinci(pilih, 1)}</section></div>` : `<section class="kartu">${UI.kosong(UISK.saring ? 'Tidak ada SK pada kelompok ini' : 'Belum ada SK kepanitiaan', UISK.saring ? '' : `<button class="btn" data-act="skBaru">${ikon('plus', 'kecil')} Buat SK pertama</button>`, { ikon: 'sk', ket: UISK.saring ? '' : 'Naskah, lampiran, dan nomor SK disusun otomatis sesuai format dayah.', langkah: UISK.saring ? null : [['Identitas', 'Nama kepanitiaan dan tanggalnya.'], ['Susunan', 'Pilih panitia dari Data SDM.'], ['Terbitkan', 'Nomor dikunci dan SK siap dicetak.']] })}</section>`}`;
+    <section class="kartu skr" id="skRinci">${skRinci(pilih, 1)}</section></div>` : `<section class="kartu">${UI.kosong(UISK.saring ? 'Tidak ada SK pada kelompok ini' : 'Belum ada SK kepanitiaan', UISK.saring ? '' : `<button class="btn" data-act="skBaru">${ikon('plus', 'kecil')} Buat SK pertama</button>`, { ikon: 'sk', ket: UISK.saring ? '' : 'Naskah dan lampiran disusun otomatis sesuai format dayah.', langkah: UISK.saring ? null : [['Identitas', 'Nama kepanitiaan, tanggal, dan nomornya.'], ['Susunan', 'Pilih panitia dari Data SDM.'], ['Terbitkan', 'Nomor dikunci dan SK siap dicetak.']] })}</section>`}`;
   return { judul: 'SK Kepanitiaan', html, setelah: () => skMini(pilih) };
 };
 /** jumlah orang dalam susunan: ustadz/ah, luar data, santri */
@@ -44,7 +45,7 @@ function skRinci(k, besar) {
   const st = STATUS_SK[k.status], cek = skValidasi(k).every(c => c.ok);
   const draf = k.status === 'draf', tahap = draf ? [['Disusun', 1], ['Diperiksa', cek], ['Ditetapkan', 0]] : [['Disusun', 1], ['Diperiksa', 1], [k.status === 'batal' ? 'Dibatalkan' : 'Ditetapkan', 1]];
   const kini = tahap.findIndex(x => !x[1]);
-  return `${besar ? `<header class="skr-h">${siluetRQ()}<div><small>${esc(k.nomor || 'Nomor otomatis saat terbit')}</small><h2>${esc(k.nama || '(tanpa nama)')}</h2></div>${UI.pil(st[0], st[1])}</header>` : ''}
+  return `${besar ? `<header class="skr-h">${siluetRQ()}<div><small>${esc(k.nomor || 'Nomor belum diisi')}</small><h2>${esc(k.nama || '(tanpa nama)')}</h2></div>${UI.pil(st[0], st[1])}</header>` : ''}
     <ol class="skr-t st-${k.status}">${tahap.map(([t, ok], i) => `<li class="${ok ? 'ok' : i === kini ? 'kini' : ''}"><i></i>${t}</li>`).join('')}</ol>
     ${k.status === 'batal' ? `<p class="skd-batal">Alasan batal: ${esc(k.alasan_batal || '')}</p>` : ''}
     ${skData(k)}
@@ -92,7 +93,7 @@ Aksi.skBatal = async el => {
 
 function skKop(k, aksi = '') {
   return `<section class="skv-kop st-${k.status}">${siluetRQ()}<a class="skv-kembali" href="#/sk">${ikon('kiri', 'kecil')} Daftar SK</a>
-    <div class="skv-judul"><div><small class="skv-no">${esc(k.nomor || 'Nomor otomatis saat terbit')}</small><h1>${esc(k.nama || 'SK Kepanitiaan baru')}</h1></div>
+    <div class="skv-judul"><div><small class="skv-no">${esc(k.nomor || 'Nomor belum diisi')}</small><h1>${esc(k.nama || 'SK Kepanitiaan baru')}</h1></div>
       <span class="skd-cap">${STATUS_SK[k.status][0]}</span></div>${aksi}</section>`;
 }
 function skLihat(id) {
@@ -109,6 +110,16 @@ Aksi.skPDF = el => { const k = D.sk.find(x => x.id === el.dataset.id); return Ce
 Aksi.skUnduh = el => { const k = D.sk.find(x => x.id === el.dataset.id); UI.unduh(`SK ${(k.nomor || 'draf').replace(/\//g, '-')} ${k.nama}.html`, Cetak.skHTML(k), 'text/html'); };
 
 /* ---------------- editor ---------------- */
+/** Isian nomor: hanya nomor urut yang diketik; kode dan bulan/tahun mengikuti tanggal penetapan. */
+function skIsiNomor(k) {
+  const [, blk] = Hitung.nomorSK(k.tgl_tetap, 1).split('.YTM');
+  return `<label class="fld isi-nomor"><span>Nomor SK <i class="wajib">*</i></span><span class="in-no"><b>01.</b><input data-urut inputmode="numeric" maxlength="5" autocomplete="off" placeholder="000" aria-label="Nomor urut SK" value="${esc(Hitung.urutDari(k.nomor))}"><b data-ekor>.YTM${blk}</b></span><small data-ket>${skKetNomor(k)}</small></label>`;
+}
+function skKetNomor(k) {
+  const th = (tgl(k.tgl_tetap) || hariIni()).getFullYear(), n = +Hitung.urutDari(k.nomor), akhir = Hitung.skTerakhir(th);
+  const sama = n && D.sk.find(x => x.id !== k.id && String(x.nomor || '').endsWith('/' + th) && +Hitung.urutDari(x.nomor) === n);
+  return sama ? `<em class="awas">Nomor urut ini sudah dipakai: ${esc(sama.nama)}</em>` : `Ketik nomor urutnya saja. ${akhir ? `Terakhir di ${th}: <b>${esc(akhir.nomor)}</b>` : `Belum ada SK bernomor di ${th}.`}`;
+}
 function skEditor(id) {
   const k = D.sk.find(x => x.id === id); if (!k) return { html: UI.kosong('SK tidak ditemukan.') };
   if (k.status === 'batal' || (Store.petugas && k.status === 'terbit')) return skLihat(id);
@@ -123,7 +134,7 @@ function skEditor(id) {
     </div></section>
     <section class="kartu"><h2>Penetapan</h2><div class="grid-form">
     ${UI.field({ k: 'tgl_tetap', t: 'Tanggal ditetapkan', tipe: 'tanggal' }, k.tgl_tetap)}
-    ${kunci ? `<label class="fld"><span>Nomor (terkunci)</span><input value="${esc(k.nomor)}" disabled></label>` : UI.field({ k: 'nomor', t: 'Nomor SK', bantu: `Kosongkan = otomatis (${Hitung.nomorSK(k.tgl_tetap)})` }, k.nomor)}
+    ${kunci ? `<label class="fld"><span>Nomor (terkunci)</span><input value="${esc(k.nomor)}" disabled></label>` : skIsiNomor(k)}
     ${UI.field({ k: 'tempat', t: 'Tempat penetapan', lebar: 'penuh' }, k.tempat)}
     ${UI.field({ k: 'memperhatikan', t: 'Memperhatikan (dasar rapat)', tipe: 'area', baris: 2, ph: "Berita Acara Rapat Dewan Guru Dayah Ruhul Qur'ani tanggal …" }, k.memperhatikan)}
     </div></section>
@@ -150,7 +161,7 @@ function skEditor(id) {
     isi = `<div class="skv-dua"><section class="kartu sk-terbit"><h2>${kunci ? 'Simpan perubahan' : Store.petugas ? 'Periksa kelengkapan draf' : 'Terbitkan SK'}</h2>
       <ul class="syarat-l">${cek.map(c => `<li class="${c.ok ? 'ok' : ''}"><b>${c.ok ? '✓' : '–'}</b><span>${c.t}</span></li>`).join('')}</ul>
       ${kunci ? `<p>SK sudah terbit dengan nomor <b>${esc(k.nomor)}</b> (terkunci). Perubahan susunan langsung berlaku ke riwayat & mandat, dan dicatat di log.</p>`
-        : `<p>Saat terbit: nomor dikunci${k.nomor ? '' : ` (<b>${Hitung.nomorSK(k.tgl_tetap)}</b>)`}, nama SDM masuk riwayat kepanitiaan, dan panitia acara di Kalender ikut diperbarui (dihitung ke mandat). SK terbit tidak bisa dihapus, hanya dibatalkan.</p>
+        : `<p>Saat terbit: nomor ${k.nomor ? `<b>${esc(k.nomor)}</b> ` : ''}dikunci, nama SDM masuk riwayat kepanitiaan, dan panitia acara di Kalender ikut diperbarui (dihitung ke mandat). SK terbit tidak bisa dihapus, hanya dibatalkan.</p>
         ${Store.petugas ? `<div class="banner info small"><span>Draf tersimpan. <b>Penerbitan SK dilakukan oleh Sekjen</b>; beri tahu Sekjen bahwa draf ini ${cek.every(c => c.ok) ? 'sudah lengkap dan siap diterbitkan' : 'masih perlu dilengkapi'}.</span></div>` : ''}
         <button class="btn emas" data-act="skTerbit" data-id="${k.id}" ${cek.every(c => c.ok) ? '' : 'disabled'}>Terbitkan SK</button>`}</section>
       <div class="pratinjau"><iframe id="skFrame" title="Pratinjau"></iframe></div></div>`;
@@ -160,7 +171,11 @@ function skEditor(id) {
     <div class="aksi-baris akhir">${L > 1 ? `<button class="btn sek" data-act="skLangkah" data-n="${L - 1}">‹ Sebelumnya</button>` : '<span></span>'}${L < 3 ? `<button class="btn" data-act="skLangkah" data-n="${L + 1}">Berikutnya ›</button>` : ''}</div>`,
     setelah: () => {
       const simpanTunda = () => { clearTimeout(UISK._t); UISK._t = setTimeout(() => Store.put('sk', k).catch(e => UI.toast(e.message, 'bahaya')), 500); };
-      const f = $('#skF'); if (f) f.addEventListener('input', e => { const el = e.target; if (!el.name) return; k[el.name] = el.value; simpanTunda(); });
+      const f = $('#skF'); if (f) f.addEventListener('input', e => { const el = e.target; if (el.dataset.urut !== undefined) { el.value = el.value.replace(/\D/g, ''); k.nomor = Hitung.nomorSK(k.tgl_tetap, el.value); }
+        else { if (!el.name) return; k[el.name] = el.value; }
+        const no = $('.isi-nomor', f);
+        if (no && (el.name === 'tgl_tetap' || !el.name)) { k.nomor = Hitung.nomorSK(k.tgl_tetap, $('[data-urut]', no).value); $('[data-ekor]', no).textContent = '.YTM' + Hitung.nomorSK(k.tgl_tetap, 1).split('.YTM')[1]; $('[data-ket]', no).innerHTML = skKetNomor(k); $('.skv-no').textContent = k.nomor || 'Nomor belum diisi'; }
+        simpanTunda(); });
       $$('.sus-l').forEach(d => d.addEventListener('toggle', () => UISK.buka[d.open ? 'add' : 'delete'](d.dataset.r)));
       const sus = $('#skSus'); if (sus) sus.addEventListener('input', e => { const el = e.target, f2 = el.dataset.f; if (!f2) return; const r = k.susunan[+el.closest('.sus').dataset.i];
         if (f2 === 'pengarah') r.pengarah = el.checked; else if (f2 === 'jabatan') { const lama = r.jabatan; r.jabatan = el.value; if (SK_JOBDESK[el.value] && (!r.jobdesk.length || (SK_JOBDESK[lama] || []).join() === r.jobdesk.join())) { r.jobdesk = SK_JOBDESK[el.value].slice(); const ta = el.closest('.sus').querySelector('[data-f=jobdesk]'); ta.value = r.jobdesk.join('\n'); } }
@@ -170,13 +185,13 @@ function skEditor(id) {
     } };
 }
 function skValidasi(k) {
-  const nomor = k.nomor || Hitung.nomorSK(k.tgl_tetap);
+  const nomor = k.nomor || '';
   const ganda = D.sk.some(x => x.id !== k.id && x.nomor && x.nomor === nomor);
   return [
     { t: 'Nama kepanitiaan terisi', ok: !!String(k.nama || '').trim() }, { t: 'Tanggal ditetapkan terisi', ok: !!k.tgl_tetap }, { t: 'Tanggal acara terisi', ok: !!k.tgl_acara },
     { t: 'Ada minimal satu jabatan berisi nama', ok: (k.susunan || []).some(r => (r.sdm || []).length + (r.luar || []).length + (r.santri || []).length > 0) },
     { t: 'Setiap jabatan punya nama jabatan', ok: (k.susunan || []).every(r => String(r.jabatan || '').trim()) },
-    { t: `Nomor ${esc(nomor)} belum dipakai SK lain`, ok: !ganda }
+    { t: nomor ? `Nomor ${esc(nomor)} belum dipakai SK lain` : 'Nomor SK diisi (di langkah Identitas)', ok: !!nomor && !ganda }
   ];
 }
 const skAktif = () => D.sk.find(x => x.id === location.hash.split('/')[3]);
@@ -190,7 +205,7 @@ Aksi.skHapusSDM = async el => { const k = skAktif(), r = k.susunan[+el.dataset.i
 Aksi.skTerbit = async el => {
   const k = D.sk.find(x => x.id === el.dataset.id);
   if (!skValidasi(k).every(c => c.ok)) return UI.toast('Lengkapi dulu syaratnya', 'peringatan');
-  const nomor = k.nomor || Hitung.nomorSK(k.tgl_tetap);
+  const nomor = k.nomor;
   if (!await UI.konfirmasi('Terbitkan SK', `SK <b>${esc(k.nama)}</b> akan terbit dengan nomor <b>${esc(nomor)}</b>. Nomor dikunci dan SK tidak bisa dihapus setelah terbit.`, 'Terbitkan')) return;
   let kg = D.kegiatan.find(g => g.id === k.kegiatan_id);
   if (!kg) kg = await Store.put('kegiatan', { nama: k.nama, tanggal: k.tgl_acara, tempat: '', ket: 'Dibuat dari SK ' + nomor });

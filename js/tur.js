@@ -23,7 +23,7 @@ const Tur = {
         isi: 'Isi roster MA/MTs, halaqah tahfidz, cabang LPP, pengasuhan, dan badan usaha. <b>Semua JP dihitung dari sini</b>, jadi jaga agar sesuai kenyataan.' },
       { rute: '#/sk', sel: '#isi [data-act=skBaru]', judul: 'SK Kepanitiaan',
         isi: ptg ? 'Susun <b>draf SK</b> dalam 3 langkah: identitas, susunan panitia, periksa. Penerbitan SK dilakukan oleh Sekjen.'
-          : 'Susun SK dalam 3 langkah lalu <b>Terbitkan</b>. Nomor terkunci otomatis dan panitia langsung masuk ke poin kepanitiaan.' },
+          : 'Susun SK dalam 3 langkah lalu <b>Terbitkan</b>. Nomor urutnya diketik sendiri, dan panitia langsung masuk ke poin kepanitiaan.' },
       { rute: '#/dashboard/peta', sel: '.peta-bag', judul: 'Peta Mandat',
         isi: 'Empat bagian: <b>JP mengajar</b> dengan predikat A–E, <b>poin kepanitiaan</b>, <b>masa kerja</b>, dan <b>bagan jabatan</b> dayah.' },
       { rute: '#/laporan', sel: '.lap-grid', judul: 'Laporan',

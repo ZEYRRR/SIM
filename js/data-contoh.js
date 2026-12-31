@@ -177,14 +177,14 @@ const DataContoh = {
           { jabatan: 'Sekretaris', sdm: [id(15)], santri: ['Nayla Rahmah'] }, { jabatan: 'Bendahara', sdm: [id(12)] }, { jabatan: 'Acara', sdm: [id(13), id(8)], santri: ['Fathan', 'Zahira'] },
           { jabatan: 'Keamanan', sdm: [id(9), id(19)] }, { jabatan: 'Perlengkapan', sdm: [id(20)], luar: ['Pengurus OSDARQ'] }, { jabatan: 'Dokumentasi', sdm: [id(11)] }
         ] },
-      { id: 'sk_2', status: 'terbit', nomor: '02.123.YTM-RQ/08/2026', nama: 'Peringatan Maulid Nabi Muhammad SAW 1448 H', ta: '2026/2027', tgl_tetap: '2026-08-25', tgl_acara: '2026-09-04', kegiatan_id: 'kg_2',
+      { id: 'sk_2', status: 'terbit', nomor: '01.124.YTM-RQ/08/2026', nama: 'Peringatan Maulid Nabi Muhammad SAW 1448 H', ta: '2026/2027', tgl_tetap: '2026-08-25', tgl_acara: '2026-09-04', kegiatan_id: 'kg_2',
         tempat: 'Aceh Barat', memperhatikan: 'Berita Acara Rapat Pengurus Dayah tanggal 20 Agustus 2026', ttd_jabatan: P.jabatan_pimpinan, ttd_nama: P.ttd_sk,
         susunan: [{ jabatan: 'Pembina', sdm: [id(4)], pengarah: true }, { jabatan: 'Ketua Panitia', sdm: [id(16)] }, { jabatan: 'Sekretaris', sdm: [id(25)] }, { jabatan: 'Bendahara', sdm: [id(12)] },
           { jabatan: 'Acara', sdm: [id(18), id(24)] }, { jabatan: 'Konsumsi', sdm: [id(21)] }, { jabatan: 'Humas & Publikasi', sdm: [id(11)] }] },
       { id: 'sk_3', status: 'draf', nomor: '', nama: 'Wisuda Tahfidz Angkatan IX', ta: Hitung.semester().ta, tgl_tetap: iso(hariIni()), tgl_acara: tglRel(24), kegiatan_id: 'kg_4',
         tempat: 'Aceh Barat', memperhatikan: '', ttd_jabatan: P.jabatan_pimpinan, ttd_nama: P.ttd_sk,
         susunan: [{ jabatan: 'Ketua Panitia', sdm: [id(3)] }, { jabatan: 'Sekretaris', sdm: [id(18)] }, { jabatan: 'Acara', sdm: [] }] },
-      { id: 'sk_4', status: 'batal', nomor: '03.123.YTM-RQ/09/2026', nama: 'Studi Banding ke Dayah Mitra', ta: '2026/2027', tgl_tetap: '2026-09-10', tgl_acara: '2026-09-28',
+      { id: 'sk_4', status: 'batal', nomor: '01.125.YTM-RQ/09/2026', nama: 'Studi Banding ke Dayah Mitra', ta: '2026/2027', tgl_tetap: '2026-09-10', tgl_acara: '2026-09-28',
         tempat: 'Aceh Barat', memperhatikan: '', ttd_jabatan: P.jabatan_pimpinan, ttd_nama: P.ttd_sk, alasan_batal: 'Kegiatan ditunda karena bertepatan dengan ujian', tgl_batal: '2026-09-20',
         susunan: [{ jabatan: 'Ketua Panitia', sdm: [id(5)] }, { jabatan: 'Sekretaris', sdm: [id(8)] }] }
     ].map(k => ({ ...k, contoh: true, susunan: k.susunan.map((s, i) => ({ id: k.id + '_' + i, luar: [], santri: [], pengarah: false, ...s, jobdesk: (jd[s.jabatan] || []).slice() })) }));

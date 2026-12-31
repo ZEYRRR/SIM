@@ -762,3 +762,6 @@ html .sem-pilih select:not([multiple]){min-width:178px;min-height:40px;border-co
 .skl-b:not(.buka) .skl-t .grow>b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 [data-tema=gelap] .cetak-ov{background:#1E4A4C}
 @media (max-width:599px){.cetak-bar{flex-wrap:nowrap}.cetak-bar>b{display:none}.cetak-bar .btn{white-space:nowrap}}
+/* isian nomor urut SK */
+.in-no{display:flex;align-items:center;gap:6px}.in-no b{font-size:15px;font-weight:600;color:var(--ink);white-space:nowrap}.fld .in-no input{flex:0 1 92px;width:92px;min-width:64px;text-align:center;font-weight:700;letter-spacing:.06em}
+.isi-nomor .awas{font-style:normal;color:var(--bad);font-weight:600}.isi-nomor small b{color:var(--biru);white-space:nowrap}
