@@ -1,15 +1,15 @@
 /* Laporan · Pengaturan */
 Hal.laporan = () => {
   const aktif = D.sdm.slice().sort((a, b) => a.nama.localeCompare(b.nama));
-  const html = `${UI.hero('Laporan', 'Dokumen berkop resmi untuk Pimpinan', { ayat: 'dashboard' })}
+  const html = `${UI.hero('Laporan', 'Dokumen resmi berkop', { ayat: 'dashboard' })}
   ${UI.pilihSem()}
   <div class="lap-grid">
-    <section class="kartu lap"><h2>Rekap JP & kepanitiaan seluruh SDM</h2><p class="small muted">Urut dari JP/bulan tertinggi: madrasah, tahfidz, LPP, predikat, poin panitia, masa kerja · <b>${Hitung.semKey(Hitung.semLihat).nama}</b> (ganti di pilihan semester di atas).</p><button class="btn" data-act="unduhRekap">${ikon('cetak', 'kecil')} Buka rekap</button></section>
-    <section class="kartu lap"><h2>Rekap kinerja lintas semester / tahun</h2><p class="small muted">Mengukur kinerja 2 tahun atau lebih: JP rata-rata, predikat, dan poin kepanitiaan setiap SDM per periode, beserta trennya.</p>
+    <section class="kartu lap"><h2>Rekap JP & kepanitiaan</h2><p class="small muted">Seluruh SDM, <b>${Hitung.semKey(Hitung.semLihat).nama}</b>.</p><button class="btn" data-act="unduhRekap">${ikon('cetak', 'kecil')} Buka rekap</button></section>
+    <section class="kartu lap"><h2>Rekap kinerja</h2><p class="small muted">JP, predikat, dan poin panitia dari waktu ke waktu.</p>
       <div class="aksi-baris"><select id="lapRentang" aria-label="Rentang">${[1, 2, 3, 4, 5].map(n => `<option value="${n}" ${n === 2 ? 'selected' : ''}>${n} tahun terakhir</option>`).join('')}</select>
         <select id="lapMode" aria-label="Tampilan"><option value="sem">Per semester</option><option value="ta">Per tahun ajaran</option></select></div>
-      <button class="btn" data-act="unduhKinerja">${ikon('cetak', 'kecil')} Buka rekap kinerja</button></section>
-    <section class="kartu lap"><h2>Profil / riwayat lengkap per SDM</h2><p class="small muted">Untuk lampiran usulan naik pangkat atau amanah.</p>
+      <button class="btn" data-act="unduhKinerja">${ikon('cetak', 'kecil')} Buka rekap</button></section>
+    <section class="kartu lap"><h2>Profil SDM</h2><p class="small muted">Untuk lampiran usulan.</p>
       <select id="lapSDM">${aktif.map(s => `<option value="${s.id}">${esc(s.nama)}${s.aktif === false ? ' (keluar)' : ''}</option>`).join('')}</select>
       <div class="aksi-baris"><button class="btn sek" data-act="lapProfil">Profil ringkas</button><button class="btn" data-act="lapRiwayat">Riwayat lengkap</button></div></section>
   </div>
@@ -42,17 +42,17 @@ Hal.pengaturan = () => {
     <p class="small">Masuk sebagai <b>${esc(Store.namaSaya)}</b>${Store.namaAkun && Store.user?.email ? ` (${esc(Store.user.email)})` : ''}. Petugas dapat <b>menambah, mengubah, dan menghapus</b> data SDM, pemetaan tugas, kegiatan, prestasi, lomba, dan draf SK, serta impor Excel.</p>
     <p class="small muted">Yang tetap dilakukan Sekjen: menerbitkan/membatalkan SK, aturan JP & predikat, usulan amanah, arsip semester, identitas lembaga, pulihkan cadangan, dan pengelolaan akun. Setiap perubahan Anda tercatat atas nama Anda.</p></section>` : ''}
   <section class="kartu uji-k ${uji ? 'nyala' : ''}" data-sekjen><div class="kartu-h"><h2>Mode uji coba</h2><span class="pil ${uji ? 'peringatan' : 'ok'}">${uji ? 'Aktif' : 'Mati · mode resmi'}</span></div>
-    ${uji ? `<p class="small">Selama uji coba bersama Sekjen, data <b>boleh dihapus permanen</b>: SDM (tombol <b>Hapus SDM</b> di profil), SK yang sudah terbit, kegiatan, dan seluruh isi basis data. Saat ini tersimpan <b>${jml}</b> catatan.</p>
-    <div class="aksi-baris"><button class="btn sek bahaya" data-act="ujiKosongkan">${ikon('tutup', 'kecil')} Kosongkan semua data</button><button class="btn sek" data-act="ujiIsiContoh">Isi data contoh untuk latihan</button><button class="btn" data-act="ujiAlih">Selesai uji coba · matikan</button></div>
-    <p class="small muted">Kosongkan tidak menghapus pengaturan, unit, bagan jabatan, dan akun masuk.</p>`
-    : `<p class="small">Data berjalan dalam mode resmi: SDM yang keluar ditandai keluar/mutasi (riwayat tersimpan) dan SK terbit hanya bisa dibatalkan.</p><div class="aksi-baris"><button class="btn sek" data-act="ujiAlih">Nyalakan lagi mode uji coba</button></div>`}</section>
+    ${uji ? `<p class="small">Semua data, termasuk SK terbit, <b>boleh dihapus permanen</b>. Tersimpan <b>${jml}</b> catatan.</p>
+    <div class="aksi-baris"><button class="btn sek bahaya" data-act="ujiKosongkan">${ikon('tutup', 'kecil')} Kosongkan semua data</button><button class="btn sek" data-act="ujiIsiContoh">Isi data contoh</button><button class="btn" data-act="ujiAlih">Matikan uji coba</button></div>
+    <p class="small muted">Pengaturan, unit, bagan jabatan, dan akun tidak ikut terhapus.</p>`
+    : `<p class="small">Riwayat SDM tetap tersimpan dan SK terbit hanya bisa dibatalkan.</p><div class="aksi-baris"><button class="btn sek" data-act="ujiAlih">Nyalakan lagi mode uji coba</button></div>`}</section>
   <div class="grid2">
   <section class="kartu"><div class="kartu-h"><h2>Identitas & kop</h2><button class="btn kecil" data-act="ubahIdentitasLembaga">Ubah</button></div>
     <dl class="dl"><dt>Lembaga</dt><dd>${esc(P.nama)}</dd><dt>Yayasan</dt><dd>${esc(P.yayasan)}</dd><dt>Pimpinan</dt><dd>${esc(P.pimpinan)}<small class="blok muted">${esc(P.jabatan_pimpinan)} · TTD SK: ${esc(P.ttd_sk)}</small></dd>
       <dt>Sekjen</dt><dd>${P.sekjen ? esc(P.sekjen) : '<span class="pil peringatan">belum diisi</span> <button class="lnk" data-act="ubahIdentitasLembaga">Isi sekarang</button>'}</dd><dt>NPSN</dt><dd>MA ${esc(P.npsn_ma)} · MTs ${esc(P.npsn_mts)}</dd><dt>Alamat</dt><dd>${esc(P.alamat || '–')}</dd>
       <dt>Kontak</dt><dd>${esc(P.telepon || '–')} · ${esc(P.email || '–')}</dd><dt>Izin operasional</dt><dd>${esc(P.izin || '–')}</dd></dl></section>
   <section class="kartu"><h2>Aturan JP & amanah</h2>
-    <p class="small">1 JP = ${A.jp.menit} menit · sekali masuk: madrasah ${A.jp.madrasah}, tahfidz ${A.jp.tahfiz}, LPP ${A.jp.lpp} JP · predikat (JP/bulan) A ≥ ${A.batas_jp.a}, B ≥ ${A.batas_jp.b}, C ≥ ${A.batas_jp.c}, D ≥ ${A.batas_jp.d} · poin panitia ${A.poin.ketua}/${A.poin.koord}/${A.poin.anggota} · syarat khidmat ${A.syarat.khidmat} th, ${A.syarat.pendidikan}, predikat min. ${A.syarat.tingkat}.</p>
+    <dl class="dl"><dt>1 JP</dt><dd>${A.jp.menit} menit</dd><dt>Sekali masuk</dt><dd>Madrasah ${A.jp.madrasah}, tahfidz ${A.jp.tahfiz}, LPP ${A.jp.lpp} JP</dd><dt>JP per bulan</dt><dd>A ≥ ${A.batas_jp.a}, B ≥ ${A.batas_jp.b}, C ≥ ${A.batas_jp.c}, D ≥ ${A.batas_jp.d}</dd><dt>Poin panitia</dt><dd>Pimpinan ${A.poin.ketua}, koordinator ${A.poin.koord}, anggota ${A.poin.anggota}</dd><dt>Syarat amanah</dt><dd>${A.syarat.khidmat} tahun, ${A.syarat.pendidikan}, predikat ${A.syarat.tingkat}</dd></dl>
     <div class="aksi-baris"><button class="btn sek" data-act="aturMandat">JP, batas & poin</button><button class="btn sek" data-act="aturSyarat">Syarat kesiapan</button></div>
     <h3 class="sub">Status sistem</h3>
     <p class="small">${Store.mode === 'cloud' ? `Tersambung ke Supabase sebagai <b>${esc(Store.user?.email || '')}</b>.` : 'Mode pengembangan lokal.'}</p>
@@ -60,18 +60,18 @@ Hal.pengaturan = () => {
   </div>
   <div class="grid2">
   <section class="kartu"><h2>Cadangan data</h2>
-    <p class="small">Terakhir dicadangkan: <b>${P.cadangan_terakhir ? fmtTgl(P.cadangan_terakhir) : 'belum pernah'}</b>. Disarankan sebulan sekali; simpan berkasnya di Google Drive.</p>
+    <p class="small">Terakhir dicadangkan: <b>${P.cadangan_terakhir ? fmtTgl(P.cadangan_terakhir) : 'belum pernah'}</b>. Sebaiknya sebulan sekali.</p>
     <div class="aksi-baris"><button class="btn" data-act="cadangkan" data-f="json">${ikon('unduh', 'kecil')} Cadangkan (JSON)</button><button class="btn sek" data-act="cadangkan" data-f="xlsx">${ikon('unduh', 'kecil')} Cadangkan (Excel)</button>
       <label class="btn sek" data-sekjen>Pulihkan…<input type="file" accept=".json,.xlsx" data-ubah="pulihkan" hidden></label></div></section>
-  <section class="kartu"><h2>Impor data asli (Excel)</h2><p class="small">Unduh template, isi di Excel/Google Sheets (kolom bertanda * wajib), lalu impor.</p>
+  <section class="kartu"><h2>Impor Excel</h2><p class="small">Unduh template, isi (kolom * wajib), lalu impor.</p>
     <div class="tpl">${Object.entries(TEMPLATE).map(([k, t]) => `<div><b>${t.nama}</b><span><button class="lnk" data-act="unduhTemplate" data-jenis="${k}">Template</button> · <button class="lnk" data-act="imporExcel" data-jenis="${k}">Impor</button></span></div>`).join('')}</div></section>
   </div>
   <section class="kartu"><div class="kartu-h"><h2>Tampilan</h2>${Pasang.terpasang ? '<span class="pil ok">Terpasang sebagai aplikasi</span>' : `<button class="btn kecil emas" data-act="pasangApp">${ikon('unduh', 'kecil')} Pasang aplikasi</button>`}</div>
-    <div class="aksi-baris" style="margin:0 0 10px"><button class="btn sek kecil" data-act="mulaiTur">${ikon('bintang', 'kecil')} Tur aplikasi</button>${UI.tombolTenang()}<span class="small muted">Tur: pengenalan singkat (±1 menit). Kurangi animasi: tampilan lebih tenang untuk kerja harian.</span></div>
-    <p class="small muted">Pilih mode tampilan untuk perangkat ini. <b>Otomatis</b> mengikuti pengaturan terang/gelap HP atau tablet.</p>
+    <div class="aksi-baris" style="margin:0 0 10px"><button class="btn sek kecil" data-act="mulaiTur">${ikon('bintang', 'kecil')} Tur aplikasi</button>${UI.tombolTenang()}</div>
+    <p class="small muted"><b>Otomatis</b> mengikuti pengaturan perangkat.</p>
     <div class="tema-pilih">${[['', 'Otomatis', 'lainnya'], ['terang', 'Terang', 'matahari'], ['gelap', 'Gelap', 'bulan']].map(([v, t, i]) => `<button class="tp-b" data-act="gantiTema" data-tema="${v}" data-tema-pilih aria-pressed="${Tema.pilihan() === v}"><span class="tp-pra tp-${v || 'auto'}"><i></i><i></i><i></i></span><span>${ikon(i, 'kecil')} ${t}</span></button>`).join('')}</div></section>
   <section class="kartu" id="kartuAkses" data-sekjen><div class="kartu-h"><h2>Akun & akses web</h2>${Store.mode === 'cloud' ? `<button class="btn kecil emas" data-act="tambahAkses">${ikon('plus', 'kecil')} Tambah akun</button>` : ''}</div>
-    <p class="small muted">Hanya akun di daftar ini yang dapat membuka data SIM-SDM. Setiap akun masuk dengan <b>email + kata sandi</b>. <b>Sekjen</b> = akses penuh · <b>Petugas input</b> = staf Sekjen untuk mengisi data (tidak dapat menerbitkan SK, mengubah aturan, atau mengelola akun).</p>
+    <p class="small muted"><b>Sekjen</b>: akses penuh. <b>Petugas input</b>: mengisi data, tanpa menerbitkan SK, mengubah aturan, atau mengelola akun.</p>
     <div id="daftarAkses">${Store.mode === 'cloud' ? '<p class="small muted">Memuat daftar akun…</p>' : '<p class="small">Mode contoh tidak memakai akun. Sambungkan Supabase lebih dulu.</p>'}</div></section>
   <section class="kartu"><div class="kartu-h"><h2>Catatan aktivitas</h2><small class="muted">${D.log.length} catatan${Store.mode === 'cloud' ? ` · ${Store.HARI_LOG} hari terakhir` : ''}</small></div>
     <div class="tabel-wrap"><table class="tabel"><thead><tr><th>Waktu</th><th>Oleh</th><th>Aktivitas</th><th>Keterangan</th></tr></thead><tbody>

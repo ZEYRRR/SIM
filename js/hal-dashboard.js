@@ -74,15 +74,15 @@ function ringkasan() {
   const turun = tren.filter(x => x.t.arah === 'turun').sort((a, b) => a.t.persen - b.t.persen).slice(0, 5);
   const usulan = D.usulan.filter(u => ['diusulkan', 'disetujui', 'ditunda'].includes(u.status));
   const agenda = D.kegiatan.filter(k => tgl(k.selesai || k.tanggal) >= hariIni()).sort((a, b) => a.tanggal.localeCompare(b.tanggal)).slice(0, 3);
-  const perhatian = [...draf.map(k => ({ jenis: 'sk', t: `${k.nama || 'Draf SK'}: SK masih draf, menunggu ${skValidasi(k).every(c => c.ok) ? 'penetapan' : 'dilengkapi'}`, go: '#/sk/edit/' + k.id })), ...pengingatSurat(), ...Hitung.pengingat().filter(p => p.jenis !== 'kegiatan')];
+  const perhatian = [...draf.map(k => ({ jenis: 'sk', t: `${k.nama || 'Draf SK'}: SK ${skValidasi(k).every(c => c.ok) ? 'siap ditetapkan' : 'belum lengkap'}`, go: '#/sk/edit/' + k.id })), ...pengingatSurat(), ...Hitung.pengingat().filter(p => p.jenis !== 'kegiatan')];
   const barisTren = ({ s, t }) => `<a class="tren-b" href="#/profil/${s.id}">${UI.foto(s, 32)}<span class="tb-n">${esc(s.nama)}<small>${M[s.id].tingkat} · ${bulat(M[s.id].total)} JP/bulan</small></span>${UI.spark(Hitung.seriSemester(s.id, 6).map(x => x.v ? x.v.total : null), { warna: t.arah === 'naik' ? 'var(--ok)' : 'var(--bad)' })}<b class="${t.arah}">${t.persen > 0 ? '+' : ''}${t.persen}%</b></a>`;
   const golHit = Object.keys(GOLONGAN).map(g => [g, aktif.filter(s => s.golongan === g)]);
   const html = `${sapaan()}
   <div class="statgrid">
-    <a class="stat" href="#/sdm">${ikonGerbang('sdm')}<span>SDM aktif</span><b>${aktif.length}</b><small>${D.sdm.length - aktif.length} keluar atau mutasi</small></a>
-    <a class="stat" href="#/dashboard/kesiapan">${ikonGerbang('lpp')}<span>Siap menerima amanah</span><b>${siap.length}</b><small>skor kesiapan 5/5</small></a>
-    <a class="stat" href="#/dashboard/peta">${ikonGerbang('pemetaan')}<span>Beban tugas tinggi</span><b>${pari2.length}</b><small>Predikat A, ${Hitung.A.batas_jp.a} JP ke atas</small></a>
-    <a class="stat ${draf.length ? "sorot" : ""}" href="#/sk">${ikonGerbang('sk')}<span>SK menunggu penetapan</span><b>${draf.length}</b><small>${esc(draf[0]?.nama || 'Tidak ada draf SK')}</small></a>
+    <a class="stat" href="#/sdm">${ikonGerbang('sdm')}<span>SDM aktif</span><b>${aktif.length}</b><small>${D.sdm.length - aktif.length} sudah keluar</small></a>
+    <a class="stat" href="#/dashboard/kesiapan">${ikonGerbang('lpp')}<span>Siap diamanahkan</span><b>${siap.length}</b><small>Skor 5 dari 5</small></a>
+    <a class="stat" href="#/dashboard/peta">${ikonGerbang('pemetaan')}<span>Beban tugas tinggi</span><b>${pari2.length}</b><small>Predikat A, ${Hitung.A.batas_jp.a} JP+</small></a>
+    <a class="stat ${draf.length ? "sorot" : ""}" href="#/sk">${ikonGerbang('sk')}<span>SK draf</span><b>${draf.length}</b><small>${esc(draf[0]?.nama || 'Tidak ada draf SK')}</small></a>
   </div>
   ${persiapan()}
   <div class="grid2 dash-agenda">
@@ -97,10 +97,10 @@ function ringkasan() {
       ${top.map(s => `<a class="pm-b mini" href="#/profil/${s.id}"><span class="pm-n">${esc(s.nama)}</span>${UI.batang(M[s.id], maks)}<span class="pm-v">${bulat(M[s.id].total)}</span></a>`).join('')}${top.length ? UI.legenda() : ''}</section>
     <section class="kartu anim"><div class="kartu-h"><h2>Kandidat amanah</h2><a class="lnk" href="#/dashboard/kesiapan">Semua ›</a></div>
       ${kandidat.length ? kandidat.map(s => { const k = kes[s.id]; return `<div class="kand">${UI.foto(s, 42)}<div class="kand-i"><a href="#/profil/${s.id}" class="nmlink">${esc(s.nama)}</a>
-        <small>${UI.pil(s.status)} ${UI.pil(k.label, k.kelas)}</small><small class="muted">${esc(k.saran[0] || '')}</small></div><button class="btn kecil" data-act="usulkan" data-id="${s.id}">Usulkan</button></div>`; }).join('') : UI.kosong('Belum ada kandidat', '', { ikon: 'lpp', ket: 'SDM dengan skor kesiapan 4 ke atas akan tampil di sini.' })}</section>
+        <small>${UI.pil(s.status)} ${UI.pil(k.label, k.kelas)}</small><small class="muted">${esc(saranRingkas(k.saran[0]))}</small></div><button class="btn kecil" data-act="usulkan" data-id="${s.id}">Usulkan</button></div>`; }).join('') : UI.kosong('Belum ada kandidat', '', { ikon: 'lpp', ket: 'SDM dengan skor kesiapan 4 ke atas akan tampil di sini.' })}</section>
   </div>
   <div class="grid2">
-    <section class="kartu anim"><div class="kartu-h"><h2>Perkembangan JP</h2><small class="muted">dibanding rata-rata 2 semester sebelumnya</small></div>
+    <section class="kartu anim"><div class="kartu-h"><h2>Perkembangan JP</h2><small class="muted">dari 2 semester lalu</small></div>
       ${naik.length || turun.length ? `<h3 class="sub ok">Meningkat</h3>${naik.length ? naik.map(barisTren).join('') : '<p class="muted small">Tidak ada.</p>'}
       <h3 class="sub bahaya">Menurun</h3>${turun.length ? turun.map(barisTren).join('') : '<p class="muted small">Tidak ada.</p>'}` : UI.kosong('Belum ada perubahan JP', '', { ikon: 'dashboard', ket: 'Perbandingan muncul setelah pemetaan terisi lebih dari satu semester.' })}</section>
     <section class="kartu anim"><div class="kartu-h"><h2>Usulan amanah berjalan</h2><a class="lnk" href="#/laporan">Daftar surat ›</a></div>
@@ -160,7 +160,7 @@ function petaJP() {
         ${UI.batang(m, maks)}
         <span class="pm-sp">${UI.spark(Hitung.seriSemester(s.id, 6).map(x => x.v ? x.v.total : null))}<small class="${tr.arah}">${tr.arah === 'baru' ? 'baru' : (tr.persen > 0 ? '+' : '') + tr.persen + '%'}</small></span>
         <span class="pm-v"><b>${bulat(nilai(s))}</b><small>JP/bln</small></span>${UI.tingkat(m.tingkat)}</div>`; }).join('') || UI.kosong('Tidak ada SDM pada saringan ini.')}</div></section>`}
-  ${(!UIPeta.tingkat || UIPeta.tingkat === 'jkt') && tanpa.length ? `<section class="kartu"><div class="kartu-h"><h2>Tidak mengajar (tanpa JP)</h2><small class="muted">${tanpa.length} SDM · tidak dibandingkan dengan guru</small></div>
+  ${(!UIPeta.tingkat || UIPeta.tingkat === 'jkt') && tanpa.length ? `<section class="kartu"><div class="kartu-h"><h2>Tidak mengajar</h2><small class="muted">${tanpa.length} SDM</small></div>
     <div class="pm-list">${tanpa.sort((a, b) => a.nama.localeCompare(b.nama)).map(s => `<div class="pm-b" data-act="rincianMandat" data-id="${s.id}" role="button" tabindex="0">${UI.foto(s, 34)}<span class="pm-n"><b>${esc(s.nama)}</b><small>${esc(s.tugas_utama || GOLONGAN[s.golongan]?.nama || '')}</small></span>
       <div class="pm-jkt">${M[s.id].amanah.length ? 'Amanah: ' + M[s.id].amanah.map(esc).join(' · ') : 'Belum ada jadwal mengajar'}</div>${UI.pil('Tanpa JP', 'info')}</div>`).join('')}</div></section>` : ''}`;
   return { html };
@@ -430,16 +430,16 @@ function kesiapanAmanah() {
   const n = {}; lab.forEach(l => n[l] = list.filter(s => K[s.id].label === l).length);
   if (UIKes.label) list = list.filter(s => K[s.id].label === UIKes.label);
   list.sort((a, b) => K[b.id].skor - K[a.id].skor || M[b.id].total - M[a.id].total);
-  const html = `${UI.hero('Kesiapan Amanah', 'Kelayakan naik status dan memegang jabatan', { ayat: 'kesiapan',
+  const html = `${UI.hero('Kesiapan Amanah', 'Kelayakan menerima amanah', { ayat: 'kesiapan',
       aksi: `<button class="btn sek" data-act="aturSyarat">Atur syarat</button>` })}
   <div class="tkgrid">${lab.map((l, i) => `<button class="tkk ks${i} ${UIKes.label === l ? 'on' : ''}" data-act="kesLabel" data-t="${l}"><span>${l}</span><b>${n[l]}</b><small>${['skor 5/5', 'skor 4', 'skor 3', 'skor ≤ 2'][i]}</small></button>`).join('')}</div>
   <div class="saring"><select data-ubah="kesGol"><option value="">Semua golongan</option>${Object.entries(GOLONGAN).map(([k, g]) => `<option value="${k}" ${UIKes.gol === k ? 'selected' : ''}>${g.nama}</option>`).join('')}</select>
-    <span class="small muted">Syarat: khidmat ≥ ${A.syarat.khidmat} th · min. ${A.syarat.pendidikan} · predikat mandat ≥ ${A.syarat.tingkat} · pernah amanah · prestasi.</span></div>
+    <span class="small muted">Syarat: khidmat ≥ ${A.syarat.khidmat} th · min. ${A.syarat.pendidikan} · predikat ≥ ${A.syarat.tingkat} · pernah amanah · prestasi.</span></div>
   <div class="kes-list">${list.map(s => { const k = K[s.id];
     return `<article class="kes anim">${UI.cincin(k.skor, 58)}<div class="kes-i"><div class="kes-t"><a class="nmlink" href="#/profil/${s.id}">${esc(s.nama)}</a> ${UI.pil(k.label, k.kelas)}</div>
       <small class="muted">${esc(s.tugas_utama || '')} · ${s.status} · ${M[s.id].tanpaJP ? 'Tanpa JP' : 'JP ' + M[s.id].tingkat}</small>
       <div class="syarat">${k.syarat.map(x => `<span class="sy ${x.ok ? 'ok' : ''}" title="${esc(x.ket)}">${x.ok ? '✓' : '–'} ${esc(x.t)}</span>`).join('')}</div>
-      ${k.saran.length ? `<ul class="saran">${k.saran.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</div>
+      ${k.saran.length ? `<ul class="saran">${k.saran.map(x => `<li>${esc(saranRingkas(x))}</li>`).join('')}</ul>` : ''}</div>
       <button class="btn kecil" data-act="usulkan" data-id="${s.id}">Usulkan</button></article>`; }).join('') || UI.kosong('Tidak ada SDM pada saringan ini.')}</div>`;
   return { html };
 }

@@ -376,7 +376,7 @@ const Hitung = {
       if (d >= 0 && d <= 7) out.push({ jenis: 'kegiatan', t: `${k.nama}: ${d === 0 ? 'hari ini' : d === 1 ? 'besok (H-1)' : 'H-' + d}`, go: '#/kalender' }); });
     D.tugas.forEach(t => { if (this.statusTugas(t).k === 'segera') { const s = this.sdm(t.sdm); if (s && s.aktif !== false) out.push({ jenis: 'tugas', t: `Tugas "${t.nama}" ${s.nama} berakhir ${fmtTgl(t.selesai, 1)}`, go: '#/profil/' + s.id }); } });
     const c = D.meta.pengaturan.cadangan_terakhir;
-    if (!c || (now - tgl(c)) / 864e5 > 30) out.push({ jenis: 'cadangan', t: 'Sudah lebih dari sebulan belum mencadangkan data', go: '#/pengaturan' });
+    if (!c || (now - tgl(c)) / 864e5 > 30) out.push({ jenis: 'cadangan', t: 'Data belum dicadangkan bulan ini', go: '#/pengaturan' });
     return out;
   }
 };

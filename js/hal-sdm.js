@@ -8,7 +8,7 @@ Hal.sdm = () => {
     .filter(s => (!UISdm.gol || s.golongan === UISdm.gol) && (!UISdm.status || s.status === UISdm.status))
     .filter(s => !UISdm.q || `${s.nama} ${s.idrq} ${s.tugas_utama}`.toLowerCase().includes(UISdm.q.toLowerCase()))
     .sort((a, b) => a.nama.localeCompare(b.nama));
-  const html = `${UI.hero('Data SDM', `${Hitung.aktif().length} SDM aktif, ${D.sdm.filter(s => s.aktif === false).length} keluar atau mutasi`, { ayat: 'sdm',
+  const html = `${UI.hero('Data SDM', `${Hitung.aktif().length} SDM aktif, ${D.sdm.filter(s => s.aktif === false).length} sudah keluar`, { ayat: 'sdm',
       aksi: `<button class="btn emas" data-act="tambahSDM">${ikon('plus', 'kecil')} Tambah SDM</button><button class="btn sek" data-act="imporExcel" data-jenis="sdm">Impor Excel</button><button class="btn sek" data-act="eksporSDM">${ikon('unduh', 'kecil')} Ekspor</button>` })}
   <div class="saring">
     <label class="cari">${ikon('cari', 'kecil')}<input type="search" id="cariSDM" placeholder="Cari nama, ID RQ, tugas…" value="${esc(UISdm.q)}"></label>
@@ -93,10 +93,10 @@ Hal.profil = (id) => {
       <div class="chips">${Hitung.tugasAktif(s.id).map(t => `<span class="chip">${esc(t.nama)}</span>`).join('')}${D.unit.filter(u => u.kepala === s.id).map(u => `<span class="chip emas">Kepala ${esc(u.nama)}</span>`).join('')}</div></div>
     <div class="ph-skor">${UI.cincin(k.skor, 74)}<small>${k.label}</small></div></div>
     <div class="ph-aksi">
-      <button class="btn kecil emas" data-act="ubahStatusTugas" data-id="${s.id}">Ubah status & tugas</button>
+      <button class="btn kecil emas" data-act="ubahStatusTugas" data-id="${s.id}">Ubah status</button>
       <button class="btn kecil sek" data-act="cetakProfil" data-id="${s.id}">${ikon('cetak', 'kecil')} Cetak profil</button>
       ${s.aktif !== false ? `<button class="btn kecil sek" data-act="usulkan" data-id="${s.id}">Usulkan amanah</button>
-      <button class="btn kecil sek" data-act="tandaiKeluar" data-id="${s.id}">Tandai keluar/mutasi</button>` : `<button class="btn kecil" data-act="aktifkanKembali" data-id="${s.id}">Aktifkan kembali</button>`}
+      <button class="btn kecil sek" data-act="tandaiKeluar" data-id="${s.id}">Keluar/mutasi</button>` : `<button class="btn kecil" data-act="aktifkanKembali" data-id="${s.id}">Aktifkan kembali</button>`}
       ${s.foto ? `<button class="btn kecil sek" data-act="hapusFoto" data-id="${s.id}">Hapus foto</button>` : ''}
       ${modeUji() ? `<button class="btn kecil sek bahaya" data-act="hapusSDM" data-id="${s.id}">${ikon('tutup', 'kecil')} Hapus SDM</button>` : ''}</div>${UI.ayatHero('sdm')}</section>
 
@@ -123,17 +123,17 @@ Hal.profil = (id) => {
         <span class="aksi-kecil"><button class="lnk" data-act="ubahPendidikan" data-id="${p.id}">Ubah</button> <button class="lnk bahaya" data-act="hapusPendidikan" data-id="${p.id}">Hapus</button></span></li>`).join('') || '<li class="muted">Belum diisi.</li>'}</ol></section>
   </div>
 
-  <section class="kartu"><div class="kartu-h"><h2>Perjalanan per semester</h2><small class="muted">sejak masuk · geser untuk melihat semester lama</small></div>
+  <section class="kartu"><div class="kartu-h"><h2>Perjalanan per semester</h2><small class="muted">Geser untuk semester lama</small></div>
     <div class="grid2 rapat">
       <div><h3 class="sub">JP per semester <span class="tren-l ${tJP.t === 'Meningkat' ? 'naik' : tJP.t === 'Menurun' ? 'turun' : ''}">${tJP.t} ${tJP.p ? (tJP.p > 0 ? '+' : '') + tJP.p + '%' : ''}</span></h3>
         <div class="gulir-x ke-akhir">${UI.kolom(seri.map(x => ({ label: x.sem.pendek, nilai: [{ v: x.v ? x.v.jp : 0, warna: '#23696C' }], teks: x.v ? bulat(x.v.jp) : '–' })), { satuan: 'JP' })}</div>
-        <small class="muted">JP mengajar madrasah, tahfidz & LPP per semester (JP/bulan × 6), 1 JP = ${Hitung.A.jp.menit} menit.</small></div>
+        <small class="muted">JP/bulan × 6 bulan, 1 JP = ${Hitung.A.jp.menit} menit</small></div>
       <div><h3 class="sub">Kepanitiaan per semester <span class="tren-l ${tP > 0 ? 'naik' : tP < 0 ? 'turun' : ''}">${tP > 0 ? '+' : ''}${tP} kegiatan</span></h3>
         <div class="gulir-x ke-akhir">${UI.kolom(seri.map(x => ({ label: x.sem.pendek, nilai: [{ v: x.panitia.pimpinan, warna: '#85CED1' }, { v: x.panitia.anggota, warna: '#12966A' }], teks: x.panitia.n || '' })), { satuan: 'kegiatan' })}</div>
-        <div class="legenda"><span><i style="background:#85CED1"></i>Pimpinan panitia</span><span><i style="background:#12966A"></i>Anggota/seksi</span><span class="muted">SK dibatalkan tidak dihitung</span></div></div>
+        <div class="legenda"><span><i style="background:#85CED1"></i>Pimpinan panitia</span><span><i style="background:#12966A"></i>Anggota/seksi</span><span class="muted">Tanpa SK batal</span></div></div>
     </div>
     <div class="catatan-piket"><div class="kartu-h"><h3 class="sub">Catatan tambahan · Guru piket</h3><button class="lnk" data-act="tambahPiket" data-sdm="${s.id}">+ Piket</button></div>
-      ${D.piket.filter(p => p.sdm === s.id).map(p => `<div class="piket-b"><span><b>${(p.hari || []).join(', ')}</b> · ${esc(p.unit || '')} · sejak ${fmtTgl(p.sejak, 1)}${p.sampai ? ' s.d. ' + fmtTgl(p.sampai, 1) : ''} ${esc(p.ket || '')}</span><span><button class="lnk" data-act="ubahPiket" data-id="${p.id}">Ubah</button> <button class="lnk bahaya" data-act="hapusPiket" data-id="${p.id}">Hapus</button></span></div>`).join('') || '<p class="small muted">Tidak ada tugas piket. Piket dihitung ke mandat, tidak ke grafik JP.</p>'}</div>
+      ${D.piket.filter(p => p.sdm === s.id).map(p => `<div class="piket-b"><span><b>${(p.hari || []).join(', ')}</b> · ${esc(p.unit || '')} · sejak ${fmtTgl(p.sejak, 1)}${p.sampai ? ' s.d. ' + fmtTgl(p.sampai, 1) : ''} ${esc(p.ket || '')}</span><span><button class="lnk" data-act="ubahPiket" data-id="${p.id}">Ubah</button> <button class="lnk bahaya" data-act="hapusPiket" data-id="${p.id}">Hapus</button></span></div>`).join('') || '<p class="small muted">Tidak ada tugas piket.</p>'}</div>
   </section>
 
   <section class="kartu"><div class="kartu-h"><h2>Penugasan & JP</h2>${m.tanpaJP ? UI.pil('Tanpa JP', 'info') : UI.tingkat(m.tingkat)}</div>
@@ -153,10 +153,10 @@ Hal.profil = (id) => {
       ${pres.length ? `<ul class="pres">${pres.sort((a, b) => String(b.tanggal).localeCompare(a.tanggal)).map(p => `<li>${ikon('bintang', 'kecil emas')}<span>${esc(p.nama)}<small>${p.jenis === 'santri' ? 'Membina santri' : 'Pribadi'} · ${esc(p.tingkat || '')} · ${fmtTgl(p.tanggal, 1)}</small></span><button class="lnk" data-act="ubahPrestasi" data-id="${p.id}">Ubah</button></li>`).join('')}</ul>` : '<p class="muted small">Belum ada prestasi tercatat.</p>'}</section>
     <section class="kartu"><div class="kartu-h"><h2>Kesiapan amanah</h2>${UI.pil(k.label, k.kelas)}</div>
       <ul class="syarat-l">${k.syarat.map(x => `<li class="${x.ok ? 'ok' : ''}"><b>${x.ok ? '✓' : '–'}</b><span>${esc(x.t)}<small>${esc(x.ket)}</small></span></li>`).join('')}</ul>
-      ${k.saran.length ? `<ul class="saran">${k.saran.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+      ${k.saran.length ? `<ul class="saran">${k.saran.map(x => `<li>${esc(saranRingkas(x))}</li>`).join('')}</ul>` : ''}
       ${usl.length ? `<h3 class="sub">Riwayat usulan</h3>${usl.map(u => `<div class="usl"><div><b>${esc(u.amanah)}</b><small>${esc(u.jenis)} · ${fmtTgl(u.tanggal, 1)}</small></div>${statusUsulan(u)}<button class="ib" data-act="kelolaUsulan" data-id="${u.id}">${ikon('kanan')}</button></div>`).join('')}` : ''}</section>
   </div>
-  <div class="tengah"><button class="btn emas" data-act="cetakRiwayat" data-id="${s.id}">${ikon('cetak', 'kecil')} Cetak riwayat lengkap (A4 berkop)</button></div>
+  <div class="tengah"><button class="btn emas" data-act="cetakRiwayat" data-id="${s.id}">${ikon('cetak', 'kecil')} Cetak riwayat</button></div>
   ${UI.jejakUbah(s)}`;
   return { judul: s.nama, menu: 'sdm', html, setelah: () => $$('.ke-akhir').forEach(e => e.scrollLeft = e.scrollWidth) };
 };
@@ -180,7 +180,7 @@ function riwayatLengkap(s, seri, rataJP, amanah, panitia, pres) {
   const tas = Object.keys(perTA).sort().reverse();
   const tampil = UIProf.semuaTahun ? tas : tas.slice(0, 3);
   const semInfo = (ta, g) => { const t0 = +ta.slice(0, 4); const x = seri.find(z => z.key === `${t0}-${g}`); return x ? `${g === 1 ? 'Ganjil' : 'Genap'} ${x.v ? bulat(x.v.jp) + ' JP' : '– JP'} · ${x.panitia.n} panitia` : ''; };
-  return `<section class="kartu"><div class="kartu-h"><h2>Riwayat lengkap sejak masuk</h2><button class="btn kecil sek" data-act="tambahRiwayat" data-sdm="${s.id}">+ Riwayat lama</button></div>
+  return `<section class="kartu"><div class="kartu-h"><h2>Riwayat lengkap</h2><button class="btn kecil sek" data-act="tambahRiwayat" data-sdm="${s.id}">+ Riwayat lama</button></div>
     <div class="ring-riw">
       <div><span>Tahun masuk</span><b>${s.tahun_masuk}</b><small>${Hitung.teksKhidmat(s)}</small></div>
       <div><span>Semester</span><b>${seri.length}</b></div>

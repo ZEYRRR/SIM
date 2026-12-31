@@ -68,6 +68,9 @@ const lambang = k => { const s = LAMBANG[k]; if (!s) return '';
   return `<span class="hero-lmb lmb-${k}" aria-hidden="true"><svg viewBox="0 0 48 48">${s.replace(/<(path|rect|circle)(?![^>]*class="lb-sapu)/g, '<$1 pathLength="1"')}</svg></span>`; };
 
 /** Foto di tengah kepala halaman: [berkas, posisi tegak]. */
+/** saran kelayakan versi layar; naskah cetak tetap memakai kalimat lengkap dari Hitung.kesiapan */
+const saranRingkas = s => String(s || '').replace('Dapat diusulkan menjadi SDM Tetap', 'Bisa diusulkan jadi Tetap').replace('Layak tugas tambahan/jabatan', 'Layak jabatan')
+  .replace(/^JP sudah tinggi.*/, 'JP sudah tinggi').replace(/^JP masih sedikit.*/, 'JP masih sedikit').replace('JP terus meningkat', 'JP naik').replace(/^JP menurun.*/, 'JP menurun');
 const FOTO_HAL = { persuratan: ['rq-masjid.jpg', 33], ringkasan: ['rq-masjid.jpg', 33], peta: ['rq-apel-halaman.jpg', 38], kesiapan: ['rq-apel-panggung.jpg', 62], sdm: ['rq-apel-panggung.jpg', 62], pemetaan: ['rq-apel-halaman.jpg', 38],
   pendidikan: ['foto-kajian.jpg', 45], lpp: ['foto-santri-dekat.jpg', 40], kalender: ['rq-apel-panggung.jpg', 62], sk: ['rq-masjid.jpg', 33], laporan: ['foto-madrasah.jpg', 50],
   pengaturan: ['rq-masjid.jpg', 33] };
