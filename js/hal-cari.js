@@ -16,7 +16,7 @@ const Cari = {
       ['Rapat', 'sdm', D.rapat.map(r => ({ judul: r.nama, ket: [r.tanggal && fmtTgl(r.tanggal, 1), r.tempat].filter(Boolean).join(', '), orang: ada(r.hadir).map(n => [n, 'peserta']), teks: [...(r.agenda || []), ...(r.hasil || [])], ke: '#/persuratan/rapat/' + r.id, urut: r.tanggal }))],
       ['Kalender', 'kalender', D.kegiatan.map(k => ({ judul: k.nama, ket: k.tanggal ? fmtTgl(k.tanggal, 1) : 'Tanpa tanggal', teks: [k.tempat, k.ket], ke: '#/kalender', siap: k.tanggal && keHari(k.tanggal), urut: k.tanggal }))],
       ['Tugas tambahan', 'pemetaan', D.tugas.map(t => ({ judul: t.nama, ket: nm(t.sdm), ke: '#/profil/' + t.sdm }))],
-      ['Lomba', 'lpp', D.lomba.map(l => ({ judul: l.nama, ket: l.hasil || '', orang: ada(l.pembina).map(n => [n, 'pembina']), ke: '#/lpp', urut: l.tanggal }))]
+      ['Lomba', 'lpp', D.lomba.map(l => ({ judul: l.nama, ket: l.hasil || '', orang: ada(l.pembina).map(n => [n, 'pembina']), ke: '#/lpp/lomba', urut: l.tanggal }))]
     ];
   },
   tandai(t, kata) {

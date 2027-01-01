@@ -276,3 +276,46 @@ Aksi.skWA = el => {
     const t = `Assalamu'alaikum warahmatullahi wabarakatuh.\n\nYth. ${s.nama}\n\nBerdasarkan SK Nomor ${k.nomor}, Ustadz/Ustadzah ditetapkan sebagai *${r.jabatan}* pada kepanitiaan *${k.nama}*${k.tgl_acara ? `, yang insya Allah dilaksanakan pada ${hariTgl(k.tgl_acara)}` : ''}.${(r.jobdesk || []).length ? `\n\nTugas:\n${r.jobdesk.map(x => '- ' + x).join('\n')}` : ''}\n\nJazakumullahu khairan.\nSekretariat Dayah Ruhul Qur'ani`;
     return `<a href="${esc(waUrl(s.hp, t))}" target="_blank" rel="noopener">${UI.foto(s, 36)}<span><b>${esc(s.nama)}</b><small>${esc(r.jabatan)}${s.hp ? '' : ' · nomor HP belum diisi, pilih kontak sendiri'}</small></span>${ikon('wa')}</a>`; }).join('') || '<p>Belum ada ustadz/ah dalam susunan.</p>'}</div>`);
 };
+
+/* ---------------- kirim SK ke grup acara ----------------
+   Di HP: PDF dan kalimat dibagikan bersama lewat menu berbagi. Di laptop: PDF terunduh, WhatsApp terbuka dengan kalimatnya. */
+const KABAR_SK = { umum: 'Pengumuman', ingat: 'Pengingat', ubah: 'Perubahan susunan', akhir: 'Ucapan terima kasih' };
+function teksGrup(k, jenis) {
+  const kg = D.kegiatan.find(g => g.sk_id === k.id || g.id === k.kegiatan_id) || {}, mulai = kg.tanggal || k.tgl_acara, selesai = kg.selesai || mulai;
+  const kapan = mulai ? hariTgl(mulai) + (selesai > mulai ? ` s.d. ${hariTgl(selesai)}` : '') : '', tempat = kg.tempat ? ` di ${kg.tempat}` : '';
+  const inti = (k.susunan || []).filter(r => /^(ketua|sekretaris|bendahara)/i.test(r.jabatan || '')).map(r => [r.jabatan, [...(r.sdm || []).map(nm), ...(r.luar || []), ...(r.santri || [])].join(', ')]).filter(x => x[1]).map(x => `${x[0]}: ${x[1]}`).join('\n');
+  const sisa = mulai ? Math.round((tgl(mulai) - tgl(iso(hariIni()))) / 864e5) : null, lagi = sisa === 0 ? 'hari ini' : sisa === 1 ? 'besok' : sisa > 1 ? `${sisa} hari lagi` : '';
+  const isi = {
+    umum: `Alhamdulillah, SK kepanitiaan telah terbit dengan Nomor ${k.nomor}.${kapan ? ` Acara insya Allah dilaksanakan pada ${kapan}${tempat}.` : ''}${inti ? `\n\n${inti}` : ''}\n\nSusunan lengkap dan tugas setiap bagian ada pada SK terlampir. Mohon dibaca dan dijalankan dengan penuh amanah.`,
+    ingat: `Mengingatkan kembali bahwa acara insya Allah dilaksanakan ${lagi ? `*${lagi}*` : 'dalam waktu dekat'}${kapan ? `, ${kapan}${tempat}` : ''}.\n\nMohon setiap bagian memeriksa kembali persiapannya sesuai tugas pada SK Nomor ${k.nomor}, dan segera menyampaikan kepada ketua panitia bila ada kendala.`,
+    ubah: `Terdapat perubahan pada susunan panitia. Susunan yang berlaku adalah yang tercantum pada SK Nomor ${k.nomor} terlampir.${inti ? `\n\n${inti}` : ''}\n\nMohon diperiksa kembali nama dan tugas masing-masing.`,
+    akhir: `Alhamdulillah, acara telah selesai dilaksanakan. Kami mengucapkan terima kasih atas khidmat seluruh panitia. Semoga Allah menerimanya sebagai amal saleh.\n\nMohon setiap bagian menyerahkan laporan dan dokumentasi kepada sekretaris panitia.`
+  }[jenis];
+  return `Assalamu'alaikum warahmatullahi wabarakatuh.\n\nYth. Ustadz/Ustadzah panitia\n*${k.nama}*\n\n${isi}\n\nJazakumullahu khairan.\nSekretariat Jenderal Dayah Ruhul Qur'ani`;
+}
+Aksi.skGrup = el => {
+  const k = D.sk.find(x => x.id === el.dataset.id), kg = D.kegiatan.find(g => g.sk_id === k.id || g.id === k.kegiatan_id) || {}, kini = iso(hariIni());
+  const acara = kg.tanggal || k.tgl_acara, pekan = iso(new Date(+hariIni() + 7 * 864e5)), nama = `SK ${k.nomor} ${k.nama}`.replace(/[\\/:*?"<>|]/g, '-').trim() + '.pdf';
+  let jenis = !acara ? 'umum' : (kg.selesai || acara) < kini ? 'akhir' : acara <= pekan ? 'ingat' : 'umum', pdf = null, m;
+  const teks = {}, pakai = () => jenis !== 'akhir' && $('#grLampir', m).checked, bagi = f => matchMedia('(pointer:coarse)').matches && navigator.canShare && navigator.canShare({ files: [f] });
+  UI.modal('Kirim ke grup', `<div class="gr-j" role="group" aria-label="Jenis pesan">${Object.entries(KABAR_SK).map(([j, t]) => `<button type="button" data-gr="${j}">${t}</button>`).join('')}</div>
+    <label class="fld penuh"><span>Isi pesan, boleh diubah</span><textarea id="grTeks" rows="13"></textarea></label>
+    <label class="gr-l" id="grL"><input type="checkbox" id="grLampir" checked><span>${ikon('sk')}</span><div><b>Lampirkan PDF SK</b><small id="grPdf">Menyiapkan PDF</small></div></label>`,
+    { lebar: 'lebar', tombol: [{ t: 'Salin pesan', kelas: 'sek', aksi: async () => { await navigator.clipboard.writeText($('#grTeks', m).value); UI.toast('Pesan disalin'); return false; } }, { t: 'Pilih grup WhatsApp', aksi: async () => {
+      const isi = $('#grTeks', m).value.trim(); if (!isi) { UI.toast('Pesan masih kosong', 'peringatan'); return false; }
+      if (pakai() && !pdf) { UI.toast('PDF belum siap. Tunggu sebentar atau lepas lampirannya.', 'peringatan'); return false; }
+      if (pakai() && bagi(pdf)) { // salinan pesan disiapkan karena sebagian WhatsApp hanya menerima berkasnya
+        navigator.clipboard?.writeText(isi).catch(() => { });
+        try { await navigator.share({ files: [pdf], text: isi }); } catch (e) { if (e.name === 'AbortError') return false; throw e; }
+        UI.toast('Bila pesannya tidak ikut, tempel saja: sudah tersalin'); return true;
+      }
+      window.open('https://wa.me/?text=' + encodeURIComponent(isi), '_blank', 'noopener');
+      if (pakai()) { UI.unduh(nama, pdf, 'application/pdf'); UI.toast('PDF terunduh. Lampirkan di grup setelah pesan terkirim.'); }
+      return true;
+    } }] });
+  m = $$('.modal-bg').pop();
+  const pasang = j => { jenis = j; $('#grTeks', m).value = teks[j] ?? teksGrup(k, j); $$('[data-gr]', m).forEach(b => b.setAttribute('aria-pressed', b.dataset.gr === j)); $('#grL', m).hidden = j === 'akhir'; };
+  $$('[data-gr]', m).forEach(b => b.onclick = () => pasang(b.dataset.gr)); $('#grTeks', m).oninput = e => { teks[jenis] = e.target.value; }; pasang(jenis);
+  Cetak.pdf(Cetak.skHTML(k)).then(b => { pdf = new File([b], nama, { type: 'application/pdf' }); $('#grPdf', m).textContent = `Siap, ${Math.max(1, Math.round(b.size / 1024))} KB`; })
+    .catch(e => { $('#grPdf', m).textContent = 'PDF gagal dibuat. Pesan tetap bisa dikirim tanpa lampiran.'; $('#grLampir', m).checked = false; console.warn('PDF', e); });
+};

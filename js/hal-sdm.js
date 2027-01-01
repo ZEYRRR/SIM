@@ -162,9 +162,9 @@ Hal.profil = (id) => {
 };
 Aksi.pindahProfil = el => { location.hash = '#/profil/' + el.value; };
 
-function medali(c) {
-  return `<div class="medali"><div class="md emas"><b>${c.j1}</b><small>Juara 1</small></div><div class="md perak"><b>${c.j2}</b><small>Juara 2</small></div><div class="md perunggu"><b>${c.j3}</b><small>Juara 3</small></div></div>
-    <div class="lpp-angka"><span><b>${c.ikut12}</b> lomba 12 bln</span><span><b>${c.santri}</b> santri dikirim</span><span><b>${c.persen}%</b> berbuah juara</span><span>Tertinggi: <b>${c.tertinggi}</b></span></div>`;
+function medali(c, ringkas) {
+  return `<div class="medali"><div class="md emas"><b>${c.j1}</b><small>Juara 1</small></div><div class="md perak"><b>${c.j2}</b><small>Juara 2</small></div><div class="md perunggu"><b>${c.j3}</b><small>Juara 3</small></div></div>${ringkas ? '' : `
+    <div class="lpp-angka"><span><b>${c.ikut12}</b> lomba 12 bln</span><span><b>${c.santri}</b> santri dikirim</span><span><b>${c.persen}%</b> berbuah juara</span><span>Tertinggi: <b>${c.tertinggi}</b></span></div>`}`;
 }
 
 const JENIS_PERISTIWA = {

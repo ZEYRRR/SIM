@@ -13,7 +13,7 @@ const { chromium } = require('playwright');
 const AKAR = path.resolve(__dirname, '..');
 const TIPE = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.svg': 'image/svg+xml',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.webmanifest': 'application/manifest+json', '.json': 'application/json' };
-const RUTE = ['dashboard', 'dashboard/ringkasan', 'dashboard/peta', 'dashboard/peta/panitia', 'dashboard/peta/masa', 'dashboard/peta/bagan', 'profil/sd_2', 'sdm', 'pemetaan', 'pendidikan', 'lpp', 'kalender',
+const RUTE = ['dashboard', 'dashboard/ringkasan', 'dashboard/peta', 'dashboard/peta/panitia', 'dashboard/peta/masa', 'dashboard/peta/bagan', 'profil/sd_2', 'sdm', 'pemetaan', 'pendidikan', 'lpp', 'lpp/lomba', 'lpp/sd_5', 'kalender',
   'sk', 'persuratan', 'persuratan/keluar', 'persuratan/rapat', 'persuratan/lihat/sr_3', 'persuratan/notulen/rp_2', 'laporan', 'pengaturan', 'sampah'];
 const LAYAR = [['laptop', 1280, 800, 'terang'], ['hp', 390, 844, 'terang'], ['tablet', 820, 1180, 'gelap']];
 

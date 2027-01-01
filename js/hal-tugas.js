@@ -203,23 +203,33 @@ Aksi.tambahPrestasiPilih = async () => {
 };
 
 /* ---------------- Capaian LPP ---------------- */
-Hal.lpp = () => {
+/** satu baris lomba: tanggal, nama, hasil; ditekan untuk mengubah */
+const barisLomba = (l, pembina) => { const juara = /^Juara (\d)/.exec(l.hasil), perlu = ['Tidak juara', 'Harapan/finalis'].includes(l.hasil) && !l.evaluasi?.sebab, cb = D.cabang.find(c => c.id === l.cabang)?.nama;
+  return `<li><button data-act="ubahLomba" data-id="${l.id}"><time>${fmtTgl(l.tanggal, 1)}</time><span><b>${esc(l.nama)}</b><small>${[cb && esc(cb), l.tingkat, l.jml_santri && l.jml_santri + ' santri'].filter(Boolean).join(', ')}${pembina ? `<br>${(l.pembina || []).map(nm).map(esc).join(', ')}` : ''}</small></span>
+    <em class="${juara ? 'jr j' + juara[1] : ''}">${l.hasil}</em></button>${perlu ? `<button class="lnk" data-act="evaluasiLomba" data-id="${l.id}">Isi evaluasi</button>` : ''}</li>`; };
+const UILomba = { semua: false };
+Aksi.lombaSemua = () => { UILomba.semua = true; App.segarkan(); };
+const indLPP = k => ({ Berhasil: 'ok', 'Aktif berlomba': 'info', 'Belum ikut lomba': 'peringatan' }[k]);
+function lppPembina(id) {
+  const s = Hitung.sdm(id); if (!s) return { html: UI.kosong('Pembina tidak ditemukan.', '<a class="btn sek kecil" href="#/lpp">Kembali</a>') };
+  const c = Hitung.capaianPembina(id), d = (a, b) => `<div><dt>${a}</dt><dd>${b}</dd></div>`;
+  return { judul: s.nama, menu: 'lpp', html: `${kopNaskah('#/lpp', 'Daftar pembina', c.cabang.map(x => x.nama).join(', ') || 'Belum punya cabang semester ini', s.nama, c.indikator, { ok: 'terbit', info: 'arsip' }[indLPP(c.indikator)] || 'draf',
+      `<dl class="skr-m">${d('Lomba 12 bulan', c.ikut12)}${d('Santri dikirim', c.santri)}${d('Berbuah juara', c.persen + '%')}${d('Tingkat tertinggi', c.tertinggi)}</dl>`, `<button class="btn emas" data-act="catatLomba" data-sdm="${id}">${ikon('plus', 'kecil')} Catat lomba</button><a class="btn sek" href="#/profil/${id}">Lihat profil</a>`)}
+    <div class="lpp-d"><section class="kartu"><h2>Perolehan juara</h2>${medali(c, 1)}</section><section class="kartu"><h2>Riwayat lomba</h2>${c.lomba.length ? `<ul class="lb">${c.lomba.map(l => barisLomba(l)).join('')}</ul>` : '<p class="muted">Belum ada lomba.</p>'}</section></div>` };
+}
+Hal.lpp = (bag) => {
+  if (bag && bag !== 'lomba') return lppPembina(bag);
   const pembina = [...new Set(D.cabang.flatMap(c => c.pembina || []).concat(D.lomba.flatMap(l => l.pembina || [])))].filter(id => Hitung.sdm(id)?.aktif !== false);
   const C = pembina.map(id => ({ id, c: Hitung.capaianPembina(id) })).sort((a, b) => (b.c.j1 * 3 + b.c.j2 * 2 + b.c.j3) - (a.c.j1 * 3 + a.c.j2 * 2 + a.c.j3));
   const satuTahun = new Date(hariIni()); satuTahun.setFullYear(satuTahun.getFullYear() - 1);
   const cabangDiam = D.cabang.filter(c => !D.lomba.some(l => l.cabang === c.id && tgl(l.tanggal) >= satuTahun));
   const perluEval = D.lomba.filter(l => ['Tidak juara', 'Harapan/finalis'].includes(l.hasil) && !(l.evaluasi && l.evaluasi.sebab));
-  const ind = k => ({ Berhasil: 'ok', 'Aktif berlomba': 'info', 'Belum ikut lomba': 'peringatan' }[k]);
-  const html = `${UI.hero('Capaian Pembina LPP', 'Hasil lomba 12 bulan terakhir', { ayat: 'lpp',
+  const urut = D.lomba.slice().sort((a, b) => String(b.tanggal).localeCompare(a.tanggal)), tampil = UILomba.semua ? urut : urut.slice(0, 10);
+  const html = `${UI.hero('Capaian Pembina LPP', 'Hasil lomba 12 bulan terakhir', { ayat: 'lpp', tabs: `<div class="tabs"><a href="#/lpp" aria-selected="${!bag}">Pembina<small>${C.length}</small></a><a href="#/lpp/lomba" aria-selected="${!!bag}">Semua lomba<small>${urut.length}</small></a></div>`,
       aksi: `<button class="btn emas" data-act="catatLomba">${ikon('plus', 'kecil')} Catat lomba</button><button class="btn sek" data-act="imporExcel" data-jenis="lomba">Impor Excel</button>` })}
-  ${cabangDiam.length || perluEval.length ? `<div class="banner peringatan"><div>${cabangDiam.length ? `<b>Cabang belum ikut lomba 12 bulan:</b> ${cabangDiam.map(c => esc(c.nama)).join(', ')}.<br>` : ''}
-    ${perluEval.length ? `<b>${perluEval.length} lomba belum juara belum dievaluasi:</b> ${perluEval.slice(0, 4).map(l => `<button class="lnk" data-act="evaluasiLomba" data-id="${l.id}">${esc(l.nama)}</button>`).join(', ')}` : ''}</div></div>` : ''}
-  <div class="lpp-grid">${C.map(({ id, c }) => { const s = Hitung.sdm(id); return `<article class="kartu lpp-k anim"><div class="kartu-h">${UI.foto(s, 40)}<div class="grow"><a class="nmlink" href="#/profil/${id}">${esc(s.nama)}</a><small class="blok muted">${c.cabang.map(x => esc(x.nama)).join(', ') || '–'}</small><span class="lpp-ind">${UI.pil(c.indikator, ind(c.indikator))}</span></div></div>
-    ${medali(c)}<ul class="lomba-mini">${c.lomba.slice(0, 4).map(l => `<li><button class="lnk" data-act="ubahLomba" data-id="${l.id}">${esc(l.nama)}</button><small>${fmtTgl(l.tanggal, 1)} · ${l.tingkat} · <b>${l.hasil}</b>${l.evaluasi?.sebab ? ' · dievaluasi' : ''}</small></li>`).join('') || '<li class="muted">Belum ada lomba.</li>'}</ul></article>`; }).join('') || UI.kosong('Belum ada pembina LPP', '<a class="btn" href="#/pemetaan/cabang">Atur cabang LPP</a>', { ikon: 'lpp', ket: 'Capaian dihitung dari cabang dan hasil lomba santri binaan.', langkah: [['Isi cabang LPP', 'Tetapkan pembina setiap cabang.'], ['Catat lomba', 'Tanggal, tingkat, dan jumlah santri.'], ['Isi hasil', 'Medali dan indikator tampil otomatis.']] })}</div>
-  ${D.lomba.length ? `<section class="kartu"><div class="kartu-h"><h2>Semua lomba</h2></div><div class="tabel-wrap"><table class="tabel"><thead><tr><th>Tanggal</th><th>Lomba</th><th>Cabang</th><th>Tingkat</th><th>Santri</th><th>Hasil</th><th></th></tr></thead><tbody>
-    ${D.lomba.slice().sort((a, b) => String(b.tanggal).localeCompare(a.tanggal)).map(l => `<tr><td class="small">${fmtTgl(l.tanggal, 1)}</td><td>${esc(l.nama)}<small class="blok muted">${(l.pembina || []).map(nm).map(esc).join(', ')}</small></td><td>${esc(D.cabang.find(c => c.id === l.cabang)?.nama || '')}</td><td>${l.tingkat}</td><td>${l.jml_santri || ''}</td>
-      <td>${/^Juara/.test(l.hasil) ? UI.pil(l.hasil, 'emas') : l.hasil === 'Terjadwal' ? UI.pil(l.hasil, 'info') : esc(l.hasil)}</td><td class="ka"><button class="lnk" data-act="ubahLomba" data-id="${l.id}">Ubah</button></td></tr>`).join('') || ''}
-  </tbody></table></div></section>` : ''}`;
+  ${cabangDiam.length || perluEval.length ? `<div class="lpp-ctt">${perluEval.length ? `<details><summary><b>${perluEval.length}</b> lomba belum dievaluasi</summary><div>${perluEval.map(l => `<button class="lnk" data-act="evaluasiLomba" data-id="${l.id}">${esc(l.nama)}</button>`).join('')}</div></details>` : ''}${cabangDiam.length ? `<details><summary><b>${cabangDiam.length}</b> cabang belum ikut lomba 12 bulan</summary><p>${cabangDiam.map(c => esc(c.nama)).join(', ')}</p></details>` : ''}</div>` : ''}
+  ${bag ? `<section class="kartu">${urut.length ? `<ul class="lb">${tampil.map(l => barisLomba(l, 1)).join('')}</ul>${tampil.length < urut.length ? `<button class="btn sek lb-l" data-act="lombaSemua">Tampilkan semua ${urut.length} lomba</button>` : ''}` : UI.kosong('Belum ada lomba', `<button class="btn" data-act="catatLomba">${ikon('plus', 'kecil')} Catat lomba</button>`, { ikon: 'lpp' })}</section>`
+    : `<div class="lpp-grid">${C.map(({ id, c }) => { const s = Hitung.sdm(id); return `<a class="lpp-p" href="#/lpp/${id}">${UI.foto(s, 46)}<span class="lp-n"><b>${esc(s.nama)}</b><small>${c.cabang.map(x => esc(x.nama)).join(', ') || `${c.lomba.length} lomba`}</small></span>${UI.pil(c.indikator, indLPP(c.indikator))}${medali(c, 1)}</a>`; }).join('') || UI.kosong('Belum ada pembina LPP', '<a class="btn" href="#/pemetaan/cabang">Atur cabang LPP</a>', { ikon: 'lpp', ket: 'Capaian dihitung dari cabang dan hasil lomba santri binaan.', langkah: [['Isi cabang LPP', 'Tetapkan pembina setiap cabang.'], ['Catat lomba', 'Tanggal, tingkat, dan jumlah santri.'], ['Isi hasil', 'Medali dan indikator tampil otomatis.']] })}</div>`}`;
   return { judul: 'Capaian LPP', html };
 };
 const FIELD_LOMBA = () => [{ k: 'nama', t: 'Nama lomba', wajib: 1, lebar: 'penuh' }, { k: 'tanggal', t: 'Tanggal', tipe: 'tanggal', wajib: 1 }, { k: 'tingkat', t: 'Tingkat', tipe: 'pilih', opsi: TINGKAT_LOMBA },
@@ -233,8 +243,8 @@ async function sinkronPrestasiLomba(l) {
     await Store.put('prestasi', { ...p, sdm: pb, jenis: 'santri', nama: `${l.hasil} ${cb} · ${l.nama}`.replace('  ', ' '), tingkat: l.tingkat, peringkat: l.hasil, tanggal: l.tanggal, santri: 'Santri binaan', lomba_id: l.id });
   }
 }
-Aksi.catatLomba = async () => {
-  const v = await UI.form('Catat lomba', FIELD_LOMBA(), { tanggal: iso(hariIni()), tingkat: 'Kabupaten', hasil: 'Terjadwal', jml_santri: 1 }, { lebar: 'lebar' }); if (!v) return;
+Aksi.catatLomba = async el => {
+  const v = await UI.form('Catat lomba', FIELD_LOMBA(), { tanggal: iso(hariIni()), tingkat: 'Kabupaten', hasil: 'Terjadwal', jml_santri: 1, pembina: el?.dataset.sdm ? [el.dataset.sdm] : [] }, { lebar: 'lebar' }); if (!v) return;
   if (v.cabang && !v.pembina.length) v.pembina = D.cabang.find(c => c.id === v.cabang)?.pembina || [];
   const l = await Store.put('lomba', v); await sinkronPrestasiLomba(l); UI.toast(/^Juara/.test(l.hasil) ? 'Lomba dicatat · juara otomatis masuk Prestasi' : 'Lomba dicatat'); App.segarkan();
 };
