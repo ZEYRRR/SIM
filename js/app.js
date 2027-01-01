@@ -89,19 +89,32 @@ const App = {
   },
 
   /* ---------- halaman login ---------- */
+  /** semboyan dan ayat yang tampil bergantian; semuanya ditumpuk di satu tempat supaya tinggi halaman tidak berubah */
+  kataLogin() {
+    const ayat = ['dashboard', 'sdm', 'peta', 'sk', 'lpp'].map(k => { const a = AYAT[k];
+      return `<figure><p class="ar" lang="ar" dir="rtl">${a.ar.split(' ').map((w, i) => `<span style="--i:${i}">${w}</span>`).join(' ')}</p><figcaption>${esc(a.id)} <cite>${a.ref}</cite></figcaption></figure>`; });
+    return `<div class="rql-kata" id="rqlKata"><h1 class="kini">Tata kelola SDM yang tertib, terukur, dan <em>amanah</em>.</h1>${ayat.join('')}</div><i class="rql-jalan" aria-hidden="true"></i>`;
+  },
+  putarKata() {
+    clearInterval(this._tKata);
+    const L = [...$('#rqlKata').children]; let i = 0;
+    const pasang = () => L.forEach((e, n) => { e.classList.toggle('kini', n === i); e.setAttribute('aria-hidden', n !== i); });
+    pasang();
+    this._tKata = setInterval(() => { if (!L[0].isConnected) return clearInterval(this._tKata); if (document.hidden) return; i = (i + 1) % L.length; pasang(); }, 8000);
+  },
   halamanLogin(mode = 'sandi', h = {}) {
     const P = (D.meta.pengaturan && D.meta.pengaturan.yayasan) ? D.meta.pengaturan : Hitung.pengaturanBawaan();
     $('#app').innerHTML = `<div class="rql-lentera">${UI.tombolTema()}</div><main class="rql">
       <section class="rql-kiri">
-        <div class="rql-foto"><div class="rql-merek">${logoRQ()}<div><b>Dayah Ruhul Qur'ani</b><span>${esc(P.yayasan)}, Aceh Barat</span></div></div></div>
-        <div class="rql-pesan"><h1>Tata kelola SDM yang tertib, terukur, dan <em>amanah</em>.</h1>
+        <div class="rql-foto"><div class="rql-merek"><span class="rql-logo">${logoRQ()}<svg class="logo-rq rql-garis" viewBox="0 0 566 904" aria-hidden="true"><path pathLength="1" d="${LOGO_RQ.badan}"/></svg></span><div><b>Dayah Ruhul Qur'ani</b><span>${esc(P.yayasan)}, Aceh Barat</span></div></div></div>
+        <div class="rql-pesan">${this.kataLogin()}
           <dl><div><dt>Data kepegawaian</dt><dd>Riwayat, status, dan masa khidmat setiap SDM.</dd></div><div><dt>Beban tugas</dt><dd>JP mengajar, tahfidz, dan LPP per semester.</dd></div><div><dt>Surat keputusan</dt><dd>Penyusunan hingga penerbitan SK kepanitiaan.</dd></div></dl></div>
       </section>
-      <section class="rql-kanan">${logoRQ('rql-air')}<div class="rql-form" id="mkartu"></div>
+      <section class="rql-kanan"><div class="rql-latar" aria-hidden="true">${logoRQ('rql-air')}</div><div class="rql-form" id="mkartu"></div>
         <ul class="rql-peran"><li>${ikon('kunci')}<div><b>Sekretaris Jenderal</b><span>Menetapkan aturan dan menerbitkan SK.</span></div></li><li>${ikon('pena')}<div><b>Petugas sekretariat</b><span>Mencatat dan memperbarui data. Setiap perubahan tercatat atas nama pengguna.</span></div></li></ul>
         <p class="rql-kaki">Sekretariat Jenderal Dayah Ruhul Qur'ani Meulaboh</p></section>
     </main>`;
-    this.formLogin(mode, h);
+    this.formLogin(mode, h); this.putarKata();
   },
   formLogin(mode, h = {}) {
     const k = $('#mkartu'); if (!k) return;
