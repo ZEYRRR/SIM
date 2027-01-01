@@ -52,7 +52,7 @@ function statusSurat(s) {
   if ((s.disposisi || []).some(lewatDisposisi)) return ['Lewat batas', 'bahaya'];
   return (s.disposisi || []).length ? ['Diproses', 'info'] : ['Belum diproses', 'peringatan'];
 }
-const statusRapat = r => (r.hasil || []).length ? ['Notulen lengkap', 'ok'] : r.tanggal >= iso(hariIni()) ? ['Akan datang', 'info'] : ['Belum ada notulen', 'peringatan'];
+const statusRapat = r => r.status === 'sah' ? ['Notulen sah', 'ok'] : r.status === 'ajukan' ? ['Menunggu pengesahan', 'peringatan'] : (r.p || []).length ? ['Sedang dicatat', 'info'] : (r.hasil || []).length ? ['Notulen lengkap', 'ok'] : r.tanggal >= iso(hariIni()) ? ['Akan datang', 'info'] : ['Belum ada notulen', 'peringatan'];
 /** dipakai Dashboard ("Perlu perhatian") */
 function pengingatSurat() {
   const out = [];
@@ -61,7 +61,10 @@ function pengingatSurat() {
     if (st === 'Lewat batas') out.unshift({ jenis: 'persuratan', t: `Disposisi lewat batas: ${s.perihal}`, go });
     else if (st === 'Belum diproses') out.push({ jenis: 'persuratan', t: `Surat dari ${s.pihak} belum ditindaklanjuti: ${s.perihal}`, go });
   });
-  D.rapat.filter(r => statusRapat(r)[1] === 'peringatan').forEach(r => out.push({ jenis: 'persuratan', t: `Notulen belum diisi: ${r.nama}`, go: '#/persuratan/rapat/' + r.id }));
+  D.rapat.forEach(r => {
+    const st = statusRapat(r)[0], [t, h] = { 'Menunggu pengesahan': ['Notulen menunggu pengesahan', 'sah'], 'Belum ada notulen': ['Notulen belum diisi', 'tulis'], 'Sedang dicatat': ['Notulen belum diajukan', 'tutup'] }[st] || [];
+    if (t && (st !== 'Sedang dicatat' || r.tanggal < iso(hariIni()))) out.push({ jenis: 'persuratan', t: `${t}: ${r.nama}`, go: `#/rapat/${r.id}/${h}` });
+  });
   return out;
 }
 
@@ -108,9 +111,9 @@ Hal.persuratan = (tab = 'masuk', id) => {
   const kotak = o => {
     const judul = rapat ? o.nama : halSurat(o), ket = rapat ? [o.waktu, o.tempat].filter(Boolean).join(', ') || 'Waktu belum diisi' : keSurat(o) || '–';
     const nomor = rapat ? `${(o.hadir || []).length + (o.tamu || []).length} peserta` : o.nomor || 'Belum bernomor';
-    return { ke: `#/persuratan/${tab === 'keluar' ? 'lihat' : tab}/${o.id}`, tgl: tglDaftar(tab, o), judul, ket, nomor, st: status(o), ik: rapat ? 'sdm' : tab === 'keluar' ? JENIS_SURAT[o.jenis].ik : 'persuratan', teks: [judul, ket, nomor, o.sifat, o.jenis && JENIS_SURAT[o.jenis].t] };
+    return { ke: `#/persuratan/${tab === 'keluar' ? 'lihat' : tab}/${o.id}`, tgl: tglDaftar(tab, o), judul, ket, nomor, st: status(o), ik: rapat ? 'sdm' : tab === 'keluar' ? JENIS_SURAT[o.jenis].ik : 'persuratan', teks: [judul, ket, nomor, o.sifat, rapat ? o.jenis : o.jenis && JENIS_SURAT[o.jenis].t] };
   };
-  const URUT = { masuk: ['Lewat batas', 'Belum diproses', 'Diproses', 'Selesai'], keluar: ['Draf', 'Terkirim'], rapat: ['Belum ada notulen', 'Akan datang', 'Notulen lengkap'] }[tab];
+  const URUT = { masuk: ['Lewat batas', 'Belum diproses', 'Diproses', 'Selesai'], keluar: ['Draf', 'Terkirim'], rapat: ['Menunggu pengesahan', 'Sedang dicatat', 'Belum ada notulen', 'Akan datang', 'Notulen sah', 'Notulen lengkap'] }[tab];
   const KOSONG = { masuk: ['Belum ada surat masuk', 'Catat setiap surat yang diterima, lalu teruskan ke orang yang menanganinya.'], keluar: ['Belum ada surat keluar', 'Pilih jenis suratnya. Kop, nama, dan jabatan terisi sendiri dari Data SDM.'], rapat: ['Belum ada rapat', 'Dari satu rapat bisa dibuat undangan, daftar hadir, notulen, dan SK.'] }[tab];
   const html = `${UI.hero('Persuratan', 'Surat dan rapat dayah', { ayat: 'keputusan',
     tabs: `<div class="tabs gulir">${Object.entries(TAB_SURAT).map(([k, [t]]) => `<a href="#/persuratan/${k}" aria-selected="${k === tab}">${t}<small>${isiTab(k).length}</small></a>`).join('')}</div>`,
@@ -129,7 +132,7 @@ function prLihat(tab, id) {
   const daftar = (j, L) => (L || []).length ? `<section class="kartu skp"><h3>${j}</h3><ol class="sr-ol">${L.map(x => `<li>${esc(x)}</li>`).join('')}</ol></section>` : '';
   const data = rapat ? dlSurat([['Tanggal', fmtTgl(o.tanggal, 1)], ['Waktu', o.waktu], ['Tempat', o.tempat], ['Pemimpin rapat', o.pimpin ? nm(o.pimpin) : '']])
     : dlSurat([['Dari', o.pihak], ['Sifat', o.sifat], ['Tanggal surat', o.tanggal && fmtTgl(o.tanggal, 1)], ['Diterima', o.tgl_terima && fmtTgl(o.tgl_terima, 1)]]);
-  const aksi = rapat ? `${(o.hasil || []).length ? `<a class="btn emas" href="#/persuratan/notulen/${o.id}">${ikon('cetak', 'kecil')} Notulen</a><button class="btn sek" data-act="rpNotulen" ${d}>Ubah notulen</button>` : `<button class="btn emas" data-act="rpNotulen" ${d}>Isi notulen</button>`}<a class="btn sek" href="#/persuratan/hadir/${o.id}">Daftar hadir</a><button class="btn sek" data-act="rpUndangan" ${d}>Buat undangan</button><button class="btn sek" data-act="rpSK" ${d}>Buat SK</button><button class="btn sek" data-act="rpTambah" ${d}>Ubah</button>${hapus}`
+  const aksi = rapat ? `<a class="btn emas" href="#/rapat/${o.id}/${o.status === 'sah' || o.status === 'ajukan' ? 'sah' : (o.agenda || []).length && o.tanggal <= iso(hariIni()) ? 'tulis' : 'siap'}">Buka ruang rapat</a>${(o.hasil || []).length || (o.p || []).length ? `<a class="btn sek" href="#/persuratan/notulen/${o.id}">${ikon('cetak', 'kecil')} Notulen</a>` : ''}<a class="btn sek" href="#/persuratan/hadir/${o.id}">Daftar hadir</a><button class="btn sek" data-act="rpUndangan" ${d}>Buat undangan</button><button class="btn sek" data-act="rpSK" ${d}>Buat SK</button>${o.status === 'sah' && !Store.penuh ? '' : hapus}`
     : `<button class="btn emas" data-act="srDisposisi" ${d}>${ikon('plus', 'kecil')} Disposisi</button><button class="btn sek" data-act="srBalas" ${d}>Buat balasan</button>${L.length ? '' : `<button class="btn sek" data-act="srBeres" ${d}>${o.selesai ? 'Buka lagi' : 'Tandai selesai'}</button>`}${/^https?:\/\//i.test(o.tautan || '') ? `<a class="btn sek" href="${esc(o.tautan)}" target="_blank" rel="noopener">Buka berkas</a>` : ''}<button class="btn sek" data-act="srMasuk" ${d}>Ubah</button>${hapus}`;
   const isi = rapat ? `${daftar('Agenda', o.agenda)}${daftar('Hasil rapat', o.hasil)}<section class="kartu skp"><h3>Peserta<span>${orang.length ? orang.length + ' orang' : 'Belum diisi'}</span></h3><div class="sr-org">${orang.join('')}</div></section>`
     : `${o.isi ? `<section class="kartu skp"><h3>Ringkasan isi</h3><p class="sr-isi">${esc(o.isi)}</p></section>` : ''}<section class="kartu skp"><h3>Disposisi<span>${L.length ? `${L.filter(x => x.selesai).length} dari ${L.length} selesai` : 'Belum ada'}</span></h3>${L.map(x => `<article class="sr-dis ${x.selesai ? 'ok' : lewatDisposisi(x) ? 'lewat' : ''}">${UI.foto(Hitung.sdm(x.sdm), 34)}<div><b>${esc(nm(x.sdm))}</b><p>${esc(x.instruksi)}</p><small>${x.selesai ? 'Selesai ' + fmtTgl(x.selesai, 1) : x.batas ? (lewatDisposisi(x) ? 'Lewat batas ' : 'Batas ') + fmtTgl(x.batas, 1) : 'Tanpa batas waktu'}</small></div>
@@ -198,17 +201,6 @@ Aksi.srKirim = async el => {
 };
 
 /* rapat */
-Aksi.rpTambah = async el => {
-  const r = rapatId(el);
-  const v = await UI.form(r ? 'Ubah rapat' : 'Tambah rapat', [{ k: 'nama', t: 'Nama rapat', wajib: 1, lebar: 'penuh', ph: 'contoh: Rapat Dewan Guru' }, { k: 'tanggal', t: 'Tanggal', tipe: 'tanggal', wajib: 1 }, { k: 'waktu', t: 'Waktu', ph: 'contoh: 14.00 WIB s.d. selesai' }, { k: 'tempat', t: 'Tempat' },
-    { k: 'pimpin', t: 'Pemimpin rapat', tipe: 'pilih', opsi: UI.opsiSDM(), kosong: 'Belum ditentukan' }, { k: 'agenda', t: 'Agenda (satu per baris)', tipe: 'baris' }, { k: 'hadir', t: 'Peserta', tipe: 'multi', opsi: UI.opsiSDM() }, { k: 'tamu', t: 'Peserta di luar Data SDM (satu per baris)', tipe: 'baris', baris: 2 }], r || { tanggal: iso(hariIni()) }, { lebar: 'lebar' });
-  if (!v) return; const o = { hasil: [], ...(r || {}), ...v }; if (await prSimpan('rapat', o, 'Rapat tersimpan', r ? '' : 'Tambah rapat')) prBuka('rapat', o.id);
-};
-Aksi.rpNotulen = async el => {
-  const r = rapatId(el);
-  const v = await UI.form('Notulen: ' + esc(r.nama), [{ k: 'hasil', t: 'Hasil dan keputusan rapat (satu poin per baris)', tipe: 'baris', baris: 7, wajib: 1 }, { k: 'notulis', t: 'Notulis', tipe: 'pilih', opsi: UI.opsiSDM(), kosong: 'Belum ditentukan' }, { k: 'hadir', t: 'Yang hadir', tipe: 'multi', opsi: UI.opsiSDM() }], r, { lebar: 'lebar' });
-  if (!v) return; const o = { ...r, ...v }; if (await prSimpan('rapat', o, 'Notulen tersimpan', 'Isi notulen')) prBuka('rapat', o.id);
-};
 Aksi.rpUndangan = el => { const r = rapatId(el); return buatKeluar('undangan', { kepada: [...(r.hadir || []).map(nm), ...(r.tamu || [])], acara: r.nama, mulai: r.tanggal, waktu: r.waktu, tempat: r.tempat, isi: (r.agenda || []).length ? 'Agenda: ' + r.agenda.join('; ') + '.' : '' }); };
 Aksi.rpSK = async el => { const r = rapatId(el), k = await SKBaru({ memperhatikan: `Berita Acara ${r.nama} Dayah Ruhul Qur'ani tanggal ${fmtTgl(r.tanggal)}` }); UISK.langkah = 1; UI.toast('Dasar rapat sudah terisi di "Memperhatikan"'); location.hash = '#/sk/edit/' + k.id; };
 
@@ -257,8 +249,8 @@ function srLihat(id) {
 }
 function rpLihat(id, mode) {
   const r = D.rapat.find(x => x.id === id); if (!r) return { html: UI.kosong('Rapat tidak ditemukan.') };
-  return halNaskah(r.nama, kopNaskah('#/persuratan/rapat/' + r.id, 'Kembali ke rapat', mode === 'hadir' ? 'Daftar hadir' : 'Notulen rapat', r.nama, '', 'terbit', dlSurat([['Tanggal', fmtTgl(r.tanggal, 1)], ['Waktu', r.waktu], ['Tempat', r.tempat], ['Peserta', `${(r.hadir || []).length + (r.tamu || []).length} orang`]]), tombolNaskah + (mode === 'hadir' ? '' : `<button class="btn sek" data-act="rpNotulen" data-id="${r.id}">Ubah notulen</button>`)),
-    UI.jejakUbah(r), rapatHTML(r, mode), `${mode === 'hadir' ? 'Daftar hadir' : 'Notulen'} ${r.nama} ${r.tanggal}`);
+  return halNaskah(r.nama, kopNaskah('#/persuratan/rapat/' + r.id, 'Kembali ke rapat', mode === 'hadir' ? 'Daftar hadir' : 'Notulen rapat', r.nama, '', 'terbit', dlSurat([['Tanggal', fmtTgl(r.tanggal, 1)], ['Waktu', r.waktu], ['Tempat', r.tempat], ['Peserta', `${(r.hadir || []).length + (r.tamu || []).length} orang`]]), tombolNaskah + (mode === 'hadir' ? '' : `<a class="btn sek" href="#/rapat/${r.id}/${r.status === 'sah' ? 'sah' : 'tulis'}">Buka ruang rapat</a>`)),
+    UI.jejakUbah(r), mode !== 'hadir' && r.p ? notulenHTML(r) : rapatHTML(r, mode), `${mode === 'hadir' ? 'Daftar hadir' : 'Notulen'} ${r.nama} ${r.tanggal}`);
 }
 Aksi.srBuku = async el => {
   const arah = el.dataset.k, semua = isiTab(arah), thn = [...new Set(semua.map(s => tglDaftar(arah, s).slice(0, 4)).filter(Boolean))].sort().reverse();

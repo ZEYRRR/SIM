@@ -131,6 +131,9 @@ begin
     if v_kol = 'sk' and (v_sk_lama in ('terbit','batal') or v_sk_baru in ('terbit','batal')) then
       raise exception 'Hanya Sekjen yang dapat menerbitkan, mengubah, atau membatalkan SK yang sudah terbit.';
     end if;
+    if v_kol = 'rapat' and 'sah' in (v_sk_lama, v_sk_baru) then
+      raise exception 'Hanya Sekjen yang dapat mengesahkan atau mengubah notulen yang sudah sah.';
+    end if;
   end if;
 
   if tg_op = 'DELETE' then return old; end if;

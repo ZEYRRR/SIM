@@ -130,7 +130,7 @@ const Store = {
   },
   /** true bila Sekjen sedang mengisi formulir/jendela — jangan diganggu */
   _sibuk() {
-    if (document.querySelector('.modal-bg')) return true;
+    if (document.querySelector('.modal-bg') || (typeof rapatSibuk === 'function' && rapatSibuk())) return true;
     const a = document.activeElement;
     return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.closest('.utama'));
   },

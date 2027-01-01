@@ -25,7 +25,7 @@ const Tur = {
         isi: ptg ? 'Susun <b>draf SK</b> dalam 3 langkah: identitas, susunan panitia, periksa. Penerbitan SK dilakukan oleh Sekjen.'
           : 'Susun SK dalam 3 langkah lalu <b>Terbitkan</b>. Nomor urutnya diketik sendiri, dan panitia langsung masuk ke poin kepanitiaan.' },
       { rute: '#/persuratan', sel: '#isi .tabs', judul: 'Persuratan',
-        isi: 'Catat surat masuk dan teruskan ke yang menangani, buat surat keluar dari Data SDM, serta siapkan undangan, daftar hadir, dan notulen rapat.' },
+        isi: 'Catat surat masuk dan teruskan ke yang menangani, buat surat keluar dari Data SDM, serta jalankan rapat: undangan, daftar hadir, layar infocus, dan notulen.' },
       { rute: '#/dashboard/peta', sel: '.peta-bag', judul: 'Peta Mandat',
         isi: 'Empat bagian: <b>JP mengajar</b> dengan predikat A–E, <b>poin kepanitiaan</b>, <b>masa kerja</b>, dan <b>bagan jabatan</b> dayah.' },
       { rute: '#/laporan', sel: '.lap-grid', judul: 'Laporan',
