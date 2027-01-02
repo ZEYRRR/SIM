@@ -1,4 +1,5 @@
 /* Dokumen cetak A4: SK, surat usulan, profil/riwayat, rekap. */
+const KOP_SURAT = { kop_nsp: '510211050084', kop_alamat: 'Jalan Ujong Beurasok-Putroe Ijo Gampong Leuhan-Kec.Johan Pahlawan-Kab.Aceh Barat 23615', kop_web: 'ruhulqurani.id', kop_hp: '+62 821 9394 6338', kop_email: 'tibers.foundation@gmail.com' };
 const Cetak = {
   basis() { return location.href.replace(/#.*$/, '').replace(/[^/]*$/, ''); },
   dok(judul, isi, { css = '' } = {}) {
@@ -16,12 +17,12 @@ body{margin:0;font-family:"Source Serif 4","Times New Roman",Times,serif;font-si
 @media screen and (max-width:820px){.hal,.hal.lamp{width:auto;min-height:0;margin:8px;padding:14px}}
 @media print{html{background:#fff}.hal{box-shadow:none;margin:0;padding:0;width:auto;min-height:0}.hal.lamp{width:269mm;padding:0;min-height:0}.hal+.hal{break-before:page}.lamp{page:lamp}.noprint{display:none!important}}
 h1,h2,h3{margin:0}
-.kop{display:flex;align-items:center;gap:14px;border-bottom:3px double #13306E;padding-bottom:8px;margin-bottom:14px}
-.kop img{height:74px}
-.kop .t{flex:1;text-align:center;font-family:"Source Sans 3",Arial,sans-serif}
-.kop .t small{display:block;font-size:9pt;color:#333}
-.kop .t b{display:block;font-family:"Cormorant Garamond",Georgia,serif;font-size:19pt;color:#13306E;letter-spacing:.5px;line-height:1.1}
-.kop .t i{display:block;font-style:normal;font-size:10pt;font-weight:600}
+.kop{display:flex;align-items:center;justify-content:space-between;gap:2mm;border-bottom:2.5px solid #000;padding-bottom:1.5mm;margin-bottom:14px;color:#000;font-family:Arial,"Liberation Sans",Helvetica,sans-serif;text-align:center;line-height:1.2}
+.kop .l1{width:20mm;flex:none}.kop .l2{width:15.5mm;flex:none}.kop .t{flex:1;min-width:0}
+.kop .k1{font-size:14pt;font-weight:700}.kop .k2{font-size:18pt;font-weight:700;line-height:1.15}.kop .k3{font-size:12pt;font-weight:700}
+.kop table{width:auto;margin:1mm auto .6mm}.kop td{border:solid #000;border-width:1px 1px 1px 0;width:6mm;padding:0 1mm;text-align:center;font-size:11pt;line-height:1.3}.kop td:first-child{width:12mm;border-left-width:1px}
+.kop .k4{font-size:8pt;white-space:nowrap}.kop .k4 span{margin:0 1.5mm}.kop .k4 u{color:#0000EE}
+@media screen and (max-width:820px){.kop .l1{width:11vw}.kop .l2{width:8.5vw}.kop .k1{font-size:3.1vw}.kop .k2{font-size:4vw}.kop .k3{font-size:2.6vw}.kop td,.kop td:first-child{width:auto;padding:0 .9vw;font-size:2.4vw}.kop .k4{font-size:1.75vw}.kop .k4 span{margin:0 .8vw}}
 .tengah{text-align:center}.ka{text-align:right}.tebal{font-weight:700}.miring{font-style:italic}.garis{text-decoration:underline}
 table{border-collapse:collapse;width:100%}
 .tb th,.tb td{border:1px solid #444;padding:4px 6px;vertical-align:top;font-size:10.5pt}
@@ -38,11 +39,12 @@ table{border-collapse:collapse;width:100%}
 ${css}
 </style></head><body>${isi}</body></html>`;
   },
+  /** kop resmi surat (bukan SK: SK punya kepala sendiri di skHTML) */
   kop() {
-    const P = D.meta.pengaturan;
-    return `<div class="kop"><img src="assets/logo-kop.png" alt=""><div class="t"><small>${esc(P.yayasan).toUpperCase()}</small><b>DAYAH RUHUL QUR'ANI MEULABOH</b>
-      <i>NPSN MA ${esc(P.npsn_ma)} · MTs ${esc(P.npsn_mts)}${P.izin ? ' · Izin Operasional ' + esc(P.izin) : ''}</i>
-      <small>${esc(P.alamat)}${P.telepon ? ' · Telp. ' + esc(P.telepon) : ''}${P.email ? ' · ' + esc(P.email) : ''}</small></div><div style="width:46px"></div></div>`;
+    const K = { ...KOP_SURAT, ...Object.fromEntries(Object.entries(D.meta.pengaturan).filter(([k, v]) => k in KOP_SURAT && v)) };
+    return `<div class="kop"><img class="l1" src="assets/logo-tibers.png" alt=""><div class="t"><div class="k1">YAYASAN TIBERS MEULABOH</div><div class="k2">DAYAH RUHUL QUR’ANI</div><div class="k3">MEULABOH-ACEH BARAT</div>
+      <table><tr><td>NSP</td><td>:</td>${[...K.kop_nsp.replace(/\s/g, '')].map(x => `<td>${esc(x)}</td>`).join('')}</tr></table>
+      <div class="k4">${esc(K.kop_alamat)}</div><div class="k4"><span>Website: ${esc(K.kop_web)}</span><span>Hotline: ${esc(K.kop_hp)}</span><span>Email : <u>${esc(K.kop_email)}</u></span></div></div><img class="l2" src="assets/logo-full.png" alt=""></div>`;
   },
   ttdSekjen(kota) {
     const P = D.meta.pengaturan;

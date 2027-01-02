@@ -50,7 +50,7 @@ Hal.pengaturan = () => {
   <section class="kartu"><div class="kartu-h"><h2>Identitas & kop</h2><button class="btn kecil" data-act="ubahIdentitasLembaga">Ubah</button></div>
     <dl class="dl"><dt>Lembaga</dt><dd>${esc(P.nama)}</dd><dt>Yayasan</dt><dd>${esc(P.yayasan)}</dd><dt>Pimpinan</dt><dd>${esc(P.pimpinan)}<small class="blok muted">${esc(P.jabatan_pimpinan)} · TTD SK: ${esc(P.ttd_sk)}</small></dd>
       <dt>Sekjen</dt><dd>${P.sekjen ? esc(P.sekjen) : '<span class="pil peringatan">belum diisi</span> <button class="lnk" data-act="ubahIdentitasLembaga">Isi sekarang</button>'}</dd><dt>NPSN</dt><dd>MA ${esc(P.npsn_ma)} · MTs ${esc(P.npsn_mts)}</dd><dt>Alamat</dt><dd>${esc(P.alamat || '–')}</dd>
-      <dt>Kontak</dt><dd>${esc(P.telepon || '–')} · ${esc(P.email || '–')}</dd><dt>Izin operasional</dt><dd>${esc(P.izin || '–')}</dd></dl></section>
+      <dt>Kontak</dt><dd>${esc(P.telepon || '–')} · ${esc(P.email || '–')}</dd><dt>Izin operasional</dt><dd>${esc(P.izin || '–')}</dd><dt>Kop surat</dt><dd>NSP ${esc(P.kop_nsp || KOP_SURAT.kop_nsp)}<small class="blok muted">${esc(P.kop_hp || KOP_SURAT.kop_hp)} · ${esc(P.kop_email || KOP_SURAT.kop_email)}</small></dd></dl></section>
   <section class="kartu"><h2>Aturan JP & amanah</h2>
     <dl class="dl"><dt>1 JP</dt><dd>${A.jp.menit} menit</dd><dt>Sekali masuk</dt><dd>Madrasah ${A.jp.madrasah}, tahfidz ${A.jp.tahfiz}, LPP ${A.jp.lpp} JP</dd><dt>JP per bulan</dt><dd>A ≥ ${A.batas_jp.a}, B ≥ ${A.batas_jp.b}, C ≥ ${A.batas_jp.c}, D ≥ ${A.batas_jp.d}</dd><dt>Poin panitia</dt><dd>Pimpinan ${A.poin.ketua}, koordinator ${A.poin.koord}, anggota ${A.poin.anggota}</dd><dt>Syarat amanah</dt><dd>${A.syarat.khidmat} tahun, ${A.syarat.pendidikan}, predikat ${A.syarat.tingkat}</dd></dl>
     <div class="aksi-baris"><button class="btn sek" data-act="aturMandat">JP, batas & poin</button><button class="btn sek" data-act="aturSyarat">Syarat kesiapan</button></div>
@@ -136,7 +136,8 @@ Aksi.ubahIdentitasLembaga = async () => {
   const v = await UI.form('Identitas & kop', [{ k: 'nama', t: 'Nama lembaga', lebar: 'penuh' }, { k: 'yayasan', t: 'Yayasan', lebar: 'penuh' }, { k: 'pimpinan', t: 'Pimpinan (nama + gelar)', lebar: 'penuh' },
     { k: 'jabatan_pimpinan', t: 'Jabatan pimpinan', lebar: 'penuh' }, { k: 'ttd_sk', t: 'Nama penanda tangan SK (huruf besar)' }, { k: 'sekjen', t: 'Nama lengkap Sekjen (dengan gelar)', ph: 'contoh: Tgk. Muhammad ..., S.Pd.' },
     { k: 'npsn_ma', t: 'NPSN MA' }, { k: 'npsn_mts', t: 'NPSN MTs' }, { k: 'alamat', t: 'Alamat', tipe: 'area', baris: 2 }, { k: 'telepon', t: 'Telepon' }, { k: 'email', t: 'Email lembaga' },
-    { k: 'izin', t: 'Nomor izin operasional' }, { k: 'kota', t: 'Kota penetapan' }], P, { lebar: 'lebar' });
+    { k: 'izin', t: 'Nomor izin operasional' }, { k: 'kota', t: 'Kota penetapan' },
+    { k: 'kop_nsp', t: 'Kop surat: NSP' }, { k: 'kop_hp', t: 'Kop surat: hotline' }, { k: 'kop_web', t: 'Kop surat: website' }, { k: 'kop_email', t: 'Kop surat: email' }, { k: 'kop_alamat', t: 'Kop surat: alamat', lebar: 'penuh' }], { ...KOP_SURAT, ...P }, { lebar: 'lebar' });
   if (!v) return; await Store.putMeta('pengaturan', { ...P, ...v }); await Store.log('Ubah identitas lembaga', ''); UI.toast('Identitas disimpan'); App.bangunShell(); App.route();
 };
 Aksi.ujiAlih = async () => {
