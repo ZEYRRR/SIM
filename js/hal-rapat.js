@@ -93,7 +93,7 @@ function simpanRapat() {
     } catch (e) {
       console.warn('rapat', e);
       if (RR.r === r) { ketSimpan('luring', navigator.onLine ? 'Belum tersimpan, dicoba lagi' : 'Tidak ada sinyal. Aman di perangkat ini'); RR.tunda = setTimeout(simpanRapat, 12000); }
-      if (/Hanya Sekjen/.test(e.message || '')) { clearTimeout(RR.tunda); UI.toast(e.message, 'bahaya'); }
+      if (/Hanya Sekjen|dikunci/.test(e.message || '')) { clearTimeout(RR.tunda); UI.toast(e.message, 'bahaya'); }
       return false;
     }
   });
@@ -119,7 +119,7 @@ function muatRapat(id) {
   const pindah = !RR.r || RR.r.id !== id; RR.r = lengkapiRapat(a);
   if (pindah) { Object.assign(RR, { f: kosongCatatan('keputusan'), ubah: -1, baru: -1, cari: '', kotor: false, kirim: [], tayang: RR.r.sifat === 'Tertutup' ? 'tutup' : 'buka', ket: '' }); }
   let c = null; try { c = JSON.parse(localStorage.getItem(kunciCad(id)) || 'null'); } catch (e) { c = null; }
-  if (c && a.status !== 'sah') { RR.r = lengkapiRapat(c); setTimeout(() => { UI.toast('Catatan yang belum sempat terkirim dipulihkan'); rapatBerubah(); }, 0); }
+  if (c && a.status !== 'sah' && !kunciRapat(a)) { RR.r = lengkapiRapat(c); setTimeout(() => { UI.toast('Catatan yang belum sempat terkirim dipulihkan'); rapatBerubah(); }, 0); }
   return true;
 }
 /** dipakai Store: jangan muat ulang data saat catatan belum terkirim atau layar sedang penuh */
@@ -195,11 +195,11 @@ ${L.length ? `<ol class="pt">${L.map((x, i) => barisCatatan(x, i + 1, 1)).join('
   tutup() {
     const R = RR.r, k = kurangRapat(R), n = k.filter(x => !x.ok).length;
     return `<div class="dua"><section class="kartu bg"><h2>Penutup</h2><div class="gf g2">${rf('Waktu selesai', `<div class="tb">${rin('selesai', 'time')}<button type="button" class="btn sek" data-a="sekarang">Sekarang</button></div>`)}${rf('Cara mengambil keputusan', rpil('cara', CARA_RAPAT))}${rf('Kesimpulan rapat', `<textarea data-r="simpul" rows="3" placeholder="Ringkas hasil rapat dalam satu atau dua kalimat">${esc(R.simpul)}</textarea>`, 'penuh')}${rf('Rapat berikutnya', rin('lanjut', 'date'))}${rf('Yang akan dibahas', rin('lanjutHal'))}</div><h3>Lampiran</h3><div class="cips">${LAMPIRAN_RAPAT.map(l => rcip(l, R.lamp.includes(l), 'lamp')).join('')}</div></section>
-<section class="kartu bg"><h2>Kelengkapan notulen</h2><ul class="lkp">${k.map(x => `<li class="${x.ok ? 'ok' : ''}"><i>${x.ok ? ri('cek') : ''}</i><span>${esc(x.t)}</span>${x.ok ? '' : `<a class="rlnk" href="${keRapat(x.h)}">Lengkapi</a>`}</li>`).join('')}</ul>${R.status === 'draf' ? `<button class="btn es lebar" data-a="ajukan" ${n ? 'disabled' : ''}>${ri('kirim')}Ajukan ke Sekjen</button>${n ? `<p class="ket">Masih ada ${n} bagian yang perlu dilengkapi.</p>` : ''}` : `<a class="btn lebar" href="${keRapat('sah')}">Lihat pengesahan</a>`}</section></div>`;
+<section class="kartu bg"><h2>Kelengkapan notulen</h2><ul class="lkp">${k.map(x => `<li class="${x.ok ? 'ok' : ''}"><i>${x.ok ? ri('cek') : ''}</i><span>${esc(x.t)}</span>${x.ok ? '' : `<a class="rlnk" href="${keRapat(x.h)}">Lengkapi</a>`}</li>`).join('')}</ul>${R.status === 'draf' && !kunciRapat(R) ? `<button class="btn es lebar" data-a="ajukan" ${n ? 'disabled' : ''}>${ri('kirim')}Ajukan ke Sekjen</button>${n ? `<p class="ket">Masih ada ${n} bagian yang perlu dilengkapi.</p>` : ''}` : `<a class="btn lebar" href="${keRapat('sah')}">Lihat pengesahan</a>`}</section></div>`;
   },
   sah() {
     const R = RR.r, s = R.status === 'sah', aju = R.status === 'ajukan', T = urutCatatan(R).filter(putusRapat), dl = L => `<dl class="id">${L.filter(x => x[1]).map(([a, b]) => `<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}</dl>`;
-    const kaki = s ? `<p>Disahkan oleh ${esc(R.sah_oleh)}, ${fmtTgl(R.sah_tgl)}. Isinya terkunci.</p><button class="btn sek" data-a="buka" data-sekjen>${ri('kunci')}Buka kunci</button><a class="btn es" href="#/persuratan/notulen/${R.id}">${ri('cetak')}Cetak notulen</a>`
+    const kaki = kunciRapat(R) ? `<p>${s ? `Disahkan oleh ${esc(R.sah_oleh)}, ${fmtTgl(R.sah_tgl)}. ` : ''}Tahun ajaran ini sudah dikunci.</p><a class="btn es" href="#/persuratan/notulen/${R.id}">${ri('cetak')}Cetak notulen</a>` : s ? `<p>Disahkan oleh ${esc(R.sah_oleh)}, ${fmtTgl(R.sah_tgl)}. Isinya terkunci.</p><button class="btn sek" data-a="buka" data-sekjen>${ri('kunci')}Buka kunci</button><a class="btn es" href="#/persuratan/notulen/${R.id}">${ri('cetak')}Cetak notulen</a>`
       : aju ? `<p>${Store.penuh ? 'Setelah disahkan, isi notulen terkunci.' : 'Notulen sudah diajukan. Pengesahan dilakukan oleh Sekjen.'}</p><button class="btn sek" data-a="kembali" data-sekjen>Kembalikan ke notulis</button><button class="btn es" data-a="sahkan" data-sekjen>${ri('cek')}Sahkan notulen</button>` : `<p>Notulen belum diajukan oleh notulis.</p><a class="btn" href="${keRapat('tutup')}">Ke Penutup</a>`;
     return `<section class="kartu rsah"><div class="sah-h">${logoRQ()}<span>Dayah Ruhul Qur'ani Meulaboh</span><hr><h1>Notulen ${esc(R.nama)}</h1>${s ? '' : `<span class="pil peringatan">${aju ? 'Menunggu pengesahan' : 'Belum diajukan'}</span>`}</div>
 ${babNotulen(R).map(([j, isi]) => `<div class="bab"><h3>${j}</h3>${typeof isi === 'function' ? isi({ dl, daftar: L => `<ol class="sa">${L.map(x => `<li>${esc(x)}</li>`).join('')}</ol>`,
@@ -253,7 +253,7 @@ Hal.rapat = (id, hal = 'siap') => {
 function kulitRapat() {
   const R = RR.r, kn = LANGKAH_RAPAT.findIndex(x => x[0] === RR.hal), [kk, kt] = RR.ket || ['', 'Tersimpan otomatis'];
   return `<section class="kep"><div class="kep-a">${logoRQ()}<div><span>Dayah Ruhul Qur'ani Meulaboh</span><h1>${esc(R.nama)}</h1><p>${[hariTgl(R.tanggal), waktuRapat(R) && 'pukul ' + waktuRapat(R), esc(R.tempat)].filter(Boolean).join(', ')}</p></div></div>
-<div class="kep-b"><a class="kep-k" href="#/persuratan/rapat/${R.id}">${ikon('kiri', 'kecil')} Ringkasan rapat</a><span class="simpan ${kk}" role="status">${R.status === 'sah' ? 'Sudah disahkan dan terkunci' : kt}</span></div></section>
+<div class="kep-b"><a class="kep-k" href="#/persuratan/rapat/${R.id}">${ikon('kiri', 'kecil')} Ringkasan rapat</a><span class="simpan ${kk}" role="status">${kunciRapat(R) ? 'Terkunci, hanya bisa dilihat' : R.status === 'sah' ? 'Sudah disahkan dan terkunci' : kt}</span></div></section>
 <nav class="lgk" aria-label="Langkah rapat">${LANGKAH_RAPAT.map(([k, t], i) => `<a href="${keRapat(k)}" ${i === kn ? 'aria-current="step"' : ''}>${i < 5 ? `<i>${i + 1}</i>` : ''}${t}</a>`).join('')}</nav><div class="rr-isi">${HR[RR.hal]()}</div>`;
 }
 function pasangRapat() {
@@ -265,7 +265,7 @@ function gambarRapat(fokus) {
   a.innerHTML = kulitRapat(); pasangRapat();
   if (fokus) { const t = $('#rrIsi'); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }
 }
-const rapatTerkunci = () => RR.r.status === 'sah' && (UI.toast('Notulen sudah disahkan dan terkunci', 'peringatan'), true);
+const kunciRapat = r => Hitung.kunciCatatan('rapat', r), rapatTerkunci = () => (RR.r.status === 'sah' || kunciRapat(RR.r)) && (UI.toast(kunciRapat(RR.r) ? 'Tahun ajaran ini sudah dikunci' : 'Notulen sudah disahkan dan terkunci', 'peringatan'), true);
 const ubahRapat = fokus => { rapatBerubah(); gambarRapat(fokus); };
 function tambahCatatan() {
   if (rapatTerkunci()) return; const F = RR.f, R = RR.r, t = F.t.trim(), b = CATATAN[F.j].b ? F.b : '';
@@ -327,7 +327,7 @@ document.addEventListener('input', e => {
   const t = e.target; if (!t.closest('.rr')) return;
   if (t.id === 'rrIsi') RR.f.t = t.value;
   else if (t.id === 'cariAg') { RR.cari = t.value; $('#hslAg').innerHTML = hasilCariAgenda(); }
-  else if (t.dataset.r && t.tagName !== 'SELECT' && RR.r.status !== 'sah') { RR.r[t.dataset.r] = t.dataset.r === 'tamu' ? t.value.split('\n').map(x => x.trim()).filter(Boolean) : t.value; rapatBerubah(); }
+  else if (t.dataset.r && t.tagName !== 'SELECT' && RR.r.status !== 'sah' && !kunciRapat(RR.r)) { RR.r[t.dataset.r] = t.dataset.r === 'tamu' ? t.value.split('\n').map(x => x.trim()).filter(Boolean) : t.value; rapatBerubah(); }
 });
 document.addEventListener('change', e => {
   const t = e.target, d = t.dataset, R = RR.r; if (!t.closest('.rr')) return;

@@ -190,12 +190,18 @@ const Store = {
     const arr = D[kol]; const i = arr.findIndex(x => x.id === obj.id);
     if (PEM_KOL.includes(kol) && !obj.sem) obj.sem = i >= 0 ? SEM_AWAL : Hitung.semLihat; // data lama tanpa tanda = semester awal
     const lama = i >= 0 ? arr[i] : null;
+    this.jaga(kol, obj, lama);
     if (i >= 0) arr[i] = obj; else arr.push(obj);
     try { await this._tulis([{ koleksi: kol, id: obj.id, data: obj }]); }
     catch (e) { if (i >= 0) arr[i] = lama; else arr.pop(); throw e; }
     return obj;
   },
+  /** menolak perubahan pada semester yang sudah dikunci Sekjen (basis data juga menolaknya) */
+  jaga(kol, ...L) {
+    for (const o of L) { const k = o && Hitung.kunciCatatan(kol, o); if (k) throw new Error(`${Hitung.semKey(k).nama} sudah dikunci, jadi datanya hanya bisa dilihat`); }
+  },
   async putMany(kol, list) {
+    list.forEach(o => { const a = o.id && D[kol].find(x => x.id === o.id); this.jaga(kol, PEM_KOL.includes(kol) && !o.sem ? { sem: a ? SEM_AWAL : Hitung.semLihat } : o, a); });
     list.forEach(o => { if (!o.id) o.id = uid(kol.slice(0, 2) + '_'); o.diubah = new Date().toISOString(); o.diubah_oleh = this.namaSaya;
       const i = D[kol].findIndex(x => x.id === o.id);
       if (PEM_KOL.includes(kol) && !o.sem) o.sem = i >= 0 ? SEM_AWAL : Hitung.semLihat; if (i >= 0) D[kol][i] = o; else D[kol].push(o); });
@@ -217,6 +223,7 @@ const Store = {
   /** hapus banyak sekaligus; isi lama masuk tempat sampah dalam satu grup */
   async delMany(kol, ids) {
     ids = ids.filter(id => D[kol].some(x => x.id === id)); if (!ids.length) return;
+    this.jaga(kol, ...D[kol].filter(x => ids.includes(x.id)));
     if (kol !== 'sampah' && kol !== 'log') await this.putMany('sampah', D[kol].filter(x => ids.includes(x.id)).map(o => this._bungkus(kol, o)));
     if (this.mode === 'cloud') {
       this._menulis++;
@@ -237,6 +244,7 @@ const Store = {
   /** langsung: tanpa tempat sampah (data turunan/latihan) · data: isi asli bila catatan sempat diubah sebelum dihapus */
   async del(kol, id, { langsung, data } = {}) {
     if (!D[kol].some(x => x.id === id)) return;
+    this.jaga(kol, D[kol].find(x => x.id === id));
     const smp = langsung || kol === 'sampah' || kol === 'log' ? null : await this.put('sampah', this._bungkus(kol, data || D[kol].find(x => x.id === id)));
     try { await this._del(kol, id); }
     catch (e) { if (smp) await this._del('sampah', smp.id).catch(() => { }); throw e; }
@@ -272,7 +280,11 @@ const Store = {
 
   /* ---------- cadangan ---------- */
   async pulihkan(isi) {
-    const baris = this.keBaris(isi);
+    // semester yang terkunci tidak disentuh; kunci dari cadangan ditulis paling akhir supaya isinya sempat masuk
+    const tetap = (kol, o) => !!o && (kol === 'arsip' ? !!o.terkunci : !!Hitung.kunciCatatan(kol, o));
+    const kini = new Map(KOLEKSI.flatMap(k => (D[k] || []).filter(o => tetap(k, o)).map(o => [k + '|' + o.id, { koleksi: k, id: o.id, data: o }])));
+    const baris = this.keBaris(isi).filter(r => r.koleksi === 'meta' || !(kini.has(r.koleksi + '|' + r.id) || (r.koleksi !== 'arsip' && Hitung.kunciCatatan(r.koleksi, r.data))))
+      .sort((a, b) => (a.koleksi === 'arsip') - (b.koleksi === 'arsip'));
     if (this.mode === 'cloud') {
       for (let i = 0; i < baris.length; i += 400) {
         const { error } = await this.sb.from('rq_data').upsert(baris.slice(i, i + 400), { onConflict: 'koleksi,id' });
@@ -280,7 +292,7 @@ const Store = {
       }
       await this.muatCloud();
     } else {
-      this.terapkan(baris);
+      this.terapkan([...baris, ...kini.values()]);
       localStorage.setItem(LS_KEY, JSON.stringify(this.ekspor()));
     }
   },

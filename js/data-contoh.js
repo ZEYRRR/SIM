@@ -211,7 +211,7 @@ const DataContoh = {
         const total = n.total * (mundur <= 2 ? f : f) , jp = n.jp * f;
         data[s.id] = { skala: 'jp', total: bulat(total, 1), jp: Math.round(jp), tingkat: null }; });
       Object.values(data).forEach(v => { const b = A.batas_jp; v.tingkat = v.total >= b.a ? 'A' : v.total >= b.b ? 'B' : v.total >= b.c ? 'C' : v.total >= b.d ? 'D' : 'E'; });
-      arsip.push({ id: k, sem: sm.nama, terkunci: true, tanggal: sm.selesai, data, contoh: true });
+      arsip.push({ id: k, sem: sm.nama, terkunci: k < '2024-1', kunci_isi: k >= SEM_MULAI && k < '2024-1', tanggal: sm.selesai, data, contoh: true });
     });
 
     const keputusan = Keputusan.bawaan();

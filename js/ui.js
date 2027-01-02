@@ -31,6 +31,7 @@ const IKON = {
   lpp: '<circle cx="12" cy="9" r="6"/><path d="M8.5 14l-1.5 7 5-3 5 3-1.5-7"/>',
   kalender: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
   sk: '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>',
+  tahun: '<path d="M4 7h16v13H4zM3 3.5h18V7H3z"/><path d="M9.5 11h5"/>',
   persuratan: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 7l8.5 6.5L20.5 7"/>',
   laporan: '<path d="M5 3h14v18H5z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
   keputusan: '<path d="M4 12l5 5L20 6"/>',
@@ -221,8 +222,8 @@ const UI = {
     const kini = Hitung.semester().key, k = Hitung.semLihat, daftar = Hitung.semesterTersedia(), i = daftar.indexOf(k);
     const geser = (arah, j, lbl) => { const ke = daftar[j];
       return `<button class="sem-geser" data-act="semGeser" data-ke="${ke || ''}" ${ke ? '' : 'disabled'} aria-label="${lbl}" title="${ke ? lbl + ': ' + Hitung.semKey(ke).nama : lbl}">${arah}</button>`; };
-    const opsi = daftar.map(x => `<option value="${x}" ${x === k ? 'selected' : ''}>${Hitung.semKey(x).nama}${x === kini ? ' ' : x > kini ? ' · berikutnya' : ''}${Hitung.adaPem(x) ? '' : Hitung.arsip(x) ? ' (arsip)' : ''}</option>`).join('');
-    const status = k === kini ? '<span class="pil ok">Berjalan</span>'
+    const opsi = daftar.map(x => `<option value="${x}" ${x === k ? 'selected' : ''}>${Hitung.semKey(x).nama}${x === kini ? ' ' : x > kini ? ' · berikutnya' : ''}${Hitung.semTerkunci(x) ? (x === k ? '' : ' · terkunci') : Hitung.adaPem(x) ? '' : Hitung.arsip(x) ? ' (arsip)' : ''}</option>`).join('');
+    const status = Hitung.semTerkunci(k) ? `<span class="pil info">Terkunci</span>${k === kini ? '' : '<button class="btn sek kecil" data-act="semKini">↺ Kembali ke semester berjalan</button>'}` : k === kini ? '<span class="pil ok">Berjalan</span>'
       : `<span class="pil peringatan">${k > kini ? 'Semester berikutnya' : 'Semester lalu'}</span><button class="btn sek kecil" data-act="semKini">↺ Kembali ke semester berjalan</button>`;
     return `<div class="sem-bar"><div class="sem-pilih">${geser('‹', i + 1, 'Semester sebelumnya')}<select data-ubah="gantiSem" aria-label="Pilih semester">${opsi}</select>${geser('›', i - 1, 'Semester berikutnya')}</div>
       <div class="sem-status">${status}${tambahan}</div></div>`;

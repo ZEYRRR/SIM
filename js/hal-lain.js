@@ -40,7 +40,7 @@ Hal.pengaturan = () => {
   const html = `${UI.hero('Pengaturan', 'Identitas, aturan, cadangan, dan akun', { ayat: 'sk', })}
   ${Store.petugas ? `<section class="kartu peran-k"><div class="kartu-h"><h2>Akun Anda</h2>${UI.pil('Petugas input', 'info')}</div>
     <p class="small">Masuk sebagai <b>${esc(Store.namaSaya)}</b>${Store.namaAkun && Store.user?.email ? ` (${esc(Store.user.email)})` : ''}. Petugas dapat <b>menambah, mengubah, dan menghapus</b> data SDM, pemetaan tugas, kegiatan, prestasi, lomba, dan draf SK, serta impor Excel.</p>
-    <p class="small muted">Yang tetap dilakukan Sekjen: menerbitkan/membatalkan SK, aturan JP & predikat, usulan amanah, arsip semester, identitas lembaga, pulihkan cadangan, dan pengelolaan akun. Setiap perubahan Anda tercatat atas nama Anda.</p></section>` : ''}
+    <p class="small muted">Yang tetap dilakukan Sekjen: menerbitkan/membatalkan SK, aturan JP & predikat, usulan amanah, mengunci tahun ajaran, identitas lembaga, pulihkan cadangan, dan pengelolaan akun. Setiap perubahan Anda tercatat atas nama Anda.</p></section>` : ''}
   <section class="kartu uji-k ${uji ? 'nyala' : ''}" data-sekjen><div class="kartu-h"><h2>Mode uji coba</h2><span class="pil ${uji ? 'peringatan' : 'ok'}">${uji ? 'Aktif' : 'Mati · mode resmi'}</span></div>
     ${uji ? `<p class="small">Semua data, termasuk SK terbit, <b>boleh dihapus permanen</b>. Tersimpan <b>${jml}</b> catatan.</p>
     <div class="aksi-baris"><button class="btn sek bahaya" data-act="ujiKosongkan">${ikon('tutup', 'kecil')} Kosongkan semua data</button><button class="btn sek" data-act="ujiIsiContoh">Isi data contoh</button><button class="btn" data-act="ujiAlih">Matikan uji coba</button></div>
@@ -165,7 +165,7 @@ Aksi.ujiIsiContoh = async () => {
 Aksi.hapusContoh = async () => {
   if (!await UI.konfirmasi('Hapus data contoh', 'Semua catatan bertanda <b>data contoh</b> (SDM, riwayat, arsip, SK, lomba, dll.) akan dihapus permanen. Data yang Anda masukkan sendiri tidak terhapus. Sebaiknya cadangkan dulu.', 'Hapus data contoh', 1)) return;
   let n = 0;
-  for (const k of KOLEKSI) for (const o of D[k].filter(x => x.contoh)) {
+  for (const k of ['arsip', ...KOLEKSI.filter(x => x !== 'arsip')]) for (const o of D[k].filter(x => x.contoh)) { // kunci dilepas lebih dulu
     try { if (k === 'arsip' && o.terkunci) await Store.put('arsip', { ...o, terkunci: false, alasan_buka: 'Hapus data contoh' }); await Store.del(k, o.id, { langsung: 1 }); n++; } catch (e) { console.warn(e); }
   }
   for (const u of D.unit) if (u.kepala && !Hitung.sdm(u.kepala)) await Store.put('unit', { ...u, kepala: null });

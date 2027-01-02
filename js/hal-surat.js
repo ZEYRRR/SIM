@@ -61,7 +61,7 @@ function pengingatSurat() {
     if (st === 'Lewat batas') out.unshift({ jenis: 'persuratan', t: `Disposisi lewat batas: ${s.perihal}`, go });
     else if (st === 'Belum diproses') out.push({ jenis: 'persuratan', t: `Surat dari ${s.pihak} belum ditindaklanjuti: ${s.perihal}`, go });
   });
-  D.rapat.forEach(r => {
+  D.rapat.filter(r => !Hitung.kunciCatatan('rapat', r)).forEach(r => {
     const st = statusRapat(r)[0], [t, h] = { 'Menunggu pengesahan': ['Notulen menunggu pengesahan', 'sah'], 'Belum ada notulen': ['Notulen belum diisi', 'tulis'], 'Sedang dicatat': ['Notulen belum diajukan', 'tutup'] }[st] || [];
     if (t && (st !== 'Sedang dicatat' || r.tanggal < iso(hariIni()))) out.push({ jenis: 'persuratan', t: `${t}: ${r.nama}`, go: `#/rapat/${r.id}/${h}` });
   });

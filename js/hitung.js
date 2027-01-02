@@ -12,6 +12,7 @@ const GOLONGAN = {
 const STATUS_SDM = ['Tetap', 'Tidak Tetap', 'Musiman'];
 const TINGKAT = ['E', 'D', 'C', 'B', 'A']; // predikat mandat, dari terendah ke tertinggi
 const PEM_KOL = ['roster', 'halaqah', 'cabang', 'musyrif', 'bu']; // pemetaan tugas yang disimpan per semester
+const SEM_MULAI = '2023-1'; // pencatatan dimulai tahun ajaran 2023/2024
 const SEM_AWAL = '2026-1'; // data pemetaan lama (tanpa kolom sem) dianggap milik Ganjil 2026/2027
 const KET_PREDIKAT = { A: 'Sangat tinggi', B: 'Tinggi', C: 'Sedang', D: 'Cukup', E: 'Rendah' };
 const PREDIKAT_LAMA = { Pratama: 'E', Madya: 'D', Utama: 'B', Paripurna: 'A' }; // istilah lama -> predikat baru
@@ -99,14 +100,23 @@ const Hitung = {
   set semLihat(k) { this._semLihat = k && k !== this.semester().key ? k : null; this.reset(); },
   pem(kol, key = this.semLihat) { return (D[kol] || []).filter(x => (x.sem || SEM_AWAL) === key); },
   adaPem(key) { return PEM_KOL.some(k => this.pem(k, key).length); },
-  /** semester yang bisa dipilih: dari data paling awal sampai semester berikutnya */
+  /* ---------- kunci semester ----------
+     Aturan ini harus sama dengan fungsi rq_semester di supabase/schema.sql. */
+  /** semester pemilik satu catatan: pemetaan dari kolom sem, lainnya dari tanggalnya; '' bila tidak terikat semester */
+  semCatatan(kol, o) {
+    if (PEM_KOL.includes(kol)) return o.sem || SEM_AWAL;
+    if (kol === 'riwayat' && o.jenis === 'jabatan') return ''; // jabatan bisa berjalan lintas tahun
+    const t = { sk: () => o.tgl_tetap || o.tgl_acara, surat: () => o.arah === 'masuk' ? o.tgl_terima || o.tanggal : o.tanggal }[kol] || (['rapat', 'kegiatan', 'lomba', 'prestasi', 'riwayat', 'usulan'].includes(kol) ? () => o.tanggal : null);
+    const m = t && /^(\d{4})-(\d{2})/.exec(t() || ''); return m ? +m[2] >= 7 ? `${m[1]}-1` : `${m[1] - 1}-2` : '';
+  },
+  semTerkunci(key) { return D.arsip.some(a => a.id === key && a.terkunci && a.kunci_isi); },
+  /** kunci semester bila catatan ini terkunci, selain itu '' */
+  kunciCatatan(kol, o) { const k = this.semCatatan(kol, o); return k && this.semTerkunci(k) ? k : ''; },
+  /** semester yang bisa dipilih: dari awal pencatatan sampai semester berikutnya */
   semesterTersedia() {
-    const kini = this.semester().key, ada = new Set([kini, SEM_AWAL]);
-    PEM_KOL.forEach(k => D[k].forEach(x => ada.add(x.sem || SEM_AWAL)));
-    D.arsip.forEach(a => /^\d{4}-[12]$/.test(a.id) && ada.add(a.id));
-    const urut = [...ada].sort(); const awal = urut[0];
+    const kini = this.semester().key;
     const [t, s] = kini.split('-').map(Number), depan = s === 1 ? `${t}-2` : `${t + 1}-1`;
-    return this.daftarSemester(this.semKey(awal).mulai, depan).reverse();
+    return this.daftarSemester(this.semKey(SEM_MULAI).mulai, depan).reverse();
   },
 
   /* ---------- akses data ---------- */

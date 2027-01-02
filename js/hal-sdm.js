@@ -292,8 +292,9 @@ Aksi.ubahRiwayat = async el => {
 const MILIK_SDM = { pendidikan: 'sdm', tugas: 'sdm', piket: 'sdm', riwayat: 'sdm', prestasi: 'sdm', usulan: 'sdm', musyrif: 'sdm', roster: 'guru' };
 Aksi.hapusSDM = async el => {
   const s = Hitung.sdm(el.dataset.id); if (!s || !modeUji()) return;
+  const id = s.id, terkunci = KOLEKSI.filter(k => !['sdm', 'arsip', 'log', 'sampah'].includes(k)).some(k => D[k].some(o => Hitung.kunciCatatan(k, o) && JSON.stringify(o).includes(`"${id}"`)));
+  if (terkunci) return UI.toast(s.nama + ' tercatat di tahun yang sudah dikunci. Pakai "Tandai keluar" saja.', 'peringatan');
   if (!await UI.konfirmasi('Hapus SDM', `<b>${esc(s.nama)}</b> akan dihapus beserta riwayat, pendidikan, prestasi, tugas, dan jadwalnya. Namanya juga dicabut dari halaqah, cabang LPP, Badan Usaha, lomba, dan susunan panitia SK.<br><br>Masih bisa dikembalikan dari Tempat sampah selama 30 hari.`, 'Hapus', 1)) return;
-  const id = s.id;
   const bersih = v => Array.isArray(v) ? v.filter(x => x !== id).map(bersih) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, x === id ? '' : bersih(x)])) : v;
   try {
     for (const k of KOLEKSI) {

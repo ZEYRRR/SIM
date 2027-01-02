@@ -88,8 +88,31 @@ create policy "sekjen_insert" on public.rq_data for insert to authenticated with
 create policy "sekjen_update" on public.rq_data for update to authenticated using (public.is_sekjen()) with check (public.is_sekjen());
 create policy "sekjen_delete" on public.rq_data for delete to authenticated using (public.is_sekjen());
 
+-- Semester pemilik satu catatan ("2023-1" = Ganjil 2023/2024). Aturannya sama dengan Hitung.semCatatan di js/hitung.js.
+create or replace function public.rq_semester(p_kol text, p_data jsonb)
+returns text language sql immutable set search_path = public as $$
+  select case
+    when p_kol in ('roster','halaqah','cabang','musyrif','bu') then coalesce(nullif(p_data ->> 'sem', ''), '2026-1')
+    when t ~ '^[0-9]{4}-[0-9]{2}' then
+      case when substr(t, 6, 2)::int >= 7 then substr(t, 1, 4) || '-1' else (substr(t, 1, 4)::int - 1)::text || '-2' end
+    else '' end
+  from (select case
+    when p_kol = 'sk' then coalesce(nullif(p_data ->> 'tgl_tetap', ''), p_data ->> 'tgl_acara')
+    when p_kol = 'surat' and p_data ->> 'arah' = 'masuk' then coalesce(nullif(p_data ->> 'tgl_terima', ''), p_data ->> 'tanggal')
+    when p_kol = 'riwayat' and p_data ->> 'jenis' = 'jabatan' then ''
+    when p_kol in ('surat','rapat','kegiatan','lomba','prestasi','riwayat','usulan') then p_data ->> 'tanggal'
+    else '' end as t) x
+$$;
+create or replace function public.rq_sem_terkunci(p_kol text, p_data jsonb)
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.rq_data a where a.koleksi = 'arsip' and a.id = public.rq_semester(p_kol, p_data)
+    and a.data ->> 'terkunci' = 'true' and a.data ->> 'kunci_isi' = 'true')
+$$;
+revoke all on function public.rq_sem_terkunci(text, jsonb) from public, anon;
+
 -- Penjaga data (berjalan di basis data, tidak bisa dilewati dari web):
 --  · arsip semester terkunci tidak boleh ditimpa/dihapus kecuali dibuka dengan alasan
+--  · semua catatan di semester yang dikunci Sekjen tidak boleh ditambah, diubah, atau dihapus
 --  · SK yang sudah terbit tidak boleh dihapus (hanya dibatalkan)
 --  · akun PETUGAS tidak boleh: mengubah aturan & identitas lembaga, mengarsipkan
 --    semester, mengelola usulan amanah, atau menerbitkan/mengubah/membatalkan SK terbit
@@ -105,6 +128,10 @@ declare
   v_email text := auth.jwt() ->> 'email';
   v_oleh text;
 begin
+  if (tg_op <> 'INSERT' and public.rq_sem_terkunci(old.koleksi, old.data))
+     or (tg_op <> 'DELETE' and public.rq_sem_terkunci(new.koleksi, new.data)) then
+    raise exception 'Semester ini sudah dikunci, jadi datanya hanya bisa dilihat.';
+  end if;
   if tg_op in ('UPDATE','DELETE') and old.koleksi = 'arsip'
      and coalesce((old.data ->> 'terkunci')::boolean, false) then
     if tg_op = 'DELETE' then

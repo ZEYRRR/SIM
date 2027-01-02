@@ -4,14 +4,14 @@ const Aksi = {};
 /** Tindakan yang hanya boleh dilakukan akun Sekjen. Akun Petugas input tidak melihat tombolnya,
     dan basis data juga menolaknya (lihat supabase/schema.sql bagian penjaga data). */
 const SEKJEN_SAJA = ['tambahAkses', 'sandiAkses', 'cabutAkses', 'ubahAkses', 'ubahIdentitasLembaga', 'ujiAlih', 'ujiKosongkan', 'ujiIsiContoh',
-  'hapusContoh', 'pulihkan', 'aturMandat', 'aturSyarat', 'arsipSemester', 'usulkan', 'kelolaUsulan', 'skTerbit', 'skBatal', 'skHapusUji', 'sampahBuang', 'sampahKosongkan'];
+  'hapusContoh', 'pulihkan', 'aturMandat', 'aturSyarat', 'arsipSemester', 'kunciTahun', 'bukaKunciTahun', 'usulkan', 'kelolaUsulan', 'skTerbit', 'skBatal', 'skHapusUji', 'sampahBuang', 'sampahKosongkan'];
 document.head.insertAdjacentHTML('beforeend', `<style>${SEKJEN_SAJA.map(a => `body.peran-petugas [data-act="${a}"],body.peran-petugas [data-ubah="${a}"]`).join(',')},body.peran-petugas [data-sekjen]{display:none!important}</style>`);         // aksi tombol: data-act="nama" → Aksi.nama(el, e)
 const UIState = { tabDash: 'ringkasan', ayatIdx: 0 };
 
 const MENU = [
   ['', [['dashboard', 'Dashboard']]],
   ['Kepegawaian', [['sdm', 'Data SDM'], ['pemetaan', 'Pemetaan Tugas'], ['pendidikan', 'Pendidikan & Prestasi'], ['lpp', 'Capaian LPP']]],
-  ['Kesekretariatan', [['kalender', 'Kalender & Kepanitiaan'], ['sk', 'SK Kepanitiaan'], ['persuratan', 'Persuratan'], ['laporan', 'Laporan'], ['pengaturan', 'Pengaturan']]]
+  ['Kesekretariatan', [['kalender', 'Kalender & Kepanitiaan'], ['sk', 'SK Kepanitiaan'], ['persuratan', 'Persuratan'], ['tahun', 'Tahun Ajaran'], ['laporan', 'Laporan'], ['pengaturan', 'Pengaturan']]]
 ];
 const BAWAH = [['dashboard', 'Dashboard'], ['sdm', 'SDM'], ['sk', 'SK'], ['lpp', 'LPP']];
 
@@ -231,7 +231,7 @@ const App = {
     let h;
     try { h = fn(...param.map(decodeURIComponent)); }
     catch (e) { console.error(e); h = { html: `<div class="banner bahaya">Terjadi kesalahan: ${esc(e.message)}</div>` }; }
-    const isi = $('#isi'); isi.innerHTML = h.html + this.kolofon(); labelTabel(isi); isi.dataset.hal = this.halKini; this.animasiMasuk(isi);
+    const isi = $('#isi'); isi.innerHTML = h.html + this.kolofon(); labelTabel(isi); isi.classList.remove('hanya-lihat'); kunciTampilan(isi, nama, param); isi.dataset.hal = this.halKini; this.animasiMasuk(isi);
     const bg = $('.anim-bagan', isi); if (bg && bg.getAnimations) bg.getAnimations({ subtree: true }).forEach(z => { z.playbackRate = 2.6; }); // bagan jabatan: terisi ± 1,5 detik
     const jl = $('.jalur'); if (jl) { jl.classList.remove('jalan'); void jl.offsetWidth; jl.classList.add('jalan'); }
     document.title = `${h.judul || 'SIM-SDM'} · Dayah Ruhul Qur'ani`;

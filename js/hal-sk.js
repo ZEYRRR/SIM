@@ -12,7 +12,7 @@ async function SKBaru(awal = {}) {
 const barisSK = (jabatan = '', isi = {}) => ({ id: uid('r'), jabatan, sdm: [], luar: [], santri: [], pengarah: jabatan === 'Pembina', jobdesk: (SK_JOBDESK[jabatan] || []).slice(), ...isi });
 
 Hal.sk = (mode, id) => {
-  if (mode === 'edit') return skEditor(id);
+  if (mode === 'edit') { const k = D.sk.find(x => x.id === id); return k && Hitung.kunciCatatan('sk', k) ? skLihat(id) : skEditor(id); }
   if (mode === 'lihat') return skLihat(id);
   const list = D.sk.filter(k => !UISK.saring || k.status === UISK.saring).sort((a, b) => (b.status === 'draf') - (a.status === 'draf') || String(b.tgl_tetap).localeCompare(a.tgl_tetap));
   const akhir = Hitung.skTerakhir(hariIni().getFullYear());

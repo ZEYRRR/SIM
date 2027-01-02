@@ -9,7 +9,7 @@ const Cari = {
     const keHari = t => () => { const d = tgl(t); UIKal.bulan = `${d.getFullYear()}-${d.getMonth()}`; UIKal.pilih = t; };
     return [
       ['Menu', 'dashboard', [...MENU.flatMap(([, it]) => it).map(([k, t]) => ({ judul: t, ke: '#/' + k, ik: k })),
-        ...[['Peta Mandat', 'dashboard/peta', 'pemetaan'], ['Bagan Jabatan', 'dashboard/peta/bagan', 'sdm'], ['Kesiapan Amanah', 'dashboard/kesiapan', 'dashboard'], ['Surat keluar', 'persuratan/keluar', 'persuratan'], ['Rapat', 'persuratan/rapat', 'persuratan'], ['Tempat sampah', 'sampah', 'pengaturan']].map(([judul, k, ik]) => ({ judul, ke: '#/' + k, ik }))]],
+        ...[['Peta Mandat', 'dashboard/peta', 'pemetaan'], ['Bagan Jabatan', 'dashboard/peta/bagan', 'sdm'], ['Kesiapan Amanah', 'dashboard/kesiapan', 'dashboard'], ['Surat keluar', 'persuratan/keluar', 'persuratan'], ['Rapat', 'persuratan/rapat', 'persuratan'], ['Tahun Ajaran', 'tahun', 'tahun'], ['Tempat sampah', 'sampah', 'pengaturan']].map(([judul, k, ik]) => ({ judul, ke: '#/' + k, ik }))]],
       ['SDM', 'sdm', D.sdm.map(s => ({ judul: s.nama, ket: [s.tugas_utama, s.aktif === false ? 'sudah keluar' : ''].filter(Boolean).join(', '), teks: [s.idrq, s.hp, s.status], ke: '#/profil/' + s.id, sdm: s }))],
       ['SK Kepanitiaan', 'sk', D.sk.map(k => ({ judul: k.nama || '(tanpa nama)', ket: [k.nomor || 'Belum bernomor', STATUS_SK[k.status][0]].join(', '), orang: orangSK(k), ke: '#/sk/lihat/' + k.id, urut: k.tgl_tetap }))],
       ['Surat', 'persuratan', D.surat.map(s => ({ judul: halSurat(s), ket: [s.arah === 'masuk' ? 'Dari ' + (keSurat(s) || '–') : 'Kepada ' + (keSurat(s) || '–'), s.nomor].filter(Boolean).join(', '), orang: (s.disposisi || []).map(x => [nm(x.sdm), 'disposisi']), teks: [s.isi], ke: `#/persuratan/${s.arah === 'masuk' ? 'masuk' : 'lihat'}/${s.id}`, urut: s.tgl_terima || s.tanggal }))],
@@ -97,6 +97,7 @@ Aksi.sampahPulih = async el => {
   const hapus = g.L.filter(x => !x.ubah), ada = new Set(hapus.filter(x => x.kol === 'sdm').map(x => x.data.id));
   const yatim = hapus.find(x => MILIK_SDM[x.kol] && x.data[MILIK_SDM[x.kol]] && !ada.has(x.data[MILIK_SDM[x.kol]]) && !Hitung.sdm(x.data[MILIK_SDM[x.kol]]));
   if (yatim) return UI.toast('Kembalikan dulu data SDM pemiliknya', 'peringatan');
+  try { hapus.forEach(x => Store.jaga(x.kol, x.data)); } catch (e) { return UI.toast(e.message, 'peringatan'); }
   let lewat = 0;
   const kols = [...new Set(hapus.map(x => x.kol))].sort((a, b) => (b === 'sdm') - (a === 'sdm'));
   try {

@@ -142,10 +142,10 @@ function petaJP() {
   list.sort((a, b) => nilai(b) - nilai(a) || a.nama.localeCompare(b.nama));
   const trenC = {}; list.forEach(s => trenC[s.id] = Hitung.tren(s.id));
   const maks = Math.max(1, ...list.map(s => M[s.id].jpBulan));
-  const kini = Hitung.semKey(Hitung.semLihat), ars = Hitung.arsip(kini.key);
+  const kini = Hitung.semKey(Hitung.semLihat), kunciS = Hitung.semTerkunci(kini.key);
   const totalKat = k => mengajar.reduce((a, s) => a + M[s.id].per[k], 0);
   const html = `${UI.hero('Peta Mandat', `Beban mengajar tiap SDM, ${kini.nama}`, { ayat: 'peta',
-      aksi: `<button class="btn emas" data-act="arsipSemester">${ikon('kunci', 'kecil')} ${ars && ars.terkunci ? 'Semester terkunci' : 'Arsipkan & kunci semester'}</button><button class="btn sek" data-act="unduhRekap">${ikon('unduh', 'kecil')} Unduh rekap</button>` })}
+      aksi: `${kunciS || kini.selesai < iso(hariIni()) ? `<button class="btn emas" data-act="arsipSemester">${ikon('kunci', 'kecil')} ${kunciS ? 'Buka kunci semester' : 'Kunci semester'}</button>` : ''}<button class="btn sek" data-act="unduhRekap">${ikon('unduh', 'kecil')} Unduh rekap</button>` })}
   <div class="tkgrid">${TINGKAT.slice().reverse().map(t => `<button class="tkk tkk-${t.toLowerCase()} ${UIPeta.tingkat === t ? 'on' : ''}" data-act="petaTingkat" data-t="${t}"><span>Predikat ${t}</span><b>${hitungTk[t]}</b><small>${KET_PREDIKAT[t]} · ${Hitung.rentang(t)} JP</small></button>`).join('')}
     <button class="tkk tkk-jkt ${UIPeta.tingkat === 'jkt' ? 'on' : ''}" data-act="petaTingkat" data-t="jkt"><span>Tanpa JP</span><b>${tanpa.length}</b><small>tidak mengajar</small></button></div>
   <div class="saring">
@@ -172,7 +172,7 @@ Aksi.petaTingkat = el => { UIPeta.tingkat = UIPeta.tingkat === el.dataset.t ? ''
 /* 2 · Keaktifan kepanitiaan — poin per semester */
 function petaPanitia() {
   const P = Hitung.A.poin, kini = Hitung.semKey(Hitung.semLihat);
-  const pilihan = Hitung.daftarSemester('2000-01-01').slice(-6).reverse();
+  const pilihan = Hitung.daftarSemester(Hitung.semKey(SEM_MULAI).mulai).reverse();
   const key = pilihan.includes(UIPeta.sem) ? UIPeta.sem : kini.key;
   const sm = Hitung.semKey(key);
   const aktif = Hitung.aktif().filter(s => !UIPeta.gol || s.golongan === UIPeta.gol);
@@ -403,22 +403,6 @@ Aksi.aturMandat = async () => {
   UI.toast('Aturan disimpan'); App.segarkan();
 };
 
-Aksi.arsipSemester = async () => {
-  const sm = Hitung.semKey(Hitung.semLihat), ada = Hitung.arsip(sm.key);
-  if (ada && ada.terkunci) {
-    const alasan = await UI.tanya('Buka kunci arsip ' + sm.nama, 'Arsip sudah terkunci. Tulis alasan membuka kunci (wajib, dicatat di log):');
-    if (!alasan) return;
-    await Store.put('arsip', { ...ada, terkunci: false, alasan_buka: alasan, dibuka: new Date().toISOString() });
-    await Store.log('Buka kunci arsip', `${sm.nama}: ${alasan}`); UI.toast('Kunci arsip dibuka'); return App.segarkan();
-  }
-  if (!await UI.konfirmasi('Arsipkan & kunci semester', `JP, poin kepanitiaan, dan amanah seluruh SDM aktif untuk <b>${sm.nama}</b> akan disimpan dan dikunci. Setelah terkunci arsip tidak dapat ditimpa.`, 'Arsipkan & kunci')) return;
-  const data = {};
-  Hitung.aktif().forEach(s => { const m = Hitung.mandat(s.id), pp = Hitung.panitiaPoin(s.id);
-    data[s.id] = { skala: 'jp', total: bulat(m.jpBulan, 1), jp: Math.round(m.jpBulan * 6), madrasah: m.per.madrasah, tahfiz: m.per.tahfiz, lpp: m.per.lpp,
-      panitia_n: pp.n, panitia_poin: pp.poin, tingkat: m.tanpaJP ? '' : m.tingkat, amanah: m.amanah, masa: bulat(Hitung.masaKhidmat(s), 2) }; });
-  await Store.put('arsip', { id: sm.key, sem: sm.nama, terkunci: true, tanggal: iso(hariIni()), data });
-  await Store.log('Arsipkan semester', sm.nama); UI.toast('Semester diarsipkan & dikunci'); App.segarkan();
-};
 Aksi.unduhRekap = () => Cetak.rekapMandat();
 
 /* ---------------- Kesiapan Amanah ---------------- */
