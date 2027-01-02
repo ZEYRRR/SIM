@@ -225,7 +225,7 @@ ${css}
     const syarat = u.syarat || Hitung.kesiapan(s.id).syarat;
     const isi = `<section class="hal">${this.kop()}
       <table class="kv" style="width:70%"><tr><td>Nomor</td><td>: ${esc(u.nomor || '')}</td></tr><tr><td>Lampiran</td><td>: 1 (satu) berkas riwayat SDM</td></tr><tr><td>Hal</td><td>: <b>Usulan Amanah – ${esc(u.jenis)}</b></td></tr></table>
-      <p style="margin-top:14px">Kepada Yth.<br><b>${esc(P.pimpinan)}</b><br>${esc(P.jabatan_pimpinan)}<br>di tempat</p>
+      <p style="margin-top:14px">Kepada Yth.<br><b>${esc(namaPimpinan())}</b><br>${esc(P.jabatan_pimpinan)}<br>di tempat</p>
       <p><i>Assalamu'alaikum warahmatullahi wabarakatuh.</i></p>
       <p style="text-align:justify">Dengan memohon taufik Allah ﷻ, bersama ini Sekretaris Jenderal mengusulkan amanah berikut untuk mendapat pertimbangan dan persetujuan Pimpinan:</p>
       <table class="kv"><tr><td>Nama</td><td>: <b>${esc(s.nama)}</b></td></tr><tr><td>ID RQ</td><td>: ${esc(s.idrq || '')}</td></tr><tr><td>Golongan / status</td><td>: ${GOLONGAN[s.golongan]?.nama || ''} / ${s.status}</td></tr>
@@ -238,7 +238,7 @@ ${css}
       <div class="sub">Alasan Sekjen</div><p style="text-align:justify;margin-top:0">${esc(u.alasan)}</p>
       <p>Demikian usulan ini kami sampaikan. Atas perhatian dan pertimbangan Pimpinan, kami ucapkan <i>jazakumullahu khairan</i>.</p>
       <p><i>Wassalamu'alaikum warahmatullahi wabarakatuh.</i></p>
-      <div class="ttd2"><div>Mengetahui/Menyetujui,<br>${esc(P.jabatan_pimpinan)}<div class="sp"></div><b class="garis">${esc(P.pimpinan)}</b></div>
+      <div class="ttd2"><div>Mengetahui/Menyetujui,<br>${esc(P.jabatan_pimpinan)}<div class="sp"></div><b class="garis">${esc(namaPimpinan())}</b></div>
         <div>${esc(P.kota)}, ${fmtTgl(u.tanggal)}<br>Sekretaris Jenderal,<div class="sp"></div><b class="garis">${esc(P.sekjen) || '...................................'}</b></div></div>
       <p class="kecil" style="margin-top:14px">Keputusan Pimpinan: ☐ Disetujui &nbsp; ☐ Ditunda &nbsp; ☐ Perlu dibahas dalam rapat</p></section>`;
     this.buka(this.dok(`Usulan Amanah ${u.nomor || ''} · ${s.nama}`, isi));
