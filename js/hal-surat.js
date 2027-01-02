@@ -10,7 +10,9 @@ const paragraf = t => String(t || '').split('\n').map(x => x.trim()).filter(Bool
 /* ---------------- jenis surat keluar ---------------- */
 const F_KEPADA = { k: 'kepada', t: 'Kepada (satu per baris)', tipe: 'baris', baris: 2, wajib: 1 };
 const F_SDM1 = () => ({ k: 'sdm1', t: 'Nama ustadz/ustadzah', tipe: 'pilih', opsi: UI.opsiSDM(), kosong: 'Pilih nama', wajib: 1, lebar: 'penuh' });
-const TTD_PIMPINAN = 'Tgk. H. Kamil Syafruddin, Lc., Dipl.', TEMBUSAN_PB = ['Yth. Direktur Pengasuhan', "Yth. Kepala MA Ruhul Qur'ani", "Yth. Kepala MTs Ruhul Qur'ani"];
+/** nama pimpinan di semua surat selain SK */
+const TTD_PIMPINAN = 'Ust. H. Kamil Syafruddin, Lc', namaPimpinan = () => D.meta.pengaturan.ttd_surat || TTD_PIMPINAN;
+const TEMBUSAN_PB = ['Yth. Direktur Pengasuhan', "Yth. Kepala MA Ruhul Qur'ani", "Yth. Kepala MTs Ruhul Qur'ani"];
 const JENIS_SURAT = {
   pemberitahuan: { t: 'Pemberitahuan', ik: 'laporan', ket: 'Kebijakan atau aturan dari pimpinan', bebas: 1,
     awal: () => ({ hal: 'Pemberitahuan tentang ', sifat: 'Penting', lampiran: '-', ttd: 'pimpinan', tembusan: TEMBUSAN_PB, penutup: 'Demikian pemberitahuan ini kami sampaikan. Atas pengertian dan kerja sama, kami mengucapkan terima kasih.' }),
@@ -215,7 +217,7 @@ Aksi.rpSK = async el => { const r = rapatId(el), k = await SKBaru({ memperhatika
 
 /* ---------------- naskah ---------------- */
 const ttdSurat = s => { const P = D.meta.pengaturan, pim = s.ttd === 'pimpinan';
-  return `<div class="ttd"><div>${esc(P.kota)}, ${fmtTgl(s.tanggal)}<br>${pim ? esc(P.jabatan_pimpinan) : 'Sekretaris Jenderal'},<div class="sp"></div><b class="garis">${esc(pim ? P.pimpinan : P.sekjen) || '...................................'}</b></div></div>`; };
+  return `<div class="ttd"><div>${esc(P.kota)}, ${fmtTgl(s.tanggal)}<br>${pim ? esc(P.jabatan_pimpinan) : 'Sekretaris Jenderal'},<div class="sp"></div><b class="garis">${esc(pim ? namaPimpinan() : P.sekjen) || '...................................'}</b></div></div>`; };
 const SALAM = `<p><i>Assalamu'alaikum warahmatullahi wabarakatuh.</i></p>`, WASSALAM = `<p><i>Wassalamu'alaikum warahmatullahi wabarakatuh.</i></p>`;
 const tabelKV = L => `<table class="kv" style="margin:8px 0 8px 18px;width:auto">${L.filter(x => x[1]).map(([a, b]) => `<tr><td style="width:150px">${a}</td><td>: ${esc(b)}</td></tr>`).join('')}</table>`;
 /** pemberitahuan pimpinan: susunan dan huruf mengikuti surat dayah (Arial, tanggal sebaris nomor, tembusan di bawah) */
@@ -224,7 +226,7 @@ function pemberitahuanHTML(s) {
   const brs = (a, b, c = '') => `<tr><td>${a}</td><td>:</td><td>${b}</td>${c}</tr>`;
   return Cetak.dok(`Pemberitahuan ${s.nomor || 'draf'} · ${s.hal.slice(0, 60)}`, `<section class="hal pbr">${Cetak.kop()}<table class="pbk">${brs('Nomor', s.nomor ? esc(s.nomor) : `........../YTM-RQ/${th[1]}/${th[0]}`, `<td class="pbt">Meulaboh, ${fmtTgl(s.tanggal)}</td>`)}${brs('Sifat', esc(s.sifat || 'Biasa'), '<td></td>')}${brs('Lampiran', esc(s.lampiran || '-'), '<td></td>')}<tr><td>Hal</td><td>:</td><td colspan="2">${esc(s.hal)}</td></tr></table>
     ${SALAM}<p class="pbh">Dengan hormat,</p><p>Berdasarkan hasil pertimbangan Pimpinan terkait ${esc(kecil(s.pertimbangan))}, maka Pimpinan menyampaikan kebijakan sebagai berikut:</p>${daftar(s.butir || [])}${paragraf(s.penutup)}${WASSALAM}
-    <div class="ttd"><div>${pim ? 'Pimpinan' : 'Sekretaris Jenderal'},<div class="pbs"></div><b>${esc(pim ? P.ttd_pemberitahuan || TTD_PIMPINAN : P.sekjen) || '...................................'}</b></div></div>${(s.tembusan || []).length ? `<div class="pbm"><b>Tembusan</b>:${daftar(s.tembusan)}</div>` : ''}</section>`,
+    <div class="ttd"><div>${pim ? 'Pimpinan' : 'Sekretaris Jenderal'},<div class="pbs"></div><b>${esc(pim ? namaPimpinan() : P.sekjen) || '...................................'}</b></div></div>${(s.tembusan || []).length ? `<div class="pbm"><b>Tembusan</b>:${daftar(s.tembusan)}</div>` : ''}</section>`,
     { css: '.pbr{font-family:Arial,"Liberation Sans",Helvetica,sans-serif;font-size:11pt;line-height:1.4}.pbr p{margin:0 0 12px;text-align:justify}.pbr .pbh{margin:0}.pbk{margin:16px 0 14px}.pbk td{padding:1px 0;vertical-align:top}.pbk td:first-child{width:20mm}.pbk td:nth-child(2){width:5mm}.pbk .pbt{width:60mm;text-align:right;white-space:nowrap}.pbr ol{margin:0 0 14px;padding-left:11mm}.pbr li{padding-left:2mm;margin-bottom:2px;text-align:justify}.pbr .ttd{margin-top:20px}.pbs{height:27mm}.pbm{margin-top:24px;font-size:10pt;break-inside:avoid}.pbm ol{margin:4px 0 0}' });
 }
 function suratHTML(s) {

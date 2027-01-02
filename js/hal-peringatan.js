@@ -8,7 +8,7 @@ const TAHAP_SP = [
   { t: 'SP 3', j: 'SURAT PERINGATAN KETIGA', s: '<b>Surat Peringatan Ketiga</b>' },
   { t: 'SP 4', j: 'SURAT PERINGATAN KEEMPAT DAN PEMANGGILAN STAF', s: '<b>Surat Peringatan Keempat dan Pemanggilan Staf</b>' }];
 const TEMBUSAN_SP = ['Ketua Dewan Pembina Yayasan Tibers Meulaboh', 'Ketua Pengurus Yayasan Tibers Meulaboh', "Pimpinan Dayah Ruhul Qur'ani Meulaboh", "Sekretaris Dayah Ruhul Qur'ani Meulaboh", "Direktur Pengasuhan Dayah Ruhul Qur'ani Meulaboh", "Direktur BUMD Ruhul Qur'ani"];
-const TTD_SP = 'Ust. H. Kamil Syafruddin, Lc', TEMPAT_SP = "Ruang Pimpinan Dayah Ruhul Qur'ani Meulaboh";
+const TEMPAT_SP = "Ruang Pimpinan Dayah Ruhul Qur'ani Meulaboh";
 const UISP = { cari: '' };
 const spId = id => D.peringatan.find(x => x.id === id);
 const spNama = o => (Hitung.sdm(o.sdm1) || {}).nama || o.nama || '–';
@@ -100,6 +100,6 @@ function spHTML(o) {
     o.tahap === 4 ? `${p(`Sebagai konsekuensi dari peringatan ini, maka staf yang dimaksud diundang menghadiri pertemuan tertutup dengan Pimpinan ${dayah} pada:`)}${kv([['Hari/Tanggal', o.temu ? hariTgl(o.temu) : ''], ['Pukul', o.pukul], ['Tempat', o.tempat]])}${p('Staf yang dimaksud mendapatkan <b>Pertimbangan Akhir</b> oleh Pimpinan Dayah terkait penetapan atau pemutusan hubungan kerja bagi staf yang dimaksud.')}` : ''].join('');
   return Cetak.dok(`${T.j} · ${spNama(o)}`, `<section class="hal sprt">${Cetak.kop()}<div class="tengah spj"><b>${T.j}</b><br>Nomor : ${o.nomor ? esc(o.nomor) : nomorSP(o.tanggal, '.........')}</div>
     ${p('Dengan hormat,')}${p(`Berdasarkan hasil amatan dan evaluasi kinerja harian, Pimpinan ${dayah} Meulaboh menyampaikan bahwa:`)}${kv([['Nama', spNama(o)], ['Tempat Tanggal Lahir', o.ttl], ['Alamat Staf', o.alamat], ['Unit', o.unit]])}${isi}<div class="spd">${p('Demikian, atas perhatian dan kerja sama, kami mengucapkan terima kasih.')}</div>
-    <div class="ttd"><div>Aceh Barat, ${fmtTgl(o.tanggal)}<br>Pimpinan,<div class="spt"></div><b>${esc(D.meta.pengaturan.ttd_peringatan || TTD_SP)}</b></div></div>${(o.tembusan || []).length ? `<div class="spm">Tembusan:<ol>${o.tembusan.map(x => `<li>${esc(x)}</li>`).join('')}</ol></div>` : ''}</section>`,
+    <div class="ttd"><div>Aceh Barat, ${fmtTgl(o.tanggal)}<br>Pimpinan,<div class="spt"></div><b>${esc(namaPimpinan())}</b></div></div>${(o.tembusan || []).length ? `<div class="spm">Tembusan:<ol>${o.tembusan.map(x => `<li>${esc(x)}</li>`).join('')}</ol></div>` : ''}</section>`,
     { css: `.sprt{font-family:Arial,"Liberation Sans",Helvetica,sans-serif;font-size:11pt;line-height:1.35}.spj{margin:4px 0 18px}.spj b{text-decoration:underline}.sprt p.in{margin:0;text-indent:12.7mm;text-align:justify}.spk{width:auto;margin:12px 0 12px 2mm}.spk td{padding:2px 0;vertical-align:top}.spk td:first-child{width:44mm}.spk td:nth-child(2){width:5mm}.spd{margin-top:14px}.sprt .ttd{margin-top:18px}.spt{height:27mm}.spm{margin-top:14px;font-size:9.5pt;break-inside:avoid}.spm ol{margin:2px 0 0;padding-left:18px}` });
 }
