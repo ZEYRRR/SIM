@@ -106,7 +106,7 @@ const Hitung = {
   semCatatan(kol, o) {
     if (PEM_KOL.includes(kol)) return o.sem || SEM_AWAL;
     if (kol === 'riwayat' && o.jenis === 'jabatan') return ''; // jabatan bisa berjalan lintas tahun
-    const t = { sk: () => o.tgl_tetap || o.tgl_acara, surat: () => o.arah === 'masuk' ? o.tgl_terima || o.tanggal : o.tanggal }[kol] || (['rapat', 'kegiatan', 'lomba', 'prestasi', 'riwayat', 'usulan'].includes(kol) ? () => o.tanggal : null);
+    const t = { sk: () => o.tgl_tetap || o.tgl_acara, surat: () => o.arah === 'masuk' ? o.tgl_terima || o.tanggal : o.tanggal }[kol] || (['rapat', 'peringatan', 'kegiatan', 'lomba', 'prestasi', 'riwayat', 'usulan'].includes(kol) ? () => o.tanggal : null);
     const m = t && /^(\d{4})-(\d{2})/.exec(t() || ''); return m ? +m[2] >= 7 ? `${m[1]}-1` : `${m[1] - 1}-2` : '';
   },
   semTerkunci(key) { return D.arsip.some(a => a.id === key && a.terkunci && a.kunci_isi); },

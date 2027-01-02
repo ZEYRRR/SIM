@@ -4,7 +4,7 @@ const Aksi = {};
 /** Tindakan yang hanya boleh dilakukan akun Sekjen. Akun Petugas input tidak melihat tombolnya,
     dan basis data juga menolaknya (lihat supabase/schema.sql bagian penjaga data). */
 const SEKJEN_SAJA = ['tambahAkses', 'sandiAkses', 'cabutAkses', 'ubahAkses', 'ubahIdentitasLembaga', 'ujiAlih', 'ujiKosongkan', 'ujiIsiContoh',
-  'hapusContoh', 'pulihkan', 'aturMandat', 'aturSyarat', 'arsipSemester', 'kunciTahun', 'bukaKunciTahun', 'usulkan', 'kelolaUsulan', 'skTerbit', 'skBatal', 'skHapusUji', 'sampahBuang', 'sampahKosongkan'];
+  'hapusContoh', 'pulihkan', 'aturMandat', 'aturSyarat', 'arsipSemester', 'kunciTahun', 'bukaKunciTahun', 'usulkan', 'kelolaUsulan', 'spBuat', 'spUbah', 'spSerah', 'spHapus', 'skTerbit', 'skBatal', 'skHapusUji', 'sampahBuang', 'sampahKosongkan'];
 document.head.insertAdjacentHTML('beforeend', `<style>${SEKJEN_SAJA.map(a => `body.peran-petugas [data-act="${a}"],body.peran-petugas [data-ubah="${a}"]`).join(',')},body.peran-petugas [data-sekjen]{display:none!important}</style>`);         // aksi tombol: data-act="nama" → Aksi.nama(el, e)
 const UIState = { tabDash: 'ringkasan', ayatIdx: 0 };
 

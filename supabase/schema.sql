@@ -83,10 +83,11 @@ drop policy if exists "sekjen_select" on public.rq_data;
 drop policy if exists "sekjen_insert" on public.rq_data;
 drop policy if exists "sekjen_update" on public.rq_data;
 drop policy if exists "sekjen_delete" on public.rq_data;
-create policy "sekjen_select" on public.rq_data for select to authenticated using (public.is_sekjen());
-create policy "sekjen_insert" on public.rq_data for insert to authenticated with check (public.is_sekjen());
-create policy "sekjen_update" on public.rq_data for update to authenticated using (public.is_sekjen()) with check (public.is_sekjen());
-create policy "sekjen_delete" on public.rq_data for delete to authenticated using (public.is_sekjen());
+-- Surat peringatan staf (beserta salinannya di tempat sampah) hanya untuk peran Sekjen.
+create policy "sekjen_select" on public.rq_data for select to authenticated using ((select public.is_sekjen()) and ((select public.rq_penuh()) or not (koleksi = 'peringatan' or (koleksi = 'sampah' and coalesce(data ->> 'kol', '') = 'peringatan'))));
+create policy "sekjen_insert" on public.rq_data for insert to authenticated with check ((select public.is_sekjen()) and ((select public.rq_penuh()) or not (koleksi = 'peringatan' or (koleksi = 'sampah' and coalesce(data ->> 'kol', '') = 'peringatan'))));
+create policy "sekjen_update" on public.rq_data for update to authenticated using ((select public.is_sekjen()) and ((select public.rq_penuh()) or not (koleksi = 'peringatan' or (koleksi = 'sampah' and coalesce(data ->> 'kol', '') = 'peringatan')))) with check ((select public.is_sekjen()) and ((select public.rq_penuh()) or not (koleksi = 'peringatan' or (koleksi = 'sampah' and coalesce(data ->> 'kol', '') = 'peringatan'))));
+create policy "sekjen_delete" on public.rq_data for delete to authenticated using ((select public.is_sekjen()) and ((select public.rq_penuh()) or not (koleksi = 'peringatan' or (koleksi = 'sampah' and coalesce(data ->> 'kol', '') = 'peringatan'))));
 
 -- Semester pemilik satu catatan ("2023-1" = Ganjil 2023/2024). Aturannya sama dengan Hitung.semCatatan di js/hitung.js.
 create or replace function public.rq_semester(p_kol text, p_data jsonb)
@@ -100,7 +101,7 @@ returns text language sql immutable set search_path = public as $$
     when p_kol = 'sk' then coalesce(nullif(p_data ->> 'tgl_tetap', ''), p_data ->> 'tgl_acara')
     when p_kol = 'surat' and p_data ->> 'arah' = 'masuk' then coalesce(nullif(p_data ->> 'tgl_terima', ''), p_data ->> 'tanggal')
     when p_kol = 'riwayat' and p_data ->> 'jenis' = 'jabatan' then ''
-    when p_kol in ('surat','rapat','kegiatan','lomba','prestasi','riwayat','usulan') then p_data ->> 'tanggal'
+    when p_kol in ('surat','rapat','peringatan','kegiatan','lomba','prestasi','riwayat','usulan') then p_data ->> 'tanggal'
     else '' end as t) x
 $$;
 create or replace function public.rq_sem_terkunci(p_kol text, p_data jsonb)

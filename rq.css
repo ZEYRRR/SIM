@@ -960,3 +960,6 @@ h2,.kartu-h h2{font-size:18px}h3{font-size:16px}.modal-h h3{font-size:18px}
 .hanya-lihat .kosong-b span{visibility:hidden}.hanya-lihat :is(.rb,.rl):disabled{opacity:1;cursor:default}.lb button:disabled{opacity:1;cursor:default}
 @media (max-width:639px){.th-d{grid-template-columns:minmax(0,1fr)}.th-b :is(a,button){grid-template-columns:minmax(0,1fr) auto}.th-b time{grid-column:1/-1;margin-bottom:-8px}}
 @media (max-width:639px){.th-g{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.th-a{padding:11px 12px}.th-a b{width:100%;font-size:17px}.th-s{padding:11px 12px 9px}.th-s>span{grid-template-columns:minmax(0,1fr) auto;gap:4px 6px}.th-m{grid-column:1/-1;grid-row:2}.th-n{padding:9px 12px}}
+/* surat peringatan */
+.sp-t{grid-template-columns:repeat(5,1fr)}.sp-t small{display:block;font-size:12px;font-weight:400;color:var(--muted)}.sp-t a{color:inherit}.sp-t .ini{font-weight:600}.sp-c{margin:12px 0 0;font-size:13.5px;color:var(--muted)}.sp-c b{color:var(--ink);font-weight:600}
+@media (max-width:639px){.sp-t{grid-template-columns:1.75fr repeat(4,1fr)}.sp-t li{padding-right:4px;font-size:12px}}

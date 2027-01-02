@@ -289,7 +289,7 @@ Aksi.ubahRiwayat = async el => {
 
 /* ---------- keluar / aktif kembali ---------- */
 /* Mode uji coba: hapus SDM permanen beserta data miliknya; namanya dicabut dari pemetaan, panitia, dan lomba. */
-const MILIK_SDM = { pendidikan: 'sdm', tugas: 'sdm', piket: 'sdm', riwayat: 'sdm', prestasi: 'sdm', usulan: 'sdm', musyrif: 'sdm', roster: 'guru' };
+const MILIK_SDM = { peringatan: 'sdm1', pendidikan: 'sdm', tugas: 'sdm', piket: 'sdm', riwayat: 'sdm', prestasi: 'sdm', usulan: 'sdm', musyrif: 'sdm', roster: 'guru' };
 Aksi.hapusSDM = async el => {
   const s = Hitung.sdm(el.dataset.id); if (!s || !modeUji()) return;
   const id = s.id, terkunci = KOLEKSI.filter(k => !['sdm', 'arsip', 'log', 'sampah'].includes(k)).some(k => D[k].some(o => Hitung.kunciCatatan(k, o) && JSON.stringify(o).includes(`"${id}"`)));

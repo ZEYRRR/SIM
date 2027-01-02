@@ -68,11 +68,11 @@ Aksi.bukaCari = () => Cari.buka();
 addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'k' && Store.siap && $('#isi')) { e.preventDefault(); if (!$('.modal-bg') && !$('.tur')) Cari.buka(); } });
 
 /* ---------------- tempat sampah ---------------- */
-const NAMA_KOL = { unit: 'Unit', sdm: 'SDM', pendidikan: 'Pendidikan', tugas: 'Tugas tambahan', piket: 'Piket', riwayat: 'Riwayat', roster: 'Jadwal mengajar', halaqah: 'Halaqah', cabang: 'Cabang LPP', musyrif: 'Pengasuhan', bu: 'Badan usaha', kegiatan: 'Kegiatan', sk: 'SK', prestasi: 'Prestasi', lomba: 'Lomba', usulan: 'Usulan amanah', arsip: 'Arsip semester', surat: 'Surat', rapat: 'Rapat' };
-const UTAMA_KOL = ['sdm', 'lomba', 'sk', 'kegiatan', 'surat', 'rapat'];
+const NAMA_KOL = { unit: 'Unit', sdm: 'SDM', pendidikan: 'Pendidikan', tugas: 'Tugas tambahan', piket: 'Piket', riwayat: 'Riwayat', roster: 'Jadwal mengajar', halaqah: 'Halaqah', cabang: 'Cabang LPP', musyrif: 'Pengasuhan', bu: 'Badan usaha', kegiatan: 'Kegiatan', sk: 'SK', prestasi: 'Prestasi', lomba: 'Lomba', usulan: 'Usulan amanah', arsip: 'Arsip semester', surat: 'Surat', rapat: 'Rapat', peringatan: 'Surat peringatan' };
+const UTAMA_KOL = ['sdm', 'lomba', 'sk', 'kegiatan', 'surat', 'rapat', 'peringatan'];
 /** nama yang ditampilkan di tempat sampah (dibuat saat dihapus, selagi datanya masih lengkap) */
 function judulSampah(kol, o) {
-  const orang = o.sdm || o.guru, s = kol === 'surat' ? halSurat(o) : o.nama || o.kegiatan || o.jabatan || o.mapel || o.jenjang || o.lembaga || NAMA_KOL[kol] || kol;
+  const orang = o.sdm || o.guru, s = kol === 'surat' ? halSurat(o) : kol === 'peringatan' ? judulSP(o) : o.nama || o.kegiatan || o.jabatan || o.mapel || o.jenjang || o.lembaga || NAMA_KOL[kol] || kol;
   return orang && kol !== 'sdm' && !Array.isArray(orang) ? `${s} (${nm(orang)})` : String(s);
 }
 /** isi sampah dikelompokkan per sekali hapus */

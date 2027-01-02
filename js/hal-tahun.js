@@ -72,7 +72,7 @@ Aksi.kunciTahun = async el => {
   const di = (kol, f) => D[kol].filter(o => K.includes(Hitung.semCatatan(kol, o)) && f(o)).length;
   const catat = [...K.filter(k => nPem(k) < PEM_KOL.length).map(k => `Pemetaan ${Hitung.semKey(k).nama} baru terisi ${nPem(k)} dari ${PEM_KOL.length} bagian`),
     ...[[di('sk', k => k.status === 'draf'), 'SK masih draf'], [di('rapat', r => r.status !== 'sah'), 'notulen rapat belum disahkan'], [di('surat', s => !['Selesai', 'Terkirim'].includes(statusSurat(s)[0])), 'surat belum selesai']].filter(x => x[0]).map(([n, t]) => `${n} ${t}`)];
-  if (!await UI.konfirmasi(`Kunci ${nama}`, `Pemetaan tugas, SK, surat, rapat, kegiatan, lomba, prestasi, dan riwayat kepanitiaan di <b>${nama}</b> hanya bisa dilihat setelah ini. Tidak ada akun yang bisa mengubah, menambah, atau menghapusnya.${catat.length ? `<br><br><b>Yang belum lengkap:</b><ul class="th-c">${catat.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}`, 'Kunci')) return;
+  if (!await UI.konfirmasi(`Kunci ${nama}`, `Pemetaan tugas, SK, surat, surat peringatan, rapat, kegiatan, lomba, prestasi, dan riwayat kepanitiaan di <b>${nama}</b> hanya bisa dilihat setelah ini. Tidak ada akun yang bisa mengubah, menambah, atau menghapusnya.${catat.length ? `<br><br><b>Yang belum lengkap:</b><ul class="th-c">${catat.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}`, 'Kunci')) return;
   for (const k of K) {
     const a = Hitung.arsip(k), data = potretSemester(k);
     if (a && a.terkunci) await Store.put('arsip', { ...a, terkunci: false, alasan_buka: 'Diganti kunci penuh' }); // kunci lama hanya menyimpan angka JP
@@ -91,7 +91,7 @@ Aksi.arsipSemester = el => { const k = Hitung.semLihat; el.dataset.k = k; return
 
 /* ---------------- tampilan hanya-lihat ---------------- */
 const AKSI_KUNCI = { skTetapkan: 'sk', skBatal: 'sk', skHapusDraf: 'sk', skHapusUji: 'sk', srDisposisi: 'surat', srBeres: 'surat', srMasuk: 'surat', srUbahKeluar: 'surat', srKirim: 'surat', srDisSelesai: 'surat', srDisHapus: 'surat',
-  evaluasiLomba: 'lomba', ubahLomba: 'lomba', ubahPrestasi: 'prestasi', ubahRiwayat: 'riwayat', kelolaUsulan: 'usulan', kegSK: 'kegiatan' };
+  evaluasiLomba: 'lomba', ubahLomba: 'lomba', ubahPrestasi: 'prestasi', ubahRiwayat: 'riwayat', kelolaUsulan: 'usulan', kegSK: 'kegiatan', spUbah: 'peringatan', spSerah: 'peringatan', spHapus: 'peringatan' };
 const pitaKunci = k => `<div class="kunci-pita">${ikon('kunci')}<span><b>${Hitung.semKey(k).nama} sudah dikunci.</b> Data hanya bisa dilihat.</span></div>`;
 /** dipanggil setiap halaman selesai digambar: membuang tombol ubah milik catatan di semester terkunci */
 function kunciTampilan(isi, nama, param) {
@@ -107,7 +107,7 @@ function kunciTampilan(isi, nama, param) {
     $$('[data-act=selRoster]', isi).forEach(b => { b.disabled = true; });
     const alat = $('.rq-alat', isi); if (alat) alat.insertAdjacentHTML('afterend', pitaKunci(Hitung.semLihat)); return;
   }
-  const [kol, id] = nama === 'sk' && param[1] ? ['sk', param[1]] : nama === 'rapat' ? ['rapat', param[0]] : nama === 'persuratan' && param[1] ? [/^(rapat|notulen|hadir)$/.test(param[0]) ? 'rapat' : 'surat', param[1]] : [];
+  const [kol, id] = nama === 'sk' && param[1] ? ['sk', param[1]] : nama === 'rapat' ? ['rapat', param[0]] : nama === 'persuratan' && param[1] ? [param[0] === 'peringatan' ? 'peringatan' : /^(rapat|notulen|hadir)$/.test(param[0]) ? 'rapat' : 'surat', param[1]] : [];
   const o = kol && D[kol].find(x => x.id === id), k = o && Hitung.kunciCatatan(kol, o); if (!k) return;
   $$('a[href^="#/sk/edit/"]', isi).forEach(a => a.remove()); $$('.sk-bhy', isi).forEach(x => { if (!x.children.length) x.remove(); }); sisip(k);
 }

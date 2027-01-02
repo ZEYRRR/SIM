@@ -100,7 +100,9 @@ function pasangCari(ui) {
 const TAB_SURAT = { masuk: ['Surat masuk', 'srMasuk', 'Catat surat'], keluar: ['Surat keluar', 'srPilihJenis', 'Buat surat'], rapat: ['Rapat', 'rpTambah', 'Tambah rapat'] };
 const isiTab = tab => tab === 'rapat' ? D.rapat : D.surat.filter(s => s.arah === tab);
 const tglDaftar = (tab, o) => (tab === 'masuk' ? o.tgl_terima || o.tanggal : o.tanggal) || '';
+const tabSurat = tab => `<div class="tabs gulir">${Object.entries(TAB_SURAT).map(([k, [t]]) => `<a href="#/persuratan/${k}" aria-selected="${k === tab}">${t}<small>${isiTab(k).length}</small></a>`).join('')}${Store.penuh ? `<a href="#/persuratan/peringatan" aria-selected="${tab === 'peringatan'}">Peringatan<small>${D.peringatan.length}</small></a>` : ''}</div>`;
 Hal.persuratan = (tab = 'masuk', id) => {
+  if (tab === 'peringatan') return Hal.peringatan(id);
   if (tab === 'lihat') return srLihat(id);
   if (tab === 'notulen' || tab === 'hadir') return rpLihat(id, tab);
   if (!TAB_SURAT[tab]) tab = 'masuk';
@@ -116,7 +118,7 @@ Hal.persuratan = (tab = 'masuk', id) => {
   const URUT = { masuk: ['Lewat batas', 'Belum diproses', 'Diproses', 'Selesai'], keluar: ['Draf', 'Terkirim'], rapat: ['Menunggu pengesahan', 'Sedang dicatat', 'Belum ada notulen', 'Akan datang', 'Notulen sah', 'Notulen lengkap'] }[tab];
   const KOSONG = { masuk: ['Belum ada surat masuk', 'Catat setiap surat yang diterima, lalu teruskan ke orang yang menanganinya.'], keluar: ['Belum ada surat keluar', 'Pilih jenis suratnya. Kop, nama, dan jabatan terisi sendiri dari Data SDM.'], rapat: ['Belum ada rapat', 'Dari satu rapat bisa dibuat undangan, daftar hadir, notulen, dan SK.'] }[tab];
   const html = `${UI.hero('Persuratan', 'Surat dan rapat dayah', { ayat: 'keputusan',
-    tabs: `<div class="tabs gulir">${Object.entries(TAB_SURAT).map(([k, [t]]) => `<a href="#/persuratan/${k}" aria-selected="${k === tab}">${t}<small>${isiTab(k).length}</small></a>`).join('')}</div>`,
+    tabs: tabSurat(tab),
     aksi: `<button class="btn emas" data-act="${act}">${ikon('plus', 'kecil')} ${tombol}</button>` })}
   ${list.length ? `<div class="amp-alat">${kotakCari(rapat ? 'Cari rapat' : 'Cari surat', UISurat.cari)}${rapat ? '' : `<button class="btn sek" data-act="srBuku" data-k="${tab}">${ikon('cetak', 'kecil')} Cetak agenda</button>`}</div>
       <div class="amp-rak">${URUT.map(u => bagianKotak(u, list.filter(o => status(o)[0] === u).map(kotak))).join('')}</div><p class="amp-0 kartu" hidden>Tidak ada yang cocok.</p>` : `<section class="kartu">${UI.kosong(KOSONG[0], `<button class="btn" data-act="${act}">${ikon('plus', 'kecil')} ${tombol}</button>`, { ket: KOSONG[1] })}</section>`}`;

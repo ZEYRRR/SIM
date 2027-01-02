@@ -1,6 +1,6 @@
 /* Penyimpanan data: Supabase (mode resmi) atau localStorage (mode contoh). */
 const KOLEKSI = ['unit', 'sdm', 'pendidikan', 'tugas', 'piket', 'riwayat', 'roster', 'halaqah', 'cabang',
-  'musyrif', 'bu', 'kegiatan', 'sk', 'prestasi', 'lomba', 'usulan', 'arsip', 'keputusan', 'log', 'surat', 'rapat', 'sampah'];
+  'musyrif', 'bu', 'kegiatan', 'sk', 'prestasi', 'lomba', 'usulan', 'arsip', 'keputusan', 'log', 'surat', 'rapat', 'peringatan', 'sampah'];
 /** lama data terhapus disimpan di tempat sampah */
 const HARI_SAMPAH = 30;
 const LS_KEY = 'rq-simsdm-v1';
@@ -87,6 +87,7 @@ const Store = {
     D.meta = { pengaturan: {}, aturan: {} };
     KOLEKSI.forEach(k => D[k] = []);
     baris.forEach(r => {
+      if (this.petugas && (r.koleksi === 'peringatan' || (r.koleksi === 'sampah' && r.data.kol === 'peringatan'))) return; // rahasia Sekjen
       if (r.koleksi === 'meta') D.meta[r.id] = r.data;
       else if (D[r.koleksi]) D[r.koleksi].push(r.data);
     });

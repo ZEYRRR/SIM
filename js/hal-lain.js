@@ -137,7 +137,7 @@ Aksi.ubahIdentitasLembaga = async () => {
     { k: 'jabatan_pimpinan', t: 'Jabatan pimpinan', lebar: 'penuh' }, { k: 'ttd_sk', t: 'Nama penanda tangan SK (huruf besar)' }, { k: 'sekjen', t: 'Nama lengkap Sekjen (dengan gelar)', ph: 'contoh: Tgk. Muhammad ..., S.Pd.' },
     { k: 'npsn_ma', t: 'NPSN MA' }, { k: 'npsn_mts', t: 'NPSN MTs' }, { k: 'alamat', t: 'Alamat', tipe: 'area', baris: 2 }, { k: 'telepon', t: 'Telepon' }, { k: 'email', t: 'Email lembaga' },
     { k: 'izin', t: 'Nomor izin operasional' }, { k: 'kota', t: 'Kota penetapan' },
-    { k: 'kop_nsp', t: 'Kop surat: NSP' }, { k: 'kop_hp', t: 'Kop surat: hotline' }, { k: 'kop_web', t: 'Kop surat: website' }, { k: 'kop_email', t: 'Kop surat: email' }, { k: 'kop_alamat', t: 'Kop surat: alamat', lebar: 'penuh' }], { ...KOP_SURAT, ...P }, { lebar: 'lebar' });
+    { k: 'ttd_peringatan', t: 'Nama penanda tangan surat peringatan', lebar: 'penuh' }, { k: 'kop_nsp', t: 'Kop surat: NSP' }, { k: 'kop_hp', t: 'Kop surat: hotline' }, { k: 'kop_web', t: 'Kop surat: website' }, { k: 'kop_email', t: 'Kop surat: email' }, { k: 'kop_alamat', t: 'Kop surat: alamat', lebar: 'penuh' }], { ttd_peringatan: TTD_SP, ...KOP_SURAT, ...P }, { lebar: 'lebar' });
   if (!v) return; await Store.putMeta('pengaturan', { ...P, ...v }); await Store.log('Ubah identitas lembaga', ''); UI.toast('Identitas disimpan'); App.bangunShell(); App.route();
 };
 Aksi.ujiAlih = async () => {
@@ -149,7 +149,7 @@ Aksi.ujiAlih = async () => {
 };
 Aksi.ujiKosongkan = async () => {
   const v = await UI.form('Kosongkan semua data', [
-    { t: 'Semua SDM, riwayat, pendidikan, pemetaan tugas, kegiatan, SK, surat, rapat, lomba, prestasi, usulan, arsip semester, catatan aktivitas, dan isi Tempat sampah akan <b>dihapus permanen</b>. Pengaturan, unit, daftar keputusan, dan akun masuk tetap ada.', tipe: 'info' },
+    { t: 'Semua SDM, riwayat, pendidikan, pemetaan tugas, kegiatan, SK, surat, surat peringatan, rapat, lomba, prestasi, usulan, arsip semester, catatan aktivitas, dan isi Tempat sampah akan <b>dihapus permanen</b>. Pengaturan, unit, daftar keputusan, dan akun masuk tetap ada.', tipe: 'info' },
     { k: 'kata', t: 'Ketik HAPUS untuk melanjutkan', wajib: 1, lebar: 'penuh' }]);
   if (!v) return;
   if (String(v.kata).trim().toUpperCase() !== 'HAPUS') return UI.toast('Belum dikosongkan: ketik HAPUS', 'peringatan');
