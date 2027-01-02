@@ -22,7 +22,7 @@ h1,h2,h3{margin:0}
 .kop .k1{font-size:14pt;font-weight:700}.kop .k2{font-size:18pt;font-weight:700;line-height:1.15}.kop .k3{font-size:12pt;font-weight:700}
 .kop table{width:auto;margin:1mm auto .6mm}.kop td{border:solid #000;border-width:1px 1px 1px 0;width:6mm;padding:0 1mm;text-align:center;font-size:11pt;line-height:1.3}.kop td:first-child{width:12mm;border-left-width:1px}
 .kop .k4{font-size:8pt;white-space:nowrap}.kop .k4 span{margin:0 1.5mm}.kop .k4 u{color:#0000EE}
-@media screen and (max-width:820px){.kop .l1{width:11vw}.kop .l2{width:8.5vw}.kop .k1{font-size:3.1vw}.kop .k2{font-size:4vw}.kop .k3{font-size:2.6vw}.kop td,.kop td:first-child{width:auto;padding:0 .9vw;font-size:2.4vw}.kop .k4{font-size:1.75vw}.kop .k4 span{margin:0 .8vw}}
+@media screen and (max-width:820px){.kop .l1{width:11vw}.kop .l2{width:7.5vw}.kop .k1{font-size:3.1vw}.kop .k2{font-size:4vw}.kop .k3{font-size:2.6vw}.kop td,.kop td:first-child{width:auto;padding:0 .9vw;font-size:2.4vw}.kop .k4{font-size:1.55vw}.kop .k4 span{margin:0 .8vw}}
 .tengah{text-align:center}.ka{text-align:right}.tebal{font-weight:700}.miring{font-style:italic}.garis{text-decoration:underline}
 table{border-collapse:collapse;width:100%}
 .tb th,.tb td{border:1px solid #444;padding:4px 6px;vertical-align:top;font-size:10.5pt}
