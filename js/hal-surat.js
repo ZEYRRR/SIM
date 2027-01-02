@@ -10,7 +10,14 @@ const paragraf = t => String(t || '').split('\n').map(x => x.trim()).filter(Bool
 /* ---------------- jenis surat keluar ---------------- */
 const F_KEPADA = { k: 'kepada', t: 'Kepada (satu per baris)', tipe: 'baris', baris: 2, wajib: 1 };
 const F_SDM1 = () => ({ k: 'sdm1', t: 'Nama ustadz/ustadzah', tipe: 'pilih', opsi: UI.opsiSDM(), kosong: 'Pilih nama', wajib: 1, lebar: 'penuh' });
+const TTD_PIMPINAN = 'Tgk. H. Kamil Syafruddin, Lc., Dipl.', TEMBUSAN_PB = ['Yth. Direktur Pengasuhan', "Yth. Kepala MA Ruhul Qur'ani", "Yth. Kepala MTs Ruhul Qur'ani"];
 const JENIS_SURAT = {
+  pemberitahuan: { t: 'Pemberitahuan', ik: 'laporan', ket: 'Kebijakan atau aturan dari pimpinan', bebas: 1,
+    awal: () => ({ hal: 'Pemberitahuan tentang ', sifat: 'Penting', lampiran: '-', ttd: 'pimpinan', tembusan: TEMBUSAN_PB, penutup: 'Demikian pemberitahuan ini kami sampaikan. Atas pengertian dan kerja sama, kami mengucapkan terima kasih.' }),
+    f: () => [{ k: 'hal', t: 'Hal', tipe: 'area', baris: 2, wajib: 1 }, { k: 'sifat', t: 'Sifat', tipe: 'pilih', opsi: SIFAT_SURAT }, { k: 'lampiran', t: 'Lampiran', ph: '-' },
+      { k: 'pertimbangan', t: 'Hasil pertimbangan pimpinan terkait', tipe: 'area', baris: 3, wajib: 1, bantu: 'Cukup isinya. Di surat menjadi: "Berdasarkan hasil pertimbangan Pimpinan terkait (isian ini), maka Pimpinan menyampaikan kebijakan sebagai berikut:"' },
+      { k: 'butir', t: 'Kebijakan (satu per baris, nomornya otomatis)', tipe: 'baris', baris: 4, wajib: 1 }, { k: 'penutup', t: 'Kalimat penutup', tipe: 'area', baris: 2 }, { k: 'tembusan', t: 'Tembusan (satu per baris, boleh kosong)', tipe: 'baris', baris: 3 }],
+    hal: v => v.hal, ke: v => 'Umum' },
   undangan: { t: 'Undangan', ik: 'kalender', ket: 'Rapat atau acara', f: () => [F_KEPADA, { k: 'acara', t: 'Acara', wajib: 1, lebar: 'penuh', ph: 'contoh: Rapat Dewan Guru' }, { k: 'mulai', t: 'Tanggal acara', tipe: 'tanggal', wajib: 1 }, { k: 'waktu', t: 'Waktu', ph: 'contoh: 14.00 WIB s.d. selesai' }, { k: 'tempat', t: 'Tempat', lebar: 'penuh' }, { k: 'isi', t: 'Catatan tambahan', tipe: 'area', baris: 2 }],
     hal: v => 'Undangan ' + v.acara, ke: v => (v.kepada || []).join(', ') },
   tugas: { t: 'Surat tugas', ik: 'pemetaan', ket: 'Menugaskan satu orang atau lebih', f: () => [{ k: 'sdm', t: 'Yang ditugaskan', tipe: 'multi', opsi: UI.opsiSDM(), wajib: 1 }, { k: 'perlu', t: 'Untuk keperluan', tipe: 'area', baris: 2, wajib: 1 }, { k: 'mulai', t: 'Mulai tanggal', tipe: 'tanggal', wajib: 1 }, { k: 'sampai', t: 'Sampai tanggal', tipe: 'tanggal' }, { k: 'tempat', t: 'Tempat', lebar: 'penuh' }],
@@ -184,11 +191,11 @@ Aksi.prHapus = async el => {
 Aksi.srPilihJenis = () => { UI.modal('Buat surat', `<div class="sr-jenis">${Object.entries(JENIS_SURAT).map(([k, j]) => `<button data-act="srBuat" data-j="${k}" data-x>${ikon(j.ik)}<span><b>${j.t}</b><small>${j.ket}</small></span></button>`).join('')}</div>`); };
 async function formKeluar(jenis, awal = {}, s) {
   const J = JENIS_SURAT[jenis];
-  const v = await UI.form(s ? 'Ubah ' + J.t.toLowerCase() : J.t, [...J.f(), { k: 'tanggal', t: 'Tanggal surat', tipe: 'tanggal', wajib: 1 }, { k: 'urut', t: 'Nomor surat', tipe: 'nomor', id: s ? s.id : '', tanggal: s ? s.tanggal : awal.tanggal },
-    { k: 'ttd', t: 'Penanda tangan', tipe: 'pilih', opsi: [['sekjen', 'Sekretaris Jenderal'], ['pimpinan', 'Pimpinan']], lebar: 'penuh' }], { tanggal: iso(hariIni()), ttd: 'sekjen', ...awal, ...(s ? { ...s, urut: Hitung.urutDari(s.nomor) } : {}) }, { lebar: 'lebar' });
+  const v = await UI.form(s ? 'Ubah ' + J.t.toLowerCase() : J.t, [...J.f(), { k: 'tanggal', t: 'Tanggal surat', tipe: 'tanggal', wajib: 1 }, J.bebas ? { k: 'nomor', t: 'Nomor surat', ph: 'contoh: 13.360/YTM-RQ/03/2025', bantu: 'Diketik lengkap. Boleh kosong, nanti tercetak titik-titik.' } : { k: 'urut', t: 'Nomor surat', tipe: 'nomor', id: s ? s.id : '', tanggal: s ? s.tanggal : awal.tanggal },
+    { k: 'ttd', t: 'Penanda tangan', tipe: 'pilih', opsi: [['sekjen', 'Sekretaris Jenderal'], ['pimpinan', 'Pimpinan']], lebar: 'penuh' }], { tanggal: iso(hariIni()), ttd: 'sekjen', ...(J.awal ? J.awal() : {}), ...awal, ...(s ? { ...s, urut: Hitung.urutDari(s.nomor) } : {}) }, { lebar: 'lebar' });
   if (!v) return null;
   if (v.sampai && v.sampai < v.mulai) { UI.toast('Tanggal selesai lebih awal dari tanggal mulai, jadi tidak dipakai', 'peringatan'); v.sampai = ''; }
-  const { urut, ...isi } = v, nomor = Hitung.nomorSK(v.tanggal, urut), o = { status: 'draf', ...(s || {}), ...isi, arah: 'keluar', jenis, nomor };
+  const { urut, ...isi } = v, nomor = J.bebas ? v.nomor : Hitung.nomorSK(v.tanggal, urut), o = { status: 'draf', ...(s || {}), ...isi, arah: 'keluar', jenis, nomor };
   if (o.status === 'terkirim' && !nomor) o.status = 'draf';
   return await prSimpan('surat', o, 'Surat tersimpan', s ? '' : 'Buat surat keluar') ? o : null;
 }
@@ -198,7 +205,7 @@ Aksi.srBalas = el => { const s = suratId(el); return buatKeluar('umum', { kepada
 Aksi.srSalin = el => { const { id, nomor, status, tanggal, diubah, diubah_oleh, contoh, ...isi } = suratId(el); return buatKeluar(isi.jenis, isi); };
 Aksi.srUbahKeluar = async el => { const s = suratId(el), o = await formKeluar(s.jenis, {}, s); if (o) prBuka('keluar', o.id); };
 Aksi.srKirim = async el => {
-  const s = suratId(el); if (s.status !== 'terkirim' && !s.nomor) return UI.toast('Isi nomor urutnya dulu lewat tombol Ubah', 'peringatan');
+  const s = suratId(el); if (s.status !== 'terkirim' && !s.nomor) return UI.toast('Isi nomornya dulu lewat tombol Ubah', 'peringatan');
   const o = { ...s, status: s.status === 'terkirim' ? 'draf' : 'terkirim' }; if (await prSimpan('surat', o, o.status === 'terkirim' ? 'Surat ditandai terkirim' : 'Surat kembali menjadi draf')) prBuka('keluar', o.id);
 };
 
@@ -211,7 +218,17 @@ const ttdSurat = s => { const P = D.meta.pengaturan, pim = s.ttd === 'pimpinan';
   return `<div class="ttd"><div>${esc(P.kota)}, ${fmtTgl(s.tanggal)}<br>${pim ? esc(P.jabatan_pimpinan) : 'Sekretaris Jenderal'},<div class="sp"></div><b class="garis">${esc(pim ? P.pimpinan : P.sekjen) || '...................................'}</b></div></div>`; };
 const SALAM = `<p><i>Assalamu'alaikum warahmatullahi wabarakatuh.</i></p>`, WASSALAM = `<p><i>Wassalamu'alaikum warahmatullahi wabarakatuh.</i></p>`;
 const tabelKV = L => `<table class="kv" style="margin:8px 0 8px 18px;width:auto">${L.filter(x => x[1]).map(([a, b]) => `<tr><td style="width:150px">${a}</td><td>: ${esc(b)}</td></tr>`).join('')}</table>`;
+/** pemberitahuan pimpinan: susunan dan huruf mengikuti surat dayah (Arial, tanggal sebaris nomor, tembusan di bawah) */
+function pemberitahuanHTML(s) {
+  const P = D.meta.pengaturan, pim = s.ttd === 'pimpinan', th = String(s.tanggal || '').split('-'), kecil = t => String(t || '').trim().replace(/^terkait\s+/i, '').replace(/[\s.,:;]+$/, ''), daftar = L => `<ol>${L.map(x => `<li>${esc(x)}</li>`).join('')}</ol>`;
+  const brs = (a, b, c = '') => `<tr><td>${a}</td><td>:</td><td>${b}</td>${c}</tr>`;
+  return Cetak.dok(`Pemberitahuan ${s.nomor || 'draf'} · ${s.hal.slice(0, 60)}`, `<section class="hal pbr">${Cetak.kop()}<table class="pbk">${brs('Nomor', s.nomor ? esc(s.nomor) : `........../YTM-RQ/${th[1]}/${th[0]}`, `<td class="pbt">Meulaboh, ${fmtTgl(s.tanggal)}</td>`)}${brs('Sifat', esc(s.sifat || 'Biasa'), '<td></td>')}${brs('Lampiran', esc(s.lampiran || '-'), '<td></td>')}<tr><td>Hal</td><td>:</td><td colspan="2">${esc(s.hal)}</td></tr></table>
+    ${SALAM}<p class="pbh">Dengan hormat,</p><p>Berdasarkan hasil pertimbangan Pimpinan terkait ${esc(kecil(s.pertimbangan))}, maka Pimpinan menyampaikan kebijakan sebagai berikut:</p>${daftar(s.butir || [])}${paragraf(s.penutup)}${WASSALAM}
+    <div class="ttd"><div>${pim ? 'Pimpinan' : 'Sekretaris Jenderal'},<div class="pbs"></div><b>${esc(pim ? P.ttd_pemberitahuan || TTD_PIMPINAN : P.sekjen) || '...................................'}</b></div></div>${(s.tembusan || []).length ? `<div class="pbm"><b>Tembusan</b>:${daftar(s.tembusan)}</div>` : ''}</section>`,
+    { css: '.pbr{font-family:Arial,"Liberation Sans",Helvetica,sans-serif;font-size:11pt;line-height:1.4}.pbr p{margin:0 0 12px;text-align:justify}.pbr .pbh{margin:0}.pbk{margin:16px 0 14px}.pbk td{padding:1px 0;vertical-align:top}.pbk td:first-child{width:20mm}.pbk td:nth-child(2){width:5mm}.pbk .pbt{width:60mm;text-align:right;white-space:nowrap}.pbr ol{margin:0 0 14px;padding-left:11mm}.pbr li{padding-left:2mm;margin-bottom:2px;text-align:justify}.pbr .ttd{margin-top:20px}.pbs{height:27mm}.pbm{margin-top:24px;font-size:10pt;break-inside:avoid}.pbm ol{margin:4px 0 0}' });
+}
 function suratHTML(s) {
+  if (s.jenis === 'pemberitahuan') return pemberitahuanHTML(s);
   const P = D.meta.pengaturan, no = esc(s.nomor || '……'), o = Hitung.sdm(s.sdm1) || {};
   const judul = t => `<div class="tengah" style="margin:6px 0 16px"><b style="font-size:13.5pt;text-decoration:underline">${t}</b><br>Nomor: ${no}</div>`;
   const kepala = lamp => `<table class="kv" style="width:75%"><tr><td style="width:90px">Nomor</td><td>: ${no}</td></tr><tr><td>Lampiran</td><td>: ${esc(lamp || '-')}</td></tr><tr><td>Hal</td><td>: <b>${esc(halSurat(s))}</b></td></tr></table>

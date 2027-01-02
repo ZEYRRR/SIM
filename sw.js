@@ -1,8 +1,8 @@
 /* SIM-SDM — service worker.
    Berkas web: ambil dari jaringan dulu (pembaruan langsung terasa), simpan salinan untuk cadangan bila sinyal lemah.
    Data Supabase TIDAK pernah disimpan di sini. */
-const CACHE = 'simsdm-v38';
-const INTI = ['./', 'index.html', 'layar.html', 'rapat.css?v=20270102e', 'js/layar.js?v=20270102e', 'assets/huruf/cinzel-latin-wght-normal.woff2', 'manifest.webmanifest', 'assets/icon-192.png', 'assets/icon-512.png', 'assets/logo-putih.png', 'assets/logo-tibers.png', 'assets/logo-full.png', 'assets/rq-masjid.jpg', 'assets/kubah.svg', 'assets/rq-apel-halaman.jpg', 'assets/rq-apel-panggung.jpg', 'assets/huruf/public-sans-latin-wght-normal.woff2', 'assets/huruf/newsreader-latin-wght-normal.woff2', 'assets/huruf/amiri-arabic-400-normal.woff2', 'js/vendor/supabase.js?v=2.119.0'];
+const CACHE = 'simsdm-v39';
+const INTI = ['./', 'index.html', 'layar.html', 'rapat.css?v=20270102f', 'js/layar.js?v=20270102f', 'assets/huruf/cinzel-latin-wght-normal.woff2', 'manifest.webmanifest', 'assets/icon-192.png', 'assets/icon-512.png', 'assets/logo-putih.png', 'assets/logo-tibers.png', 'assets/logo-full.png', 'assets/rq-masjid.jpg', 'assets/kubah.svg', 'assets/rq-apel-halaman.jpg', 'assets/rq-apel-panggung.jpg', 'assets/huruf/public-sans-latin-wght-normal.woff2', 'assets/huruf/newsreader-latin-wght-normal.woff2', 'assets/huruf/amiri-arabic-400-normal.woff2', 'js/vendor/supabase.js?v=2.119.0'];
 const LUAR_BOLEH = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', e => {
