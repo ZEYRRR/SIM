@@ -25,9 +25,10 @@ Hal.tahun = (th, bag = 'pemetaan') => {
   const L = []; for (let t = akhir; t >= awal; t--) L.push(t);
   return { judul: 'Tahun Ajaran', html: `${UI.hero('Tahun Ajaran', `Data dayah sejak ${namaTahun(awal)}`, { ayat: 'pemetaan' })}
   <div class="th-g">${L.map(t => { const [st, kl] = keadaanTahun(t);
-    return `<a class="th-k" href="#/tahun/${t}">${siluetRQ()}<span class="th-a"><small>Tahun ajaran</small><b>${namaTahun(t)}</b></span>${UI.pil(st, kl)}
-      <span class="th-s">${semTahun(t).map(k => `<span><b>${k.endsWith('1') ? 'Ganjil' : 'Genap'}</b><small>${Hitung.semTerkunci(k) ? `${ikon('kunci', 'kecil')} Terkunci` : Hitung.semKey(k).mulai > iso(hariIni()) ? 'Belum mulai' : `${nPem(k)} dari ${PEM_KOL.length} bagian terisi`}</small></span>`).join('')}</span>
-      <span class="th-n">${Object.entries(ISI_TH).map(([k, x]) => `<span><b>${isiTahun(k, t).length}</b>${x.t}</span>`).join('')}</span></a>`; }).join('')}</div>` };
+    const catatan = Object.keys(ISI_TH).reduce((a, k) => a + isiTahun(k, t).length, 0), kunci = semTahun(t).every(k => Hitung.semTerkunci(k));
+    return `<a class="th-k${kl === 'ok' ? ' kini' : ''}${kunci ? ' kc' : ''}" href="#/tahun/${t}"><span class="th-a">${siluetRQ()}<b>${namaTahun(t)}</b><em>${kunci ? ikon('kunci', 'kecil') : '<i></i>'}${st}</em></span>
+      <span class="th-s">${semTahun(t).map(k => { const n = nPem(k), nanti = Hitung.semKey(k).mulai > iso(hariIni()); return `<span title="${n} dari ${PEM_KOL.length} bagian pemetaan terisi"><b>${k.endsWith('1') ? 'Ganjil' : 'Genap'}</b><i class="th-m" aria-hidden="true">${PEM_KOL.map((_, x) => `<u class="${x < n ? 'on' : ''}"></u>`).join('')}</i><small>${nanti ? 'nanti' : `${n}/${PEM_KOL.length}`}</small></span>`; }).join('')}</span>
+      <span class="th-n">${catatan ? `<span><b>${catatan}</b> catatan</span>` : '<span>Belum ada catatan</span>'}${ikon('kanan', 'kecil')}</span></a>`; }).join('')}</div>` };
 };
 function tahunLihat(th, bag) {
   if (bag !== 'pemetaan' && !ISI_TH[bag]) bag = 'pemetaan';

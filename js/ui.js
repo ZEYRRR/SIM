@@ -64,6 +64,8 @@ const LAMBANG = {
   keputusan: `<path d="M24 7v33M16 41h16"/><circle cx="24" cy="6" r="1.8"/><g class="lb-neraca"><path d="M7 13h34"/><path d="M7 13l-4.5 10M7 13l4.5 10M41 13l-4.5 10M41 13l4.5 10"/><path d="M2 23a5 3.2 0 0 0 10 0zM36 23a5 3.2 0 0 0 10 0z"/></g>`,
   pengaturan: `<g class="lb-roda r1"><path d="M28.2 18.5L31.9 19.0L31.9 23.0L28.2 23.5L27.3 25.7L29.5 28.7L26.7 31.5L23.7 29.3L21.5 30.2L21.0 33.9L17.0 33.9L16.5 30.2L14.3 29.3L11.3 31.5L8.5 28.7L10.7 25.7L9.8 23.5L6.1 23.0L6.1 19.0L9.8 18.5L10.7 16.3L8.5 13.3L11.3 10.5L14.3 12.7L16.5 11.8L17.0 8.1L21.0 8.1L21.5 11.8L23.7 12.7L26.7 10.5L29.5 13.3L27.3 16.3z"/><circle cx="19" cy="21" r="4"/></g><g class="lb-roda r2"><path d="M40.1 33.1L42.8 33.4L42.8 36.6L40.1 36.9L39.3 38.5L40.3 41.0L37.5 42.6L35.9 40.4L34.1 40.4L32.5 42.6L29.7 41.0L30.7 38.5L29.9 36.9L27.2 36.6L27.2 33.4L29.9 33.1L30.7 31.5L29.7 29.0L32.5 27.4L34.1 29.6L35.9 29.6L37.5 27.4L40.3 29.0L39.3 31.5z"/><circle cx="35" cy="35" r="2.3"/></g>`
 };
+/* kotak arsip: lembar data masuk, gembok di badannya */
+LAMBANG.tahun = `<g class="lb-lembar"><path d="M14 15V4h20v11"/><path d="M19 8.5h10"/></g><rect x="5" y="15" width="38" height="8" rx="2"/><path d="M8.5 23v17a3 3 0 0 0 3 3h25a3 3 0 0 0 3-3V23"/><path d="M20.5 32v-2a3.5 3.5 0 0 1 7 0v2"/><rect class="lb-hari" x="18" y="32" width="12" height="7.5" rx="1.6"/>`;
 LAMBANG.dashboard = LAMBANG.ringkasan; LAMBANG.profil = LAMBANG.sdm;
 const lambang = k => { const s = LAMBANG[k]; if (!s) return '';
   return `<span class="hero-lmb lmb-${k}" aria-hidden="true"><svg viewBox="0 0 48 48">${s.replace(/<(path|rect|circle)(?![^>]*class="lb-sapu)/g, '<$1 pathLength="1"')}</svg></span>`; };
